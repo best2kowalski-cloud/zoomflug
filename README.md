@@ -4,7 +4,13 @@ Zoom-Präsentationen im Stil von Prezi – kostenlos, quelloffen, offline und oh
 
 Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder darauf, legst Ansichten fest, und beim Präsentieren fliegt die Kamera von Ansicht zu Ansicht.
 
-**Starten:** `https://best2kowalski-cloud.github.io/zoomflug/` (sobald GitHub Pages aktiviert ist) – oder `index.html` herunterladen und per Doppelklick im Browser öffnen.
+**Starten:** [best2kowalski-cloud.github.io/zoomflug](https://best2kowalski-cloud.github.io/zoomflug/) – oder `index.html` herunterladen und per Doppelklick im Browser öffnen.
+
+## Als App installieren
+
+1. Zoomflug über GitHub Pages in Edge oder Chrome öffnen.
+2. In der Adressleiste auf das Symbol „App installieren“ klicken (Edge: Menü → Apps → Diese Website als App installieren).
+3. Zoomflug erscheint im Startmenü und funktioniert danach auch ohne Internet.
 
 ## Funktionen
 
@@ -55,12 +61,6 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 | F5 | Präsentieren |
 | Leertaste, Pfeiltasten, Klick | In der Präsentation weiter / zurück |
 | Esc | Präsentation beenden |
-
-## Als App installieren
-
-1. Zoomflug über GitHub Pages in Edge oder Chrome öffnen.
-2. In der Adressleiste auf das Symbol „App installieren“ klicken (Edge: Menü → Apps → Diese Website als App installieren).
-3. Zoomflug erscheint im Startmenü und funktioniert danach auch ohne Internet.
 
 ## Geplant
 
