@@ -328,7 +328,7 @@ stage.addEventListener('pointerdown',ev=>{
   if(ev.button===1||spaceDown){ev.preventDefault();stage.setPointerCapture(ev.pointerId);drag={m:'pan',sx:ev.clientX,sy:ev.clientY,v:{...view}};return}
   if(ev.button!==0)return;
   if(hd&&sel){const e=byId(sel);stage.setPointerCapture(ev.pointerId);drag={m:'resize',h:hd.dataset.h,p,o:{...e,h:hOf(e)},moved:false};return}
-  if(tool!=='select'){stage.setPointerCapture(ev.pointerId);drag={m:'create',p,q:p,t:tool};return}
+  if(tool!=='select'){stage.setPointerCapture(ev.pointerId);drag={m:'create',p,q:p,t:tool,shift:ev.shiftKey};return}
   if(node){const id=node.dataset.id,e=byId(id),now=performance.now();
     if(lastDown.id===id&&now-lastDown.t<400&&e.t!=='frame'&&e.t!=='img'){lastDown={id:null,t:0};startEdit(id);ev.preventDefault();return}
     lastDown={id,t:now};select(id);stage.setPointerCapture(ev.pointerId);
@@ -351,15 +351,23 @@ stage.addEventListener('pointermove',ev=>{
     e.w=w;e.h=hh;e.x=h.includes('w')?o.x+o.w-w:o.x;e.y=h.includes('n')?o.y+o.h-hh:o.y;
     if(e.t==='text'){e.fs=Math.max(1,o.fs*w/o.w);if(h.includes('n'))e.y=o.y+o.h-hh}
     rerender(e);updateSel();return}
-  if(drag.m==='create'){let q={...p};if(drag.t==='frame'){const sy=Math.sign(dy)||1;q.y=drag.p.y+sy*Math.abs(dx)*9/16}drag.q=q;
-    ghost.hidden=false;Object.assign(ghost.style,{left:Math.min(drag.p.x,q.x)*view.s+view.x+'px',top:Math.min(drag.p.y,q.y)*view.s+view.y+'px',width:Math.abs(q.x-drag.p.x)*view.s+'px',height:(drag.t==='text'?40:Math.abs(q.y-drag.p.y)*view.s)+'px'})}
+  if(drag.m==='create'){drag.cx=ev.clientX;drag.cy=ev.clientY;createMove(ev.shiftKey)}
 });
+/* Aufziehen einer neuen Form; Shift = symmetrisch (Quadrat, Kreis …) wie in PowerPoint */
+function createMove(shift){
+  const p=toWorld(drag.cx,drag.cy),dx=p.x-drag.p.x,dy=p.y-drag.p.y;let q={...p};drag.shift=shift;
+  if(drag.t==='frame'){const sy=Math.sign(dy)||1;q.y=drag.p.y+sy*Math.abs(dx)*9/16}
+  else if(shift&&SHAPES.includes(drag.t)){const s=Math.max(Math.abs(dx),Math.abs(dy));q.x=drag.p.x+(Math.sign(dx)||1)*s;q.y=drag.p.y+(Math.sign(dy)||1)*s}
+  drag.q=q;ghost.hidden=false;ghost.style.borderRadius=drag.t==='ellipse'?'50%':'';
+  Object.assign(ghost.style,{left:Math.min(drag.p.x,q.x)*view.s+view.x+'px',top:Math.min(drag.p.y,q.y)*view.s+view.y+'px',width:Math.abs(q.x-drag.p.x)*view.s+'px',height:(drag.t==='text'?40:Math.abs(q.y-drag.p.y)*view.s)+'px'})}
+/* Shift während des Aufziehens drücken/loslassen wirkt sofort, ohne die Maus zu bewegen */
+['keydown','keyup'].forEach(t=>addEventListener(t,ev=>{if(ev.key==='Shift'&&drag&&drag.m==='create'&&drag.cx!=null)createMove(ev.type==='keydown')}));
 function endDrag(){
   if(!drag)return;const d=drag;drag=null;
   if(d.m==='create'){ghost.hidden=true;const q=d.q;let x=Math.min(d.p.x,q.x),y=Math.min(d.p.y,q.y),w=Math.abs(q.x-d.p.x),h=Math.abs(q.y-d.p.y);const small=w*view.s<14;
     if(d.t==='frame'){if(small){w=stage.clientWidth*.6/view.s;h=w*9/16;x=d.p.x-w/2;y=d.p.y-h/2}add(newEl('frame',x,y,w,h));return}
     if(d.t==='text'){if(small)w=360/view.s;const e=newEl('text',x,y,w,40,{fs:28/view.s});add(e);startEdit(e.id,true);return}
-    if(small||h*view.s<14){w=Math.max(w,200/view.s);h=Math.max(h,small?140/view.s:h);if(small){x-=w/2;y-=h/2}}
+    if(small||h*view.s<14){w=Math.max(w,200/view.s);h=Math.max(h,small?(d.shift?w:140/view.s):h);if(small){x-=w/2;y-=h/2}}
     add(newEl(d.t,x,y,w,h,{fs:24/view.s}));return}
   if((d.m==='move'||d.m==='resize')&&d.moved)renderAll();
 }

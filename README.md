@@ -22,6 +22,8 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 | Taste | Funktion |
 |---|---|
 | V, T, R, E, D, P, I, A | Auswählen, Text, Rechteck, Ellipse, Dreieck, Pfeil, Bild, Ansicht |
+| Umschalt beim Aufziehen einer Form | Symmetrisch: Quadrat, Kreis, gleichmäßiges Dreieck/Pfeil |
+| Umschalt beim Ziehen an einer Ecke | Seitenverhältnis beibehalten (bei Bildern, Texten und Ansichten: freigeben) |
 | Doppelklick / Enter | Text bearbeiten |
 | Entf | Löschen |
 | Strg+Z / Strg+Y | Rückgängig / Wiederholen |
