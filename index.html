@@ -97,6 +97,11 @@ kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-bottom-width
 @media (pointer:coarse){.hd{width:22px;height:22px}}
 .hd[data-h=nw]{left:0;top:0;cursor:nwse-resize}.hd[data-h=ne]{left:100%;top:0;cursor:nesw-resize}
 .hd[data-h=sw]{left:0;top:100%;cursor:nesw-resize}.hd[data-h=se]{left:100%;top:100%;cursor:nwse-resize}
+.hd[data-h=n]{left:50%;top:0;cursor:ns-resize}.hd[data-h=s]{left:50%;top:100%;cursor:ns-resize}
+.hd[data-h=w]{left:0;top:50%;cursor:ew-resize}.hd[data-h=e]{left:100%;top:50%;cursor:ew-resize}
+.hd[data-h=n],.hd[data-h=s]{width:16px;height:8px;border-radius:4px}.hd[data-h=w],.hd[data-h=e]{width:8px;height:16px;border-radius:4px}
+@media (pointer:coarse){.hd[data-h=n],.hd[data-h=s]{width:26px;height:14px}.hd[data-h=w],.hd[data-h=e]{width:14px;height:26px}}
+#selbox.noy .hd[data-h=n],#selbox.noy .hd[data-h=s],#selbox.noside .hd:is([data-h=n],[data-h=s],[data-h=w],[data-h=e]),#selbox.tinyx .hd:is([data-h=n],[data-h=s]),#selbox.tinyy .hd:is([data-h=w],[data-h=e]){display:none}
 #lsel{position:absolute;left:0;top:0;pointer-events:none;z-index:5}
 #lsel .hd{cursor:crosshair;border-radius:50%}#lsel .hd.att{background:var(--acc)}
 .el.line{pointer-events:none;cursor:default}
@@ -169,7 +174,7 @@ body.pres .el:not(.ap){transition:opacity .6s ease}
 
 <main id="stage">
   <div id="world"></div>
-  <div id="selbox" hidden><span class="hd" data-h="nw"></span><span class="hd" data-h="ne"></span><span class="hd" data-h="sw"></span><span class="hd" data-h="se"></span></div>
+  <div id="selbox" hidden><span class="hd" data-h="nw"></span><span class="hd" data-h="ne"></span><span class="hd" data-h="sw"></span><span class="hd" data-h="se"></span><span class="hd" data-h="n"></span><span class="hd" data-h="s"></span><span class="hd" data-h="w"></span><span class="hd" data-h="e"></span></div>
   <div id="lsel" hidden><span class="hd" data-h="p1"></span><span class="hd" data-h="p2"></span></div>
   <div id="ghost" hidden></div>
   <div id="sizetip" hidden></div>
@@ -388,7 +393,10 @@ function applyView(){
 function updateSel(){updateSel0();if(!drag||drag.m!=='create')fillGeo()}
 function updateSel0(){const e=sel&&byId(sel);if(!e||presenting){selBox.hidden=true;lSel.hidden=true;return}
   if(e.t==='line'){selBox.hidden=true;lSel.hidden=false;const pts=ends(e);lSel.querySelectorAll('.hd').forEach((h,i)=>{h.style.left=pts[i].x*view.s+view.x+'px';h.style.top=pts[i].y*view.s+view.y+'px';h.classList.toggle('att',!!(i?e.to:e.from))});return}
-  lSel.hidden=true;selBox.hidden=false;Object.assign(selBox.style,{left:e.x*view.s+view.x+'px',top:e.y*view.s+view.y+'px',width:e.w*view.s+'px',height:hOf(e)*view.s+'px'})}
+  lSel.hidden=true;selBox.hidden=false;const W=e.w*view.s,H=hOf(e)*view.s;
+  /* Kantengriffe: Text nur links/rechts (Umbruch), Ansichten keine (16:9); bei sehr kleinen Formen ausblenden */
+  selBox.classList.toggle('noy',e.t==='text');selBox.classList.toggle('noside',e.t==='frame');selBox.classList.toggle('tinyx',W<44);selBox.classList.toggle('tinyy',H<44);
+  Object.assign(selBox.style,{left:e.x*view.s+view.x+'px',top:e.y*view.s+view.y+'px',width:e.w*view.s+'px',height:hOf(e)*view.s+'px'})}
 function select(id){sel=id;updateSel();renderPanel();renderList()}
 function zoomAt(cx,cy,f){const s=Math.min(60,Math.max(.02,view.s*f)),k=s/view.s;view.x=cx-(cx-view.x)*k;view.y=cy-(cy-view.y)*k;view.s=s;applyView()}
 function showAll(){view=fit(bbox(),.05);applyView()}
@@ -523,13 +531,17 @@ stage.addEventListener('pointermove',ev=>{
     const tg=targetAt(ev.clientX,ev.clientY,drag.w?e.from:e.to);e[drag.w?'p2':'p1']=ev.shiftKey?snap45(o,p):p;e[k]=tg?tg.id:null;hl(tg);rerender(e);updateSel();const g=ends(e);showTip(ev.clientX,ev.clientY,lineTip(g[0],g[1]));return}
   if(drag.m==='resize'){if(!drag.moved){snap();drag.moved=true}
     const o=drag.o,h=drag.h,e=byId(sel);let x1=o.x,y1=o.y,x2=o.x+o.w,y2=o.y+o.h;
-    if(h.includes('w'))x1+=dx;else x2+=dx;if(h.includes('n'))y1+=dy;else y2+=dy;const on=snapping(ev);
-    if(on){const sx=bestSnap([h.includes('w')?x1:x2],drag.tg.xs),sy=bestSnap([h.includes('n')?y1:y2],drag.tg.ys);
+    /* Ecken ändern Breite und Höhe, Kantengriffe nur eine Richtung */
+    const hx=/[we]/.test(h),hy=/[ns]/.test(h),side=!(hx&&hy);
+    if(hx){if(h.includes('w'))x1+=dx;else x2+=dx}if(hy){if(h.includes('n'))y1+=dy;else y2+=dy}const on=snapping(ev);
+    if(on){const sx=hx?bestSnap([h.includes('w')?x1:x2],drag.tg.xs):null,sy=hy?bestSnap([h.includes('n')?y1:y2],drag.tg.ys):null;
       if(sx!==null){if(h.includes('w'))x1+=sx;else x2+=sx}if(sy!==null){if(h.includes('n'))y1+=sy;else y2+=sy}}
-    const min=12/view.s;let w=Math.max(min,x2-x1),hh=Math.max(min,y2-y1);
-    if(ev.shiftKey!==isLocked(e)){const r=o.w/o.h;if(w/hh>r)hh=w/r;else w=hh*r}
-    e.w=w;e.h=hh;e.x=h.includes('w')?o.x+o.w-w:o.x;e.y=h.includes('n')?o.y+o.h-hh:o.y;
-    if(e.t==='text'){e.fs=Math.max(1,o.fs*w/o.w);if(h.includes('n'))e.y=o.y+o.h-hh}
+    const min=12/view.s;let w=Math.max(min,x2-x1),hh=Math.max(min,y2-y1);const keep=e.t!=='text'||!side?ev.shiftKey!==isLocked(e):ev.shiftKey;
+    if(keep){const r=o.w/o.h;if(side){if(hx)hh=w/r;else w=hh*r}else if(w/hh>r)hh=w/r;else w=hh*r}
+    e.w=w;e.h=hh;
+    e.x=h.includes('w')?o.x+o.w-w:h.includes('e')?o.x:o.x+(o.w-w)/2;
+    e.y=h.includes('n')?o.y+o.h-hh:h.includes('s')?o.y:o.y+(o.h-hh)/2;
+    if(e.t==='text'&&(!side||keep))e.fs=Math.max(1,o.fs*w/o.w);
     rerender(e);refreshLines(new Set([e.id]));updateSel();drawGuides(on?{x:e.x,y:e.y,w:e.w,h:hOf(e)}:null,on&&drag.tg);showTip(ev.clientX,ev.clientY,e.t==='text'||e.t==='frame'?`B ${R0(e.w)}`:`${R0(e.w)} × ${R0(hOf(e))}`);return}
   if(drag.m==='create'){drag.cx=ev.clientX;drag.cy=ev.clientY;drag.snap=snapping(ev);createMove(ev.shiftKey)}
 });
@@ -658,6 +670,7 @@ function renderPanel(){
     <h3>So geht’s</h3><ul class="help">
     <li>Werkzeug wählen und auf die Leinwand klicken oder ziehen</li>
     <li>Linie (<kbd>L</kbd>) oder Verbindung (<kbd>K</kbd>) von Form zu Form ziehen: Sie bleibt verbunden, auch wenn du die Formen verschiebst</li>
+    <li>Griffe an den Kanten ändern nur Breite oder nur Höhe, die Ecken beides</li>
     <li>Bilder per Drag &amp; Drop oder <kbd>Strg</kbd>+<kbd>V</kbd></li>
     <li>Doppelklick oder <kbd>Enter</kbd> bearbeitet Text</li>
     <li>Mausrad zoomt, leere Fläche ziehen verschiebt. Das Haus unten links (<kbd>Pos1</kbd>) zeigt alles, die Prozentzahl springt auf 100 %</li>

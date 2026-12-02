@@ -13,6 +13,7 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 - **Verbindungen wie in draw.io:** Linie oder Verbindungspfeil von Form zu Form ziehen; die Verbindung bleibt hängen, wenn du die Formen verschiebst. Pfeilspitzen (Ende, Anfang, beide) und gestrichelte Linien wählbar
 - **Mindmaps:** Form auswählen, Tab legt einen Unterpunkt an, Enter den nächsten Punkt – getippt wird sofort. Hauptäste bekommen eigene Farben, Verbindungen sind geschwungen, und beim Verschieben wandert der ganze Ast mit
 - **Zeitleisten:** Werkzeug Z wählen, klicken oder eine Breite aufziehen, dann Datum tippen, Enter, Ereignis tippen, Enter – und weiter zum nächsten Ereignis. Ereignisse stehen abwechselnd über und unter der Achse, jedes in eigener Farbe. Tab fügt ein Ereignis dazwischen ein, die späteren rücken nach. Per Knopf: gleichmäßig anordnen, Ereignisse nacheinander per Klick zeigen, eine Ansicht pro Ereignis anlegen
+- **Größe ändern wie in PowerPoint:** Griffe in der Mitte jeder Kante ändern nur Breite oder nur Höhe, die Eckgriffe beides. Bei Texten ändern die seitlichen Griffe die Zeilenbreite, die Schrift bleibt gleich groß
 - **Maße:** Breite, Höhe und Position (in Pixeln bei 100 % Zoom) direkt in der Seitenleiste eintippen, mit Schloss für das Seitenverhältnis; bei Linien Länge und Winkel. Beim Ziehen zeigt eine kleine Anzeige die aktuelle Größe
 - **Einrasten & Hilfslinien wie in PowerPoint:** Beim Verschieben, Aufziehen und Größe-Ändern rasten Kanten und Mitten an anderen Formen und Ansichten ein; rote Hilfslinien zeigen die Ausrichtung. Strg beim Ziehen schaltet es kurz ab, der Magnet-Knopf unten links dauerhaft
 - **Bearbeiten:** Doppelklick auf einen Text, Farben, Rand, Ecken, Schriftgröße, Fett, Ausrichtung, Schriftart
@@ -31,7 +32,7 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 | Umschalt beim Zeichnen einer Linie oder Ziehen eines Endpunkts | In 45°-Schritten einrasten |
 | Pos1 / Haus-Knopf | Übersicht: alles zeigen |
 | Strg beim Ziehen | Einrasten kurz ausschalten |
-| Umschalt beim Ziehen an einer Ecke | Seitenverhältnis beibehalten (bei Bildern, Texten und Ansichten: freigeben) |
+| Umschalt beim Ziehen an einem Griff | Seitenverhältnis beibehalten (bei Bildern, Texten und Ansichten: freigeben) |
 | Doppelklick / Enter (F2 in Mindmaps) | Text bearbeiten |
 | Tab | Mindmap: Unterpunkt anlegen · Zeitleiste: Ereignis danach einfügen |
 | Enter | Mindmap: nächsten Punkt anlegen · Zeitleiste: vom Datum zum Text, dann nächstes Ereignis (leer lassen und nochmal Enter beendet) |
