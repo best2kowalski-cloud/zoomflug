@@ -172,8 +172,9 @@ body.pres #pbar:hover{opacity:1}
   <div id="sizetip" hidden></div>
   <svg id="guides"></svg>
   <div class="zoom">
+    <button id="zHome" title="Übersicht: alles zeigen (Pos1)" aria-label="Übersicht"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>
     <button id="zOut" title="Verkleinern" aria-label="Verkleinern">−</button>
-    <button id="zl" title="Alles zeigen">100%</button>
+    <button id="zl" title="Auf 100 % zoomen">100%</button>
     <button id="zIn" title="Vergrößern" aria-label="Vergrößern">+</button>
     <button id="snapBtn" title="Einrasten an Hilfslinien (Strg beim Ziehen: kurz aus)" aria-label="Einrasten"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v8a6 6 0 0 0 12 0V3"/><path d="M6 7h4M14 7h4"/></svg></button>
   </div>
@@ -492,7 +493,8 @@ stage.addEventListener('wheel',ev=>{if(presenting)return;ev.preventDefault();con
   zoomAt(ev.clientX-r.left,ev.clientY-r.top,Math.exp(-ev.deltaY*(ev.deltaMode?.05:.0015)*(ev.ctrlKey?4:1)))},{passive:false});
 $('#zIn').onclick=()=>zoomAt(stage.clientWidth/2,stage.clientHeight/2,1.25);
 $('#zOut').onclick=()=>zoomAt(stage.clientWidth/2,stage.clientHeight/2,.8);
-$('#zl').onclick=()=>fly(bbox(),.05,700);
+const goHome=()=>fly(bbox(),.05,700);$('#zHome').onclick=goHome;
+$('#zl').onclick=()=>zoomAt(stage.clientWidth/2,stage.clientHeight/2,1/view.s);
 $('#fromView').onclick=()=>{const W=stage.clientWidth,H=stage.clientHeight;let w=W*.9,h=w*9/16;if(h>H*.9){h=H*.9;w=h*16/9}const c=center();add(newEl('frame',c.x-w/2/view.s,c.y-h/2/view.s,w/view.s,h/view.s))};
 
 /* ---------- Tastatur ---------- */
@@ -516,6 +518,7 @@ addEventListener('keydown',ev=>{
   if(k==='Enter'&&sel){const e=byId(sel);if(e.t!=='line'&&e.t!=='frame'&&isMM(sel)){ev.preventDefault();addSibling(sel);return}if(!['frame','img','line'].includes(e.t)){ev.preventDefault();startEdit(sel)}return}
   if(sel&&k.startsWith('Arrow')){ev.preventDefault();const e=byId(sel),st=(ev.shiftKey?20:2)/view.s;snap();nudge(e,k==='ArrowLeft'?-st:k==='ArrowRight'?st:0,k==='ArrowUp'?-st:k==='ArrowDown'?st:0);renderAll();return}
   if(k==='0'){fly(bbox(),.05,700);return}
+  if(k==='Home'){ev.preventDefault();goHome();return}
   const t={v:'select',t:'text',r:'rect',e:'ellipse',d:'tri',p:'arrow',a:'frame',i:'img',l:'line',k:'conn'}[k.toLowerCase()];if(t)setTool(t);
 });
 addEventListener('keyup',ev=>{if(ev.key===' '){spaceDown=false;stage.classList.remove('grab')}});
@@ -585,7 +588,7 @@ function renderPanel(){
     <li>Linie (<kbd>L</kbd>) oder Verbindung (<kbd>K</kbd>) von Form zu Form ziehen: Sie bleibt verbunden, auch wenn du die Formen verschiebst</li>
     <li>Bilder per Drag &amp; Drop oder <kbd>Strg</kbd>+<kbd>V</kbd></li>
     <li>Doppelklick oder <kbd>Enter</kbd> bearbeitet Text</li>
-    <li>Mausrad zoomt, leere Fläche ziehen verschiebt</li>
+    <li>Mausrad zoomt, leere Fläche ziehen verschiebt. Das Haus unten links (<kbd>Pos1</kbd>) zeigt alles, die Prozentzahl springt auf 100 %</li>
     <li>Formen rasten an Kanten und Mitten anderer Formen ein, rote Hilfslinien zeigen woran. <kbd>Strg</kbd> beim Ziehen schaltet das kurz ab, der Magnet-Knopf unten links ganz</li>
     <li>Ansichten mit <kbd>A</kbd> aufziehen, links ordnen. Mit <kbd>Alt</kbd> verschoben, nehmen sie ihren Inhalt mit</li>
     <li><kbd>F5</kbd> präsentiert, <kbd>Esc</kbd> beendet</li>

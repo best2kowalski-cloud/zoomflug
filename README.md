@@ -28,6 +28,7 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 | V, T, R, E, D, P, L, K, I, A | Auswählen, Text, Rechteck, Ellipse, Dreieck, Pfeil, Linie, Verbindung, Bild, Ansicht |
 | Umschalt beim Aufziehen einer Form | Symmetrisch: Quadrat, Kreis, gleichmäßiges Dreieck/Pfeil |
 | Umschalt beim Zeichnen einer Linie oder Ziehen eines Endpunkts | In 45°-Schritten einrasten |
+| Pos1 / Haus-Knopf | Übersicht: alles zeigen |
 | Strg beim Ziehen | Einrasten kurz ausschalten |
 | Umschalt beim Ziehen an einer Ecke | Seitenverhältnis beibehalten (bei Bildern, Texten und Ansichten: freigeben) |
 | Doppelklick / Enter (F2 in Mindmaps) | Text bearbeiten |
