@@ -14,6 +14,7 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 - **Mindmaps:** Form auswählen, Tab legt einen Unterpunkt an, Enter den nächsten Punkt – getippt wird sofort. Hauptäste bekommen eigene Farben, Verbindungen sind geschwungen, und beim Verschieben wandert der ganze Ast mit
 - **Zeitleisten:** Werkzeug Z wählen, klicken oder eine Breite aufziehen, dann Datum tippen, Enter, Ereignis tippen, Enter – und weiter zum nächsten Ereignis. Ereignisse stehen abwechselnd über und unter der Achse, jedes in eigener Farbe. Tab fügt ein Ereignis dazwischen ein, die späteren rücken nach. Per Knopf: gleichmäßig anordnen, Ereignisse nacheinander per Klick zeigen, eine Ansicht pro Ereignis anlegen
 - **Größe ändern wie in PowerPoint:** Griffe in der Mitte jeder Kante ändern nur Breite oder nur Höhe, die Eckgriffe beides. Bei Texten ändern die seitlichen Griffe die Zeilenbreite, die Schrift bleibt gleich groß
+- **Mehrfachauswahl:** Strg+A wählt alles aus, Umschalt+Klick nimmt einzelne Elemente dazu oder heraus. Die Auswahl lässt sich gemeinsam verschieben (Maus oder Pfeiltasten), löschen und duplizieren – Verbindungen, Mindmaps und Zeitleisten in der Kopie bleiben verbunden
 - **Maße:** Breite, Höhe und Position (in Pixeln bei 100 % Zoom) direkt in der Seitenleiste eintippen, mit Schloss für das Seitenverhältnis; bei Linien Länge und Winkel. Beim Ziehen zeigt eine kleine Anzeige die aktuelle Größe
 - **Einrasten & Hilfslinien wie in PowerPoint:** Beim Verschieben, Aufziehen und Größe-Ändern rasten Kanten und Mitten an anderen Formen und Ansichten ein; rote Hilfslinien zeigen die Ausrichtung. Strg beim Ziehen schaltet es kurz ab, der Magnet-Knopf unten links dauerhaft
 - **Bearbeiten:** Doppelklick auf einen Text, Farben, Rand, Ecken, Schriftgröße, Fett, Ausrichtung, Schriftart
@@ -41,6 +42,8 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 | Entf | Löschen |
 | Strg+Z / Strg+Y | Rückgängig / Wiederholen |
 | Strg+D | Duplizieren |
+| Strg+A | Alles auswählen (beim Tippen: den ganzen Text) |
+| Umschalt+Klick | Element zur Auswahl hinzufügen oder herausnehmen |
 | Strg+C / Strg+V | Kopieren / Einfügen |
 | Strg+S / Strg+Umschalt+S | Speichern / Speichern unter |
 | Strg+O | Öffnen |
@@ -61,7 +64,7 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 - Verbindungen mit Knickpunkten
 - Gleiche Abstände anzeigen und einrasten (wie PowerPoint)
 - Mindmap automatisch anordnen und Ansichten aus der Mindmap erzeugen
-- Mehrfachauswahl
+- Auswahlrechteck (mehrere Elemente mit der Maus umrahmen)
 - Zwei-Finger-Zoom auf Touchscreens
 - Vorlagen
 - Desktop-Programm mit Installer (Tauri), auch für Windows on ARM

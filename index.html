@@ -122,6 +122,10 @@ body.pres header,body.pres aside,body.pres #panel,body.pres .zoom,body.pres #sel
 body.pres #stage{background-image:none;cursor:pointer}
 body.pres .el{cursor:pointer}
 body.pres .el[data-ap]::after,body.pres .tt:empty::before{display:none}
+.el.msel{outline:calc(1.5px / var(--s)) solid var(--acc);outline-offset:calc(3px / var(--s))}
+.el.line.msel{outline:none}.el.line.msel svg{filter:drop-shadow(0 0 calc(2px / var(--s)) var(--acc))}
+#selbox.multi{border-style:dashed}#selbox.multi .hd{display:none}
+body.pres .el.msel{outline:none}body.pres .el.line.msel svg{filter:none}
 body.pres #pbar{display:flex;position:fixed;right:14px;bottom:14px;gap:2px;align-items:center;background:rgba(20,21,25,.55);color:#fff;border-radius:10px;padding:3px;z-index:9;opacity:.35;transition:opacity .2s}
 body.pres #pbar:hover{opacity:1}
 #pbar button{color:#fff;min-height:34px}
@@ -200,7 +204,7 @@ const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const KEY='zoomflug-v1';
 const $=s=>document.querySelector(s);
 const stage=$('#stage'),world=$('#world'),selBox=$('#selbox'),lSel=$('#lsel'),sizeTip=$('#sizetip'),guideSvg=$('#guides'),ghost=$('#ghost'),panel=$('#panel'),list=$('#frames');
-let doc,view={x:0,y:0,s:1},sel=null,tool='select',hist=[],fut=[],nid=1,presenting=false,P=null,anim=0,editing=null,drag=null,spaceDown=false,dirty=false,pSnap=false,lastDown={id:null,t:0};
+let doc,view={x:0,y:0,s:1},sel=null,multi=null,tool='select',hist=[],fut=[],nid=1,presenting=false,P=null,anim=0,editing=null,drag=null,spaceDown=false,dirty=false,pSnap=false,lastDown={id:null,t:0};
 
 const DEF={rect:{fill:'#ffd666',stroke:'#1b1c20',sw:0,r:12},ellipse:{fill:'#7cc4ff',stroke:'#1b1c20',sw:0},tri:{fill:'#ff8a7a',stroke:'#1b1c20',sw:0},arrow:{fill:'#2f5cff',stroke:'#1b1c20',sw:0,color:'#ffffff'},img:{r:0},line:{stroke:'#1b1c20',sw:3,head:'none',dash:false}};
 const TXT={text:'',color:'#1b1c20',fs:28,bold:false,font:'sans'};
@@ -391,13 +395,22 @@ function applyView(){
   $('#zl').textContent=Math.round(view.s*100)+'%';updateSel();
 }
 function updateSel(){updateSel0();if(!drag||drag.m!=='create')fillGeo()}
-function updateSel0(){const e=sel&&byId(sel);if(!e||presenting){selBox.hidden=true;lSel.hidden=true;return}
+/* Umriss mehrerer Elemente (Linien über ihre Endpunkte) */
+function boxOf(els){let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;els.forEach(e=>{if(e.t==='line'){const [a,b]=ends(e);x1=Math.min(x1,a.x,b.x);x2=Math.max(x2,a.x,b.x);y1=Math.min(y1,a.y,b.y);y2=Math.max(y2,a.y,b.y);return}
+  x1=Math.min(x1,e.x);y1=Math.min(y1,e.y);x2=Math.max(x2,e.x+e.w);y2=Math.max(y2,e.y+hOf(e))});return {x:x1,y:y1,w:x2-x1,h:y2-y1}}
+function updateSel0(){world.querySelectorAll('.msel').forEach(n=>n.classList.remove('msel'));
+  if(sel)multi=null;if(multi){multi=multi.filter(id=>byId(id));if(multi.length<2){sel=multi[0]||null;multi=null}}
+  if(multi&&!presenting){lSel.hidden=true;selBox.hidden=false;selBox.classList.add('multi');const b=boxOf(multi.map(byId)),pd=6;multi.forEach(id=>nodeOf(id)?.classList.add('msel'));
+    Object.assign(selBox.style,{left:b.x*view.s+view.x-pd+'px',top:b.y*view.s+view.y-pd+'px',width:b.w*view.s+2*pd+'px',height:b.h*view.s+2*pd+'px'});return}
+  selBox.classList.remove('multi');
+  const e=sel&&byId(sel);if(!e||presenting){selBox.hidden=true;lSel.hidden=true;return}
   if(e.t==='line'){selBox.hidden=true;lSel.hidden=false;const pts=ends(e);lSel.querySelectorAll('.hd').forEach((h,i)=>{h.style.left=pts[i].x*view.s+view.x+'px';h.style.top=pts[i].y*view.s+view.y+'px';h.classList.toggle('att',!!(i?e.to:e.from))});return}
   lSel.hidden=true;selBox.hidden=false;const W=e.w*view.s,H=hOf(e)*view.s;
   /* Kantengriffe: Text nur links/rechts (Umbruch), Ansichten keine (16:9); bei sehr kleinen Formen ausblenden */
   selBox.classList.toggle('noy',e.t==='text');selBox.classList.toggle('noside',e.t==='frame');selBox.classList.toggle('tinyx',W<44);selBox.classList.toggle('tinyy',H<44);
   Object.assign(selBox.style,{left:e.x*view.s+view.x+'px',top:e.y*view.s+view.y+'px',width:e.w*view.s+'px',height:hOf(e)*view.s+'px'})}
-function select(id){sel=id;updateSel();renderPanel();renderList()}
+function select(id){sel=id;multi=null;updateSel();renderPanel();renderList()}
+function selectMany(ids){ids=ids.filter(id=>byId(id));if(ids.length<2){select(ids[0]||null);return}if(editing)stopEdit();multi=ids;sel=null;setTool('select');updateSel();renderPanel();renderList()}
 function zoomAt(cx,cy,f){const s=Math.min(60,Math.max(.02,view.s*f)),k=s/view.s;view.x=cx-(cx-view.x)*k;view.y=cy-(cy-view.y)*k;view.s=s;applyView()}
 function showAll(){view=fit(bbox(),.05);applyView()}
 
@@ -455,13 +468,21 @@ addEventListener('beforeunload',ev=>{if(dirty){ev.preventDefault();ev.returnValu
 
 /* ---------- Bearbeiten ---------- */
 function add(e){snap();doc.els.push(e);if(e.t==='frame')doc.frames.push(e.id);sel=e.id;setTool('select');renderAll();renderPanel()}
-function del(){const e=byId(sel);if(!e)return;snap();
+function del(){if(!sel&&multi){snap();const ids=new Set(multi);tlFresh=null;removeEls(ids);multi=null;renderAll();renderPanel();return}
+  const e=byId(sel);if(!e)return;snap();
   const ids=e.tla?[e.id,...doc.els.filter(x=>x.tl===e.id).map(x=>x.id)]:e.tl&&(e.tlc||e.tldot)?doc.els.filter(x=>x.tle===e.tle).map(x=>x.id):[e.id,...(e.t==='line'?[]:descendants(e.id).map(d=>d.id))];
   if(tlFresh&&ids.includes(tlFresh.key))tlFresh=null;removeEls(new Set(ids));sel=null;renderAll();renderPanel()}
 function removeEls(ids){doc.els.forEach(l=>{if(l.t==='line'&&l.mm&&(ids.has(l.from)||ids.has(l.to)))ids.add(l.id)});
   doc.els.forEach(l=>{if(l.t==='line'){if(ids.has(l.from))l.from=null;if(ids.has(l.to))l.to=null}});
   doc.els=doc.els.filter(x=>!ids.has(x.id));doc.frames=doc.frames.filter(i=>!ids.has(i))}
-function dup(){const e=byId(sel);if(!e)return;const c=offsetCopy({...e,id:'e'+nid++,x:e.x+24/view.s,y:e.y+24/view.s},24/view.s);if(c.ap)c.ao=Date.now();add(c)}
+/* Mehrere Elemente duplizieren: Verbindungen, Mindmaps und Zeitleisten innerhalb der Auswahl bleiben verbunden */
+function dupMany(ids){const d=24/view.s,map={},src=doc.els.filter(e=>ids.includes(e.id));if(!src.length)return;snap();src.forEach(e=>map[e.id]='e'+nid++);const t0=Date.now(),a0=Math.min(...src.map(e=>e.ao||0));
+  const out=src.map(e=>{const c=JSON.parse(JSON.stringify(e));c.id=map[e.id];
+    if(c.t==='line'){c.from=map[c.from]||null;c.to=map[c.to]||null;c.p1={x:c.p1.x+d,y:c.p1.y+d};c.p2={x:c.p2.x+d,y:c.p2.y+d}}else{c.x+=d;c.y+=d}
+    if(c.tl||c.tle){if(map[c.tl]&&map[c.tle||c.tl]){c.tl=map[c.tl];if(c.tle)c.tle=map[c.tle]}else['tl','tle','tlc','tld','tldot'].forEach(k=>delete c[k])}
+    if(c.apg)c.apg=map[c.apg]||'';if(c.ap)c.ao=t0+c.ao-a0;return c});
+  doc.els.push(...out);out.forEach(c=>{if(c.t==='frame')doc.frames.push(c.id)});multi=out.map(c=>c.id);sel=null;renderAll();renderPanel()}
+function dup(){if(!sel&&multi){dupMany(multi);return}const e=byId(sel);if(!e)return;const c=offsetCopy({...e,id:'e'+nid++,x:e.x+24/view.s,y:e.y+24/view.s},24/view.s);if(c.ap)c.ao=Date.now();add(c)}
 function zMove(d){const e=byId(sel);if(!e)return;snap();doc.els=doc.els.filter(x=>x!==e);d>0?doc.els.push(e):doc.els.unshift(e);renderAll()}
 function setProp(k,v){const e=byId(sel);if(!e)return;if(!pSnap){snap();pSnap=true}if(k==='ap'&&v&&!e.ap)e.ao=Date.now();e[k]=v;renderAll()}
 function startEdit(id,all){const n=world.querySelector(`[data-id="${id}"] .tx`);if(!n)return;editing=id;sel=id;updateSel();renderPanel();
@@ -507,6 +528,8 @@ stage.addEventListener('pointerdown',ev=>{
   if(tool==='line'||tool==='conn'){stage.setPointerCapture(ev.pointerId);const f=targetAt(ev.clientX,ev.clientY);drag={m:'mkline',p,t:tool,from:f?f.id:null,id:null};return}
   if(tool!=='select'){stage.setPointerCapture(ev.pointerId);drag={m:'create',p,q:p,t:tool,shift:ev.shiftKey,tg:snapTargets(new Set())};if(snapping(ev)){const sx=bestSnap([p.x],drag.tg.xs),sy=bestSnap([p.y],drag.tg.ys);drag.p={x:p.x+(sx??0),y:p.y+(sy??0)};drag.q=drag.p};return}
   if(node){const id=node.dataset.id,e=byId(id),now=performance.now();
+    if(ev.shiftKey){const cur=multi?[...multi]:sel?[sel]:[],i=cur.indexOf(id);i>=0?cur.splice(i,1):cur.push(id);selectMany(cur);lastDown={id:null,t:0};return}
+    if(multi&&multi.includes(id)){stage.setPointerCapture(ev.pointerId);const kids=multi.map(byId).filter(Boolean).map(x=>({e:x,...snapOf(x)}));drag={m:'move',multi:true,p,kids,ids:new Set(multi),moved:false};return}
     if(lastDown.id===id&&now-lastDown.t<400&&!['frame','img','line'].includes(e.t)){lastDown={id:null,t:0};startEdit(id);ev.preventDefault();return}
     lastDown={id,t:now};select(id);stage.setPointerCapture(ev.pointerId);
     const kl=e.t==='frame'&&ev.altKey?doc.els.filter(x=>x!==e&&x.t!=='frame'&&within(x,e)):[];if(e.t!=='line'&&!ev.altKey)descendants(id).forEach(d=>{if(!kl.includes(d))kl.push(d)});if(!ev.altKey)tlKids(e).forEach(d=>{if(!kl.includes(d))kl.push(d)});
@@ -519,6 +542,7 @@ stage.addEventListener('pointermove',ev=>{
   if(drag.m==='pan'){view.x=drag.v.x+ev.clientX-drag.sx;view.y=drag.v.y+ev.clientY-drag.sy;applyView();return}
   const p=toWorld(ev.clientX,ev.clientY),dx=p.x-drag.p.x,dy=p.y-drag.p.y;
   if(drag.m==='move'){if(!drag.moved){if(Math.hypot(dx,dy)*view.s<3)return;snap();drag.moved=true}
+    if(drag.multi){drag.kids.forEach(k=>place(k.e,k,dx,dy,false));refreshLines(drag.ids);updateSel();return}
     const e=byId(sel);let mx=dx,my=dy,on=snapping(ev)&&e.t!=='line';
     if(on){const h=hOf(e),x=drag.o.x+dx,y=drag.o.y+dy,sx=bestSnap([x,x+e.w/2,x+e.w],drag.tg.xs),sy=bestSnap([y,y+h/2,y+h],drag.tg.ys);if(sx!==null)mx+=sx;if(sy!==null)my+=sy}
     place(e,drag.o,mx,my,true);drag.kids.forEach(k=>place(k.e,k,mx,my,false));refreshLines(drag.ids);updateSel();
@@ -591,13 +615,14 @@ addEventListener('keydown',ev=>{
     return}
   if(ev.target.closest?.('input,select,textarea'))return;
   if(k==='F5'){ev.preventDefault();startPres();return}
-  if(mod){const l=k.toLowerCase();if(l==='z'){ev.preventDefault();ev.shiftKey?redoIt():undo()}else if(l==='y'){ev.preventDefault();redoIt()}else if(l==='d'){ev.preventDefault();dup()}return}
+  if(mod){const l=k.toLowerCase();if(l==='z'){ev.preventDefault();ev.shiftKey?redoIt():undo()}else if(l==='y'){ev.preventDefault();redoIt()}else if(l==='d'){ev.preventDefault();dup()}else if(l==='a'){ev.preventDefault();setTool('select');selectMany(doc.els.map(e=>e.id))}return}
   if(k===' '){ev.preventDefault();spaceDown=true;stage.classList.add('grab');return}
-  if((k==='Delete'||k==='Backspace')&&sel){ev.preventDefault();del();return}
+  if((k==='Delete'||k==='Backspace')&&(sel||multi)){ev.preventDefault();del();return}
   if(k==='Escape'){select(null);setTool('select');return}
   if(k==='Tab'&&sel){ev.preventDefault();const e=byId(sel);if(e&&(e.tl||e.tla))addEvent(sel);else addChild(sel);return}
   if(k==='F2'&&sel){const e=byId(sel);if(!['frame','img','line'].includes(e.t)){ev.preventDefault();startEdit(sel)}return}
   if(k==='Enter'&&sel){const e=byId(sel);if(e.t!=='line'&&e.t!=='frame'&&isMM(sel)){ev.preventDefault();addSibling(sel);return}if(!['frame','img','line'].includes(e.t)){ev.preventDefault();startEdit(sel)}return}
+  if(!sel&&multi&&k.startsWith('Arrow')){ev.preventDefault();const st=(ev.shiftKey?20:2)/view.s,dx=k==='ArrowLeft'?-st:k==='ArrowRight'?st:0,dy=k==='ArrowUp'?-st:k==='ArrowDown'?st:0;snap();multi.forEach(id=>nudge(byId(id),dx,dy));renderAll();return}
   if(sel&&k.startsWith('Arrow')){ev.preventDefault();const e=byId(sel),st=(ev.shiftKey?20:2)/view.s;snap();nudge(e,k==='ArrowLeft'?-st:k==='ArrowRight'?st:0,k==='ArrowUp'?-st:k==='ArrowDown'?st:0);renderAll();return}
   if(k==='0'){fly(bbox(),.05,700);return}
   if(k==='Home'){ev.preventDefault();goHome();return}
@@ -664,6 +689,8 @@ function showTip(cx,cy,txt){const r=stage.getBoundingClientRect();sizeTip.hidden
 const lineTip=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;return `Länge ${R0(Math.hypot(dx,dy))} · ${R0(((Math.atan2(-dy,dx)*180/Math.PI)+360)%360)%360}°`};
 function renderPanel(){
   const e=sel&&byId(sel);
+  if(!e&&multi){panel.innerHTML=`<h3>Auswahl</h3><p class="hint">${multi.length} Elemente ausgewählt. Ziehen verschiebt alle gemeinsam, Pfeiltasten schieben sie (mit <kbd>Umschalt</kbd> weiter), <kbd>Entf</kbd> löscht, <kbd>Strg</kbd>+<kbd>D</kbd> dupliziert. <kbd>Umschalt</kbd>+Klick nimmt ein Element dazu oder heraus, <kbd>Esc</kbd> hebt die Auswahl auf.</p>
+    <div class="grp"><button data-act="dup">Duplizieren</button><button data-act="del" class="danger">Löschen</button></div>`;return}
   if(!e){panel.innerHTML=`<h3>Präsentation</h3>
     <div class="row"><span>Hintergrund</span><input type="color" data-doc="bg" value="${hex(doc.bg)}" aria-label="Hintergrund"></div>${swRow('bg')}
     <button class="wide" data-act="newdoc">Neue leere Präsentation</button>
@@ -671,6 +698,7 @@ function renderPanel(){
     <li>Werkzeug wählen und auf die Leinwand klicken oder ziehen</li>
     <li>Linie (<kbd>L</kbd>) oder Verbindung (<kbd>K</kbd>) von Form zu Form ziehen: Sie bleibt verbunden, auch wenn du die Formen verschiebst</li>
     <li>Griffe an den Kanten ändern nur Breite oder nur Höhe, die Ecken beides</li>
+    <li><kbd>Strg</kbd>+<kbd>A</kbd> wählt alles aus, <kbd>Umschalt</kbd>+Klick nimmt einzelne Elemente dazu – dann gemeinsam verschieben, löschen oder duplizieren</li>
     <li>Bilder per Drag &amp; Drop oder <kbd>Strg</kbd>+<kbd>V</kbd></li>
     <li>Doppelklick oder <kbd>Enter</kbd> bearbeitet Text</li>
     <li>Mausrad zoomt, leere Fläche ziehen verschiebt. Das Haus unten links (<kbd>Pos1</kbd>) zeigt alles, die Prozentzahl springt auf 100 %</li>
