@@ -417,7 +417,7 @@ stage.addEventListener('pointerdown',ev=>{
   if(node){const id=node.dataset.id,e=byId(id),now=performance.now();
     if(lastDown.id===id&&now-lastDown.t<400&&!['frame','img','line'].includes(e.t)){lastDown={id:null,t:0};startEdit(id);ev.preventDefault();return}
     lastDown={id,t:now};select(id);stage.setPointerCapture(ev.pointerId);
-    const kl=e.t==='frame'&&!ev.altKey?doc.els.filter(x=>x!==e&&x.t!=='frame'&&within(x,e)):[];if(e.t!=='line'&&!ev.altKey)descendants(id).forEach(d=>{if(!kl.includes(d))kl.push(d)});
+    const kl=e.t==='frame'&&ev.altKey?doc.els.filter(x=>x!==e&&x.t!=='frame'&&within(x,e)):[];if(e.t!=='line'&&!ev.altKey)descendants(id).forEach(d=>{if(!kl.includes(d))kl.push(d)});
     const kids=kl.map(x=>({e:x,...snapOf(x)}));
     drag={m:'move',p,o:snapOf(e),kids,ids:new Set([id,...kids.map(k=>k.e.id)]),moved:false};return}
   select(null);stage.setPointerCapture(ev.pointerId);drag={m:'pan',sx:ev.clientX,sy:ev.clientY,v:{...view}};
@@ -530,7 +530,7 @@ function renderPanel(){
     <li><kbd>Strg</kbd>+<kbd>Z</kbd> rückgängig, <kbd>Strg</kbd>+<kbd>D</kbd> duplizieren</li>
     <li>Speichern erzeugt eine HTML-Datei, die Editor und Präsentation enthält. <kbd>Strg</kbd>+<kbd>S</kbd> speichert, <kbd>Strg</kbd>+<kbd>O</kbd> öffnet</li></ul>`;return}
   const m=Math.min(e.w,e.h);let h=`<h3>${NAMES[e.t]}</h3>`;
-  if(e.t==='frame'){h+=`<p class="hint">Eine Ansicht ist ein Kamera-Ausschnitt. Verschiebst du sie, wandert alles mit, was ganz in ihr liegt; mit <kbd>Alt</kbd> verschiebst du nur den Rahmen. Elemente mit „Erscheinen“ gehören zur kleinsten Ansicht, in der sie liegen.</p>
+  if(e.t==='frame'){h+=`<p class="hint">Eine Ansicht ist ein Kamera-Ausschnitt. Verschiebst du sie, bewegt sich nur der Rahmen; mit <kbd>Alt</kbd> wandert alles mit, was ganz in ihr liegt. Elemente mit „Erscheinen“ gehören zur kleinsten Ansicht, in der sie liegen.</p>
     <button class="wide" data-act="fly">Hinfliegen</button><button class="wide" data-act="addpath">Nochmal ans Ende des Pfads</button>`}
   if(SHAPES.includes(e.t)){h+=colorRow('Füllung','fill',e.fill)+`<label class="row"><span>Keine Füllung</span><input type="checkbox" data-k="nofill" ${e.fill==='transparent'?'checked':''}></label>`+colorRow('Rand','stroke',e.stroke)+range('Randbreite','sw',m/6,e.sw)+(e.t==='rect'?range('Ecken','r',m/2,e.r):'')}
   if(e.t==='img')h+=range('Ecken','r',m/2,e.r);
