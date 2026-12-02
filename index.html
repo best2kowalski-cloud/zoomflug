@@ -65,6 +65,9 @@ select{font:inherit;font-size:14px;color:inherit;background:var(--pane);border:1
 .geo input:disabled{opacity:.55}
 .geo .lock{min-height:30px;width:30px;padding:0;color:var(--mute)}.geo .lock.on{color:var(--acc);background:var(--hov)}
 .geo .unit{grid-column:1/-1;font-size:12px;color:var(--mute);margin-top:-2px}
+#guides{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
+#guides line{stroke:#ff3b6b;stroke-width:1;stroke-dasharray:5 3;shape-rendering:crispEdges}
+.zoom button.on{color:var(--acc);background:var(--hov)}
 #sizetip{position:absolute;z-index:6;pointer-events:none;background:#1b1c20;color:#fff;font-size:12px;padding:3px 7px;border-radius:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .grp button{border-color:var(--line);min-height:32px;padding:0 9px}
 .grp button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -167,10 +170,12 @@ body.pres #pbar:hover{opacity:1}
   <div id="lsel" hidden><span class="hd" data-h="p1"></span><span class="hd" data-h="p2"></span></div>
   <div id="ghost" hidden></div>
   <div id="sizetip" hidden></div>
+  <svg id="guides"></svg>
   <div class="zoom">
     <button id="zOut" title="Verkleinern" aria-label="Verkleinern">−</button>
     <button id="zl" title="Alles zeigen">100%</button>
     <button id="zIn" title="Vergrößern" aria-label="Vergrößern">+</button>
+    <button id="snapBtn" title="Einrasten an Hilfslinien (Strg beim Ziehen: kurz aus)" aria-label="Einrasten"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v8a6 6 0 0 0 12 0V3"/><path d="M6 7h4M14 7h4"/></svg></button>
   </div>
 </main>
 
@@ -185,7 +190,7 @@ body.pres #pbar:hover{opacity:1}
 const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const KEY='zoomflug-v1';
 const $=s=>document.querySelector(s);
-const stage=$('#stage'),world=$('#world'),selBox=$('#selbox'),lSel=$('#lsel'),sizeTip=$('#sizetip'),ghost=$('#ghost'),panel=$('#panel'),list=$('#frames');
+const stage=$('#stage'),world=$('#world'),selBox=$('#selbox'),lSel=$('#lsel'),sizeTip=$('#sizetip'),guideSvg=$('#guides'),ghost=$('#ghost'),panel=$('#panel'),list=$('#frames');
 let doc,view={x:0,y:0,s:1},sel=null,tool='select',hist=[],fut=[],nid=1,presenting=false,P=null,anim=0,editing=null,drag=null,spaceDown=false,dirty=false,pSnap=false,lastDown={id:null,t:0};
 
 const DEF={rect:{fill:'#ffd666',stroke:'#1b1c20',sw:0,r:12},ellipse:{fill:'#7cc4ff',stroke:'#1b1c20',sw:0},tri:{fill:'#ff8a7a',stroke:'#1b1c20',sw:0},arrow:{fill:'#2f5cff',stroke:'#1b1c20',sw:0,color:'#ffffff'},img:{r:0},line:{stroke:'#1b1c20',sw:3,head:'none',dash:false}};
@@ -421,15 +426,15 @@ stage.addEventListener('pointerdown',ev=>{
   if(ev.button===1||spaceDown){ev.preventDefault();stage.setPointerCapture(ev.pointerId);drag={m:'pan',sx:ev.clientX,sy:ev.clientY,v:{...view}};return}
   if(ev.button!==0)return;
   if(hd&&sel&&hd.parentNode===lSel){stage.setPointerCapture(ev.pointerId);drag={m:'end',p,w:hd.dataset.h==='p1'?0:1,moved:false};return}
-  if(hd&&sel){const e=byId(sel);stage.setPointerCapture(ev.pointerId);drag={m:'resize',h:hd.dataset.h,p,o:{...e,h:hOf(e)},moved:false};return}
+  if(hd&&sel){const e=byId(sel);stage.setPointerCapture(ev.pointerId);drag={m:'resize',h:hd.dataset.h,p,tg:snapTargets(new Set([e.id])),o:{...e,h:hOf(e)},moved:false};return}
   if(tool==='line'||tool==='conn'){stage.setPointerCapture(ev.pointerId);const f=targetAt(ev.clientX,ev.clientY);drag={m:'mkline',p,t:tool,from:f?f.id:null,id:null};return}
-  if(tool!=='select'){stage.setPointerCapture(ev.pointerId);drag={m:'create',p,q:p,t:tool,shift:ev.shiftKey};return}
+  if(tool!=='select'){stage.setPointerCapture(ev.pointerId);drag={m:'create',p,q:p,t:tool,shift:ev.shiftKey,tg:snapTargets(new Set())};if(snapping(ev)){const sx=bestSnap([p.x],drag.tg.xs),sy=bestSnap([p.y],drag.tg.ys);drag.p={x:p.x+(sx??0),y:p.y+(sy??0)};drag.q=drag.p};return}
   if(node){const id=node.dataset.id,e=byId(id),now=performance.now();
     if(lastDown.id===id&&now-lastDown.t<400&&!['frame','img','line'].includes(e.t)){lastDown={id:null,t:0};startEdit(id);ev.preventDefault();return}
     lastDown={id,t:now};select(id);stage.setPointerCapture(ev.pointerId);
     const kl=e.t==='frame'&&ev.altKey?doc.els.filter(x=>x!==e&&x.t!=='frame'&&within(x,e)):[];if(e.t!=='line'&&!ev.altKey)descendants(id).forEach(d=>{if(!kl.includes(d))kl.push(d)});
     const kids=kl.map(x=>({e:x,...snapOf(x)}));
-    drag={m:'move',p,o:snapOf(e),kids,ids:new Set([id,...kids.map(k=>k.e.id)]),moved:false};return}
+    drag={m:'move',p,o:snapOf(e),kids,ids:new Set([id,...kids.map(k=>k.e.id)]),moved:false};drag.tg=snapTargets(drag.ids);return}
   select(null);stage.setPointerCapture(ev.pointerId);drag={m:'pan',sx:ev.clientX,sy:ev.clientY,v:{...view}};
 });
 stage.addEventListener('pointermove',ev=>{
@@ -437,7 +442,10 @@ stage.addEventListener('pointermove',ev=>{
   if(drag.m==='pan'){view.x=drag.v.x+ev.clientX-drag.sx;view.y=drag.v.y+ev.clientY-drag.sy;applyView();return}
   const p=toWorld(ev.clientX,ev.clientY),dx=p.x-drag.p.x,dy=p.y-drag.p.y;
   if(drag.m==='move'){if(!drag.moved){if(Math.hypot(dx,dy)*view.s<3)return;snap();drag.moved=true}
-    const e=byId(sel);place(e,drag.o,dx,dy,true);drag.kids.forEach(k=>place(k.e,k,dx,dy,false));refreshLines(drag.ids);updateSel();return}
+    const e=byId(sel);let mx=dx,my=dy,on=snapping(ev)&&e.t!=='line';
+    if(on){const h=hOf(e),x=drag.o.x+dx,y=drag.o.y+dy,sx=bestSnap([x,x+e.w/2,x+e.w],drag.tg.xs),sy=bestSnap([y,y+h/2,y+h],drag.tg.ys);if(sx!==null)mx+=sx;if(sy!==null)my+=sy}
+    place(e,drag.o,mx,my,true);drag.kids.forEach(k=>place(k.e,k,mx,my,false));refreshLines(drag.ids);updateSel();
+    drawGuides(on?{x:e.x,y:e.y,w:e.w,h:hOf(e)}:null,on&&drag.tg);return}
   if(drag.m==='mkline'){let q=ev.shiftKey?snap45(drag.p,p):p;
     if(!drag.id){if(Math.hypot(dx,dy)*view.s<4)return;snap();const e=newEl('line',0,0,0,0,{sw:3/view.s,head:drag.t==='conn'?'end':'none',p1:{...drag.p},p2:q,from:drag.from,to:null});
       doc.els.push(e);drag.id=e.id;syncLine(e);world.insertAdjacentHTML('beforeend',nodeHTML(e,''))}
@@ -446,25 +454,29 @@ stage.addEventListener('pointermove',ev=>{
     const tg=targetAt(ev.clientX,ev.clientY,drag.w?e.from:e.to);e[drag.w?'p2':'p1']=ev.shiftKey?snap45(o,p):p;e[k]=tg?tg.id:null;hl(tg);rerender(e);updateSel();const g=ends(e);showTip(ev.clientX,ev.clientY,lineTip(g[0],g[1]));return}
   if(drag.m==='resize'){if(!drag.moved){snap();drag.moved=true}
     const o=drag.o,h=drag.h,e=byId(sel);let x1=o.x,y1=o.y,x2=o.x+o.w,y2=o.y+o.h;
-    if(h.includes('w'))x1+=dx;else x2+=dx;if(h.includes('n'))y1+=dy;else y2+=dy;
+    if(h.includes('w'))x1+=dx;else x2+=dx;if(h.includes('n'))y1+=dy;else y2+=dy;const on=snapping(ev);
+    if(on){const sx=bestSnap([h.includes('w')?x1:x2],drag.tg.xs),sy=bestSnap([h.includes('n')?y1:y2],drag.tg.ys);
+      if(sx!==null){if(h.includes('w'))x1+=sx;else x2+=sx}if(sy!==null){if(h.includes('n'))y1+=sy;else y2+=sy}}
     const min=12/view.s;let w=Math.max(min,x2-x1),hh=Math.max(min,y2-y1);
     if(ev.shiftKey!==isLocked(e)){const r=o.w/o.h;if(w/hh>r)hh=w/r;else w=hh*r}
     e.w=w;e.h=hh;e.x=h.includes('w')?o.x+o.w-w:o.x;e.y=h.includes('n')?o.y+o.h-hh:o.y;
     if(e.t==='text'){e.fs=Math.max(1,o.fs*w/o.w);if(h.includes('n'))e.y=o.y+o.h-hh}
-    rerender(e);refreshLines(new Set([e.id]));updateSel();showTip(ev.clientX,ev.clientY,e.t==='text'||e.t==='frame'?`B ${R0(e.w)}`:`${R0(e.w)} × ${R0(hOf(e))}`);return}
-  if(drag.m==='create'){drag.cx=ev.clientX;drag.cy=ev.clientY;createMove(ev.shiftKey)}
+    rerender(e);refreshLines(new Set([e.id]));updateSel();drawGuides(on?{x:e.x,y:e.y,w:e.w,h:hOf(e)}:null,on&&drag.tg);showTip(ev.clientX,ev.clientY,e.t==='text'||e.t==='frame'?`B ${R0(e.w)}`:`${R0(e.w)} × ${R0(hOf(e))}`);return}
+  if(drag.m==='create'){drag.cx=ev.clientX;drag.cy=ev.clientY;drag.snap=snapping(ev);createMove(ev.shiftKey)}
 });
 /* Aufziehen einer neuen Form; Shift = symmetrisch (Quadrat, Kreis …) wie in PowerPoint */
 function createMove(shift){
-  const p=toWorld(drag.cx,drag.cy),dx=p.x-drag.p.x,dy=p.y-drag.p.y;let q={...p};drag.shift=shift;
+  const p=toWorld(drag.cx,drag.cy);if(drag.snap&&!shift){const sx=bestSnap([p.x],drag.tg.xs),sy=drag.t==='frame'||drag.t==='text'?null:bestSnap([p.y],drag.tg.ys);if(sx!==null)p.x+=sx;if(sy!==null)p.y+=sy}
+  const dx=p.x-drag.p.x,dy=p.y-drag.p.y;let q={...p};drag.shift=shift;
   if(drag.t==='frame'){const sy=Math.sign(dy)||1;q.y=drag.p.y+sy*Math.abs(dx)*9/16}
   else if(shift&&SHAPES.includes(drag.t)){const s=Math.max(Math.abs(dx),Math.abs(dy));q.x=drag.p.x+(Math.sign(dx)||1)*s;q.y=drag.p.y+(Math.sign(dy)||1)*s}
   drag.q=q;if(drag.t!=='select')showTip(drag.cx,drag.cy,drag.t==='text'||drag.t==='frame'?`B ${R0(Math.abs(q.x-drag.p.x))}`:`${R0(Math.abs(q.x-drag.p.x))} × ${R0(Math.abs(q.y-drag.p.y))}`);ghost.hidden=false;ghost.style.borderRadius=drag.t==='ellipse'?'50%':'';
-  Object.assign(ghost.style,{left:Math.min(drag.p.x,q.x)*view.s+view.x+'px',top:Math.min(drag.p.y,q.y)*view.s+view.y+'px',width:Math.abs(q.x-drag.p.x)*view.s+'px',height:(drag.t==='text'?40:Math.abs(q.y-drag.p.y)*view.s)+'px'})}
+  Object.assign(ghost.style,{left:Math.min(drag.p.x,q.x)*view.s+view.x+'px',top:Math.min(drag.p.y,q.y)*view.s+view.y+'px',width:Math.abs(q.x-drag.p.x)*view.s+'px',height:(drag.t==='text'?40:Math.abs(q.y-drag.p.y)*view.s)+'px'});
+  drawGuides(drag.snap?{x:Math.min(drag.p.x,q.x),y:Math.min(drag.p.y,q.y),w:Math.abs(q.x-drag.p.x),h:drag.t==='text'?40/view.s:Math.abs(q.y-drag.p.y)}:null,drag.snap&&drag.tg)}
 /* Shift während des Aufziehens drücken/loslassen wirkt sofort, ohne die Maus zu bewegen */
 ['keydown','keyup'].forEach(t=>addEventListener(t,ev=>{if(ev.key==='Shift'&&drag&&drag.m==='create'&&drag.cx!=null)createMove(ev.type==='keydown')}));
 function endDrag(){
-  if(!drag)return;const d=drag;drag=null;sizeTip.hidden=true;
+  if(!drag)return;const d=drag;drag=null;sizeTip.hidden=true;guideSvg.innerHTML='';
   if(d.m==='mkline'){ghost.hidden=true;if(d.id){sel=d.id;setTool('select');renderAll();renderPanel()}
     else{const w=200/view.s;add(newEl('line',0,0,0,0,{sw:3/view.s,head:d.t==='conn'?'end':'none',p1:{x:d.p.x-w/2,y:d.p.y},p2:{x:d.p.x+w/2,y:d.p.y},from:null,to:null}))}return}
   if(d.m==='end'){ghost.hidden=true;if(d.moved){renderAll();renderPanel()}return}
@@ -523,6 +535,22 @@ list.addEventListener('click',ev=>{const li=ev.target.closest('li[data-i]');if(!
 const swRow=k=>`<div class="sw">${SW.map(c=>`<button type="button" data-sk="${k}" data-c="${c}" style="background:${c}" title="${c}" aria-label="Farbe ${c}"></button>`).join('')}</div>`;
 const colorRow=(l,k,v)=>`<div class="row"><span>${l}</span><input type="color" data-k="${k}" value="${hex(v)}" aria-label="${l}"></div>${swRow(k)}`;
 const range=(l,k,max,v)=>`<label class="row"><span>${l}</span><input type="range" data-k="${k}" min="0" max="${max}" step="${max/100}" value="${v||0}"></label>`;
+/* ---------- Einrasten & Hilfslinien (wie PowerPoint) ---------- */
+let snapOn=true;try{snapOn=localStorage.getItem('zf-snap')!=='0'}catch(err){}
+function snapTargets(skip){const xs=[],ys=[];doc.els.forEach(e=>{if(skip.has(e.id)||e.t==='line')return;const h=hOf(e);
+  xs.push({v:e.x,e},{v:e.x+e.w/2,e},{v:e.x+e.w,e});ys.push({v:e.y,e},{v:e.y+h/2,e},{v:e.y+h,e})});return {xs,ys}}
+function bestSnap(vals,cands){const thr=7/view.s;let best=null;for(const v of vals)for(const c of cands){const d=c.v-v;if(Math.abs(d)<=thr&&(best===null||Math.abs(d)<Math.abs(best)))best=d}return best}
+const snapping=ev=>snapOn&&!ev.ctrlKey&&!ev.metaKey;
+function drawGuides(b,tg){if(!tg){guideSvg.innerHTML='';return}const eps=.6/view.s,V=new Map(),H=new Map();
+  const add=(M,v,a1,a2)=>{const k=Math.round(v*1000)/1000,o=M.get(k);M.set(k,o?[Math.min(o[0],a1),Math.max(o[1],a2)]:[a1,a2])};
+  [b.x,b.x+b.w/2,b.x+b.w].forEach(v=>tg.xs.forEach(c=>{if(Math.abs(c.v-v)<eps){const h=hOf(c.e);add(V,v,Math.min(b.y,c.e.y),Math.max(b.y+b.h,c.e.y+h))}}));
+  [b.y,b.y+b.h/2,b.y+b.h].forEach(v=>tg.ys.forEach(c=>{if(Math.abs(c.v-v)<eps)add(H,v,Math.min(b.x,c.e.x),Math.max(b.x+b.w,c.e.x+c.e.w))}));
+  const X=v=>(v*view.s+view.x).toFixed(1),Y=v=>(v*view.s+view.y).toFixed(1),pad=8/view.s;let h='';
+  V.forEach(([a,c],v)=>h+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Y(a-pad)}" y2="${Y(c+pad)}"/>`);
+  H.forEach(([a,c],v)=>h+=`<line y1="${Y(v)}" y2="${Y(v)}" x1="${X(a-pad)}" x2="${X(c+pad)}"/>`);guideSvg.innerHTML=h}
+function setSnap(on){snapOn=on;try{localStorage.setItem('zf-snap',on?'1':'0')}catch(err){}const b=$('#snapBtn');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.title=on?'Einrasten ist an (Strg beim Ziehen: kurz aus)':'Einrasten ist aus'}
+$('#snapBtn').addEventListener('click',()=>setSnap(!snapOn));setSnap(snapOn);
+
 /* ---------- Maße (Breite, Höhe, Position) ---------- */
 const R0=v=>Math.round(v);
 const isLocked=e=>e.t==='frame'||e.t==='text'||(e.lock??e.t==='img');
@@ -558,6 +586,7 @@ function renderPanel(){
     <li>Bilder per Drag &amp; Drop oder <kbd>Strg</kbd>+<kbd>V</kbd></li>
     <li>Doppelklick oder <kbd>Enter</kbd> bearbeitet Text</li>
     <li>Mausrad zoomt, leere Fläche ziehen verschiebt</li>
+    <li>Formen rasten an Kanten und Mitten anderer Formen ein, rote Hilfslinien zeigen woran. <kbd>Strg</kbd> beim Ziehen schaltet das kurz ab, der Magnet-Knopf unten links ganz</li>
     <li>Ansichten mit <kbd>A</kbd> aufziehen, links ordnen. Mit <kbd>Alt</kbd> verschoben, nehmen sie ihren Inhalt mit</li>
     <li><kbd>F5</kbd> präsentiert, <kbd>Esc</kbd> beendet</li>
     <li><kbd>Strg</kbd>+<kbd>Z</kbd> rückgängig, <kbd>Strg</kbd>+<kbd>D</kbd> duplizieren</li>

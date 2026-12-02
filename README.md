@@ -13,6 +13,7 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 - **Verbindungen wie in draw.io:** Linie oder Verbindungspfeil von Form zu Form ziehen; die Verbindung bleibt hängen, wenn du die Formen verschiebst. Pfeilspitzen (Ende, Anfang, beide) und gestrichelte Linien wählbar
 - **Mindmaps:** Form auswählen, Tab legt einen Unterpunkt an, Enter den nächsten Punkt – getippt wird sofort. Hauptäste bekommen eigene Farben, Verbindungen sind geschwungen, und beim Verschieben wandert der ganze Ast mit
 - **Maße:** Breite, Höhe und Position (in Pixeln bei 100 % Zoom) direkt in der Seitenleiste eintippen, mit Schloss für das Seitenverhältnis; bei Linien Länge und Winkel. Beim Ziehen zeigt eine kleine Anzeige die aktuelle Größe
+- **Einrasten & Hilfslinien wie in PowerPoint:** Beim Verschieben, Aufziehen und Größe-Ändern rasten Kanten und Mitten an anderen Formen und Ansichten ein; rote Hilfslinien zeigen die Ausrichtung. Strg beim Ziehen schaltet es kurz ab, der Magnet-Knopf unten links dauerhaft
 - **Bearbeiten:** Doppelklick auf einen Text, Farben, Rand, Ecken, Schriftgröße, Fett, Ausrichtung, Schriftart
 - **Ansichten:** Rahmen aufziehen (mit Alt verschoben wandert alles mit, was ganz darin liegt), Reihenfolge im Pfad festlegen, eine Ansicht darf mehrmals vorkommen (z. B. am Ende zurück zur Übersicht)
 - **Erscheinen per Klick:** einblenden, von unten oder heranzoomen
@@ -27,6 +28,7 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 | V, T, R, E, D, P, L, K, I, A | Auswählen, Text, Rechteck, Ellipse, Dreieck, Pfeil, Linie, Verbindung, Bild, Ansicht |
 | Umschalt beim Aufziehen einer Form | Symmetrisch: Quadrat, Kreis, gleichmäßiges Dreieck/Pfeil |
 | Umschalt beim Zeichnen einer Linie oder Ziehen eines Endpunkts | In 45°-Schritten einrasten |
+| Strg beim Ziehen | Einrasten kurz ausschalten |
 | Umschalt beim Ziehen an einer Ecke | Seitenverhältnis beibehalten (bei Bildern, Texten und Ansichten: freigeben) |
 | Doppelklick / Enter (F2 in Mindmaps) | Text bearbeiten |
 | Tab | Mindmap: Unterpunkt anlegen |
@@ -54,6 +56,7 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 
 - Drehen von Elementen und Ansichten
 - Verbindungen mit Knickpunkten
+- Gleiche Abstände anzeigen und einrasten (wie PowerPoint)
 - Mindmap automatisch anordnen und Ansichten aus der Mindmap erzeugen
 - Zeitleisten-Vorlage
 - Mehrfachauswahl
