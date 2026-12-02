@@ -521,14 +521,22 @@ function renderPanel(){
     <h3>So geht’s</h3><ul class="help">
     <li>Werkzeug wählen und auf die Leinwand klicken oder ziehen</li>
     <li>Linie (<kbd>L</kbd>) oder Verbindung (<kbd>K</kbd>) von Form zu Form ziehen: Sie bleibt verbunden, auch wenn du die Formen verschiebst</li>
-    <li>Mindmap: Form auswählen, <kbd>Tab</kbd> legt einen Unterpunkt an, <kbd>Enter</kbd> den nächsten Punkt</li>
     <li>Bilder per Drag &amp; Drop oder <kbd>Strg</kbd>+<kbd>V</kbd></li>
     <li>Doppelklick oder <kbd>Enter</kbd> bearbeitet Text</li>
     <li>Mausrad zoomt, leere Fläche ziehen verschiebt</li>
-    <li>Ansichten mit <kbd>A</kbd> aufziehen, links ordnen</li>
+    <li>Ansichten mit <kbd>A</kbd> aufziehen, links ordnen. Mit <kbd>Alt</kbd> verschoben, nehmen sie ihren Inhalt mit</li>
     <li><kbd>F5</kbd> präsentiert, <kbd>Esc</kbd> beendet</li>
     <li><kbd>Strg</kbd>+<kbd>Z</kbd> rückgängig, <kbd>Strg</kbd>+<kbd>D</kbd> duplizieren</li>
-    <li>Speichern erzeugt eine HTML-Datei, die Editor und Präsentation enthält. <kbd>Strg</kbd>+<kbd>S</kbd> speichert, <kbd>Strg</kbd>+<kbd>O</kbd> öffnet</li></ul>`;return}
+    <li>Speichern erzeugt eine HTML-Datei, die Editor und Präsentation enthält. <kbd>Strg</kbd>+<kbd>S</kbd> speichert, <kbd>Strg</kbd>+<kbd>O</kbd> öffnet</li></ul>
+    <h3>Mindmap</h3><ul class="help">
+    <li>Form für das Thema zeichnen und beschriften</li>
+    <li><kbd>Tab</kbd> legt einen Unterpunkt an – einfach lostippen</li>
+    <li><kbd>Enter</kbd> legt den nächsten Punkt auf derselben Ebene an</li>
+    <li>Auf einem leeren neuen Punkt nochmal <kbd>Enter</kbd> beendet die Eingabe</li>
+    <li><kbd>Umschalt</kbd>+<kbd>Enter</kbd> macht einen Zeilenumbruch</li>
+    <li><kbd>F2</kbd> oder Doppelklick bearbeitet einen vorhandenen Punkt</li>
+    <li>Verschieben nimmt den ganzen Ast mit, mit <kbd>Alt</kbd> nur den einzelnen Punkt</li>
+    <li><kbd>Entf</kbd> löscht den Punkt samt Ast, <kbd>Strg</kbd>+<kbd>Z</kbd> holt ihn zurück</li></ul>`;return}
   const m=Math.min(e.w,e.h);let h=`<h3>${NAMES[e.t]}</h3>`;
   if(e.t==='frame'){h+=`<p class="hint">Eine Ansicht ist ein Kamera-Ausschnitt. Verschiebst du sie, bewegt sich nur der Rahmen; mit <kbd>Alt</kbd> wandert alles mit, was ganz in ihr liegt. Elemente mit „Erscheinen“ gehören zur kleinsten Ansicht, in der sie liegen.</p>
     <button class="wide" data-act="fly">Hinfliegen</button><button class="wide" data-act="addpath">Nochmal ans Ende des Pfads</button>`}
