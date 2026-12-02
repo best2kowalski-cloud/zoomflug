@@ -36,6 +36,7 @@ Rechts auf **✨ Mit KI erstellen** klicken (nichts ausgewählt): Das kopiert ei
 - **Rückgängig und Wiederholen** auch per Knopf in der Kopfzeile
 - **Ansichten:** Rahmen aufziehen (mit Alt verschoben wandert alles mit, was ganz darin liegt), Reihenfolge im Pfad festlegen, eine Ansicht darf mehrmals vorkommen (z. B. am Ende zurück zur Übersicht). Format 16:9 oder 4:3 wählbar; Ziehen an Ecken oder Kanten ändert nur die Größe, nie das Format – an einer Kante wächst die Ansicht in diese Richtung. Standardmäßig sind sie in der Präsentation unsichtbar; wahlweise zeigen sie eine Rahmenlinie oder eine farbige Fläche
 - **Erscheinen per Klick:** einblenden, von unten oder heranzoomen
+- **Touch-Bedienung** (z. B. Surface, Tablet): zwei Finger zoomen und verschieben, antippen wählt aus, doppelt tippen bearbeitet Text, lange drücken nimmt Elemente zur Auswahl dazu. Das Schwebemenü hat Knöpfe für Mindmap-Unterpunkte und Zeitleisten-Ereignisse (statt Tab/Enter). In der Präsentation tippen = weiter, wischen = vor/zurück
 - **Präsentieren** im Vollbild mit flüssiger Kamerafahrt
 - **Speichern als eine einzige HTML-Datei**, die Editor und Präsentation enthält – zum Weitergeben, Weiterbearbeiten und Vorführen auf jedem Rechner
 - **Als App installierbar** (Edge/Chrome: „App installieren“) und offline nutzbar
@@ -78,7 +79,6 @@ Rechts auf **✨ Mit KI erstellen** klicken (nichts ausgewählt): Das kopiert ei
 - Gleiche Abstände anzeigen und einrasten (wie PowerPoint)
 - Mindmap automatisch anordnen und Ansichten aus der Mindmap erzeugen
 - Auswahlrechteck (mehrere Elemente mit der Maus umrahmen)
-- Zwei-Finger-Zoom auf Touchscreens
 - Vorlagen
 - Desktop-Programm mit Installer (Tauri), auch für Windows on ARM
 
