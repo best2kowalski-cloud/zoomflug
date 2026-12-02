@@ -126,7 +126,9 @@ body.pres #pbar:hover{opacity:1}
 .ap.hid{opacity:0;pointer-events:none}
 .ap.up.hid{translate:0 calc(50px / var(--s))}
 .ap.zoom.hid{scale:.5}
-.noanim .ap{transition:none}
+.el.hid{opacity:0;pointer-events:none}
+body.pres .el:not(.ap){transition:opacity .6s ease}
+.noanim .ap,.noanim .el{transition:none!important}
 @media (prefers-reduced-motion:reduce){.ap{transition:opacity .2s}.ap.up.hid{translate:none}.ap.zoom.hid{scale:none}}
 @media (max-width:900px){body{grid-template-columns:0 minmax(0,1fr) 240px}aside{display:none}#title{width:140px}.brand{display:none}}
 </style>
@@ -622,7 +624,7 @@ function renderPanel(){
     <label class="row"><span>Schrift</span><select data-k="font">${[['sans','Segoe UI'],['serif','Georgia'],['hand','Handschrift'],['mono','Schreibmaschine']].map(([v,l])=>`<option value="${v}" ${e.font===v?'selected':''}>${l}</option>`).join('')}</select></label>
     <p class="hint">${isMM(e.id)?'Mindmap: <kbd>Tab</kbd> Unterpunkt, <kbd>Enter</kbd> nächster Punkt, <kbd>F2</kbd> oder Doppelklick bearbeitet. Verschieben nimmt den Ast mit, mit <kbd>Alt</kbd> nur diesen Punkt.':'Doppelklick oder Enter, um den Text zu bearbeiten. <kbd>Tab</kbd> startet eine Mindmap mit einem Unterpunkt.'}</p>`}
   if(e.t!=='frame'){h+=`<h3>In der Präsentation</h3><label class="row"><span>Erscheint</span><select data-k="ap">${[['','sofort'],['fade','per Klick: einblenden'],['up','per Klick: von unten'],['zoom','per Klick: heranzoomen']].map(([v,l])=>`<option value="${v}" ${e.ap===v?'selected':''}>${l}</option>`).join('')}</select></label>
-    ${e.ap?'<p class="hint">Die Nummer am Element zeigt die Klick-Reihenfolge innerhalb seiner Ansicht.</p>':''}`}
+    ${e.ap?`<p class="hint">Die Nummer am Element zeigt die Klick-Reihenfolge innerhalb seiner Ansicht.${isMM(e.id)?' Unterpunkte und Verbindungen erscheinen mit diesem Punkt, außer sie haben einen eigenen, späteren Klick.':' Verbundene Linien erscheinen mit.'}</p>`:''}`}
   h+=`<h3>Anordnen</h3><div class="grp"><button data-act="front">Nach vorne</button><button data-act="back">Nach hinten</button><button data-act="dup">Duplizieren</button><button data-act="del" class="danger">Löschen</button></div>`;
   panel.innerHTML=h;
 }
@@ -644,7 +646,10 @@ panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)re
 /* ---------- Präsentieren ---------- */
 function applyVis(instant){
   if(instant)world.classList.add('noanim');
-  P.groups.forEach((g,j)=>g.forEach((e,k)=>{const n=nodeOf(e.id);if(n)n.classList.toggle('hid',!(j<P.fi||(j===P.fi&&k<P.step)))}));
+  const hid=new Set();P.groups.forEach((g,j)=>g.forEach((e,k)=>{if(!(j<P.fi||(j===P.fi&&k<P.step)))hid.add(e.id)}));
+  /* Mindmap-Punkte erscheinen nie vor ihrem Oberpunkt, Verbindungen erst, wenn beide Enden sichtbar sind */
+  const memo=new Map(),isHid=id=>{if(memo.has(id))return memo.get(id);memo.set(id,hid.has(id));const p=parentOf(id),r=hid.has(id)||(p?isHid(p):false);memo.set(id,r);return r};
+  doc.els.forEach(e=>{if(e.t==='frame')return;const h=e.t==='line'?hid.has(e.id)||!!(e.from&&isHid(e.from))||!!(e.to&&isHid(e.to)):isHid(e.id);const n=nodeOf(e.id);if(n)n.classList.toggle('hid',h)});
   if(instant){void world.offsetWidth;world.classList.remove('noanim')}
   $('#pc').textContent=`${P.fi+1} / ${P.fr.length}`;
 }
