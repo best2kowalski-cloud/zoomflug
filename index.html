@@ -611,6 +611,8 @@ function placeCtx(){const r=!selBox.hidden?{x:selBox.offsetLeft,y:selBox.offsetT
   let y=r.y-H-g;if(y<8)y=r.y+r.h+g;if(y+H>SH-8)y=Math.max(8,Math.min(SH-H-8,r.y+8));
   ctx.style.left=Math.max(8,Math.min(SW-W-8,r.x+r.w/2-W/2))+'px';ctx.style.top=y+'px'}
 /* Ansicht sichtbar machen: Standardfarbe; eine Fläche rutscht hinter alles, was in ihr liegt */
+/* Format wechseln: Breite und Mitte bleiben */
+function setFrameAr(v){const e=byId(sel);if(!e||e.t!=='frame')return;snap();e.ar=v;const cy=e.y+e.h/2;e.h=e.w/arOf(e);e.y=cy-e.h/2;renderAll();renderPanel()}
 function setFrameVis(v){const e=byId(sel);if(!e||e.t!=='frame')return;snap();e.fv=v;
   if(v&&(!e.fc||(v==='fill')!==BGS.includes(e.fc)))e.fc=v==='fill'?'#d8e7f6':'#1b1c20';
   if(v==='fill'){const i=doc.els.indexOf(e),inner=doc.els.map((x,j)=>x!==e&&x.t!=='frame'&&inFrame(x,e)?j:-1).filter(j=>j>=0);
@@ -692,8 +694,8 @@ stage.addEventListener('pointermove',ev=>{
     if(hx){if(h.includes('w'))x1+=dx;else x2+=dx}if(hy){if(h.includes('n'))y1+=dy;else y2+=dy}const on=snapping(ev);
     if(on){const sx=hx?bestSnap([h.includes('w')?x1:x2],drag.tg.xs):null,sy=hy?bestSnap([h.includes('n')?y1:y2],drag.tg.ys):null;
       if(sx!==null){if(h.includes('w'))x1+=sx;else x2+=sx}if(sy!==null){if(h.includes('n'))y1+=sy;else y2+=sy}}
-    const min=12/view.s;let w=Math.max(min,x2-x1),hh=Math.max(min,y2-y1);const keep=(e.t==='text'||e.t==='frame')&&side?ev.shiftKey:ev.shiftKey!==isLocked(e);
-    if(keep){const r=o.w/o.h;if(side){if(hx)hh=w/r;else w=hh*r}else if(w/hh>r)hh=w/r;else w=hh*r}
+    const min=12/view.s;let w=Math.max(min,x2-x1),hh=Math.max(min,y2-y1);const keep=e.t==='frame'||(e.t==='text'&&side?ev.shiftKey:ev.shiftKey!==isLocked(e));
+    if(keep){const r=e.t==='frame'?arOf(e):o.w/o.h;if(side){if(hx)hh=w/r;else w=hh*r}else if(w/hh>r)hh=w/r;else w=hh*r}
     e.w=w;e.h=hh;
     e.x=h.includes('w')?o.x+o.w-w:h.includes('e')?o.x:o.x+(o.w-w)/2;
     e.y=h.includes('n')?o.y+o.h-hh:h.includes('s')?o.y:o.y+(o.h-hh)/2;
@@ -832,14 +834,16 @@ $('#snapBtn').addEventListener('click',()=>setSnap(!snapOn));setSnap(snapOn);
 
 /* ---------- Maße (Breite, Höhe, Position) ---------- */
 const R0=v=>Math.round(v);
-const isLocked=e=>e.t==='text'||(e.lock??(e.t==='img'||e.t==='frame'));
+const isLocked=e=>e.t==='text'||e.t==='frame'||(e.lock??e.t==='img');
+/* Ansichten haben ein festes Format; Ziehen ändert nur die Größe */
+const AR={'16:9':16/9,'4:3':4/3},arOf=e=>AR[e.ar]||16/9;
 const lineGeo=e=>{const [a,b]=ends(e),dx=b.x-a.x,dy=b.y-a.y;return {len:Math.hypot(dx,dy),ang:((Math.atan2(-dy,dx)*180/Math.PI)+360)%360,x:a.x,y:a.y}};
 function geoVals(e){if(e.t==='line'){const g=lineGeo(e);return {len:R0(g.len),ang:R0(g.ang)%360,x:R0(g.x),y:R0(g.y)}}return {w:R0(e.w),h:R0(hOf(e)),x:R0(e.x),y:R0(e.y)}}
 function geoHTML(e){const v=geoVals(e),f=(k,l,dis)=>`<label><b>${l}</b><input type="number" data-g="${k}" value="${v[k]}" ${k==='ang'?'step="1"':'min="1"'} ${dis?'disabled':''} aria-label="${l}"></label>`;
   if(e.t==='line'){const at=!!(e.from||e.to);return `<div class="geo">${f('len','Länge',at)}<span></span>${f('ang','Winkel °',at)}${f('x','X',at)}<span></span>${f('y','Y',at)}
     ${at?'<span class="unit">Verbunden – Länge und Lage ergeben sich aus den Formen.</span>':'<span class="unit">Pixel bei 100 % Zoom · Winkel: 0° nach rechts, 90° nach oben</span>'}</div>`}
   const noH=e.t==='text',lk=isLocked(e);
-  return `<div class="geo">${f('w','B')}${noH?'<span></span>':`<button class="lock ${lk?'on':''}" data-act="lock" title="Seitenverhältnis ${lk?'entsperren':'sperren'}" aria-pressed="${lk}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="${lk?'M8 11V8a4 4 0 0 1 8 0v3':'M8 11V8a4 4 0 0 1 7.5-2'}"/></svg></button>`}${noH?f('h','H',true):f('h','H')}
+  return `<div class="geo">${f('w','B')}${noH||e.t==='frame'?'<span></span>':`<button class="lock ${lk?'on':''}" data-act="lock" title="Seitenverhältnis ${lk?'entsperren':'sperren'}" aria-pressed="${lk}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="${lk?'M8 11V8a4 4 0 0 1 8 0v3':'M8 11V8a4 4 0 0 1 7.5-2'}"/></svg></button>`}${noH?f('h','H',true):f('h','H')}
     ${f('x','X')}<span></span>${f('y','Y')}<span class="unit">Pixel bei 100 % Zoom${e.t==='text'?' · Höhe folgt aus dem Text':''}</span></div>`}
 function fillGeo(){const e=sel&&byId(sel);if(!e)return;const v=geoVals(e);panel.querySelectorAll('[data-g]').forEach(i=>{if(i!==document.activeElement&&i.dataset.g in v)i.value=v[i.dataset.g]})}
 function applyGeo(k,val){const e=byId(sel);if(!e||!isFinite(val))return;snap();
@@ -848,6 +852,7 @@ function applyGeo(k,val){const e=byId(sel);if(!e||!isFinite(val))return;snap();
   if(k==='x'||k==='y'){const d=val-(k==='x'?e.x:e.y),dx=k==='x'?d:0,dy=k==='y'?d:0;nudge(e,dx,dy);descendants(e.id).forEach(c=>nudge(c,dx,dy));renderAll();fillGeo();updateSel();return}
   const v=Math.max(1,val),H=hOf(e);
   if(e.t==='text'){e.fs=Math.max(1,e.fs*v/e.w);e.w=v}
+  else if(e.t==='frame'){if(k==='w'){e.w=v;e.h=v/arOf(e)}else{e.h=v;e.w=v*arOf(e)}}
   else if(k==='w'){if(isLocked(e))e.h=e.h*v/e.w;e.w=v}
   else{if(isLocked(e))e.w=e.w*v/H;e.h=v}
   renderAll();fillGeo();updateSel()}
@@ -880,6 +885,7 @@ function renderPanel0(){
     ${e.tla?'':'<button class="wide" data-act="tl-all">Ganze Zeitleiste auswählen</button>'}`}
   if(e.t==='frame'){h+=`<p class="hint">Eine Ansicht ist ein Kamera-Ausschnitt. Verschiebst du sie, bewegt sich nur der Rahmen; mit <kbd>Alt</kbd> wandert alles mit, was ganz in ihr liegt. Elemente mit „Erscheinen“ gehören zur kleinsten Ansicht, in der sie liegen.</p>
     <button class="wide" data-act="fly">Hinfliegen</button><button class="wide" data-act="addpath">Nochmal ans Ende des Pfads</button>
+    <label class="row"><span>Format</span><select data-k="ar">${['16:9','4:3'].map(v=>`<option value="${v}" ${(e.ar||'16:9')===v?'selected':''}>${v}</option>`).join('')}</select></label>
     <h3>In der Präsentation</h3><label class="row"><span>Rahmen</span><select data-k="fv">${[['','unsichtbar'],['line','Rahmenlinie'],['fill','Fläche']].map(([v,l])=>`<option value="${v}" ${(e.fv||'')===v?'selected':''}>${l}</option>`).join('')}</select></label>
     ${e.fv?colorRow('Farbe','fc',e.fc,e.fv==='fill'?BGS:SW):''}`}
   if(SHAPES.includes(e.t)){h+=colorRow('Füllung','fill',e.fill)+`<label class="row"><span>Keine Füllung</span><input type="checkbox" data-k="nofill" ${e.fill==='transparent'?'checked':''}></label>`+colorRow('Rand','stroke',e.stroke)+range('Randbreite','sw',m/6,e.sw)+(e.t==='rect'?range('Ecken','r',m/2,e.r):'')}
@@ -905,7 +911,7 @@ function renderPanel0(){
 panel.addEventListener('focusin',()=>pSnap=false);panel.addEventListener('pointerdown',()=>pSnap=false);
 panel.addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset.doc){if(!pSnap){snap();pSnap=true}doc[t.dataset.doc]=t.value;renderAll();return}
-  if(t.dataset.g)return;const k=t.dataset.k;if(!k)return;if(k==='fv'){setFrameVis(t.value);return}if(k==='nofill'){setProp('fill',t.checked?'transparent':'#ffd666');renderPanel();return}
+  if(t.dataset.g)return;const k=t.dataset.k;if(!k)return;if(k==='fv'){setFrameVis(t.value);return}if(k==='ar'){setFrameAr(t.value);return}if(k==='nofill'){setProp('fill',t.checked?'transparent':'#ffd666');renderPanel();return}
   if(t.type==='number'){if(t.value===''||!isFinite(+t.value))return;const v=Math.max(0,+t.value),r=t.parentNode.querySelector('input[type=range]');if(r){if(v>+r.max)r.max=v;r.value=v}setProp(k,v);return}
   if(t.type==='range'){const n=t.parentNode.querySelector('.num');if(n)n.value=R1(t.value)}
   setProp(k,t.type==='range'?+t.value:t.type==='checkbox'?t.checked:t.value)});
