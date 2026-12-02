@@ -114,11 +114,15 @@ kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-bottom-width
 @media (pointer:coarse){.hd{width:22px;height:22px}}
 .hd[data-h=nw]{left:0;top:0;cursor:nwse-resize}.hd[data-h=ne]{left:100%;top:0;cursor:nesw-resize}
 .hd[data-h=sw]{left:0;top:100%;cursor:nesw-resize}.hd[data-h=se]{left:100%;top:100%;cursor:nwse-resize}
-.hd[data-h=n]{left:50%;top:0;cursor:ns-resize}.hd[data-h=s]{left:50%;top:100%;cursor:ns-resize}
-.hd[data-h=w]{left:0;top:50%;cursor:ew-resize}.hd[data-h=e]{left:100%;top:50%;cursor:ew-resize}
-.hd[data-h=n],.hd[data-h=s]{width:16px;height:8px;border-radius:4px}.hd[data-h=w],.hd[data-h=e]{width:8px;height:16px;border-radius:4px}
-@media (pointer:coarse){.hd[data-h=n],.hd[data-h=s]{width:26px;height:14px}.hd[data-h=w],.hd[data-h=e]{width:14px;height:26px}}
-#selbox.noy .hd[data-h=n],#selbox.noy .hd[data-h=s],#selbox.noside .hd:is([data-h=n],[data-h=s],[data-h=w],[data-h=e]),#selbox.tinyx .hd:is([data-h=n],[data-h=s]),#selbox.tinyy .hd:is([data-h=w],[data-h=e]){display:none}
+/* Kanten: unsichtbare Greifstreifen über die ganze Länge, beim Darüberfahren wird die Linie etwas kräftiger */
+.hd.ed{background:none;border:0;border-radius:0;z-index:1}
+.hd[data-h=n],.hd[data-h=s]{left:0;width:100%;height:10px;transform:translateY(-50%);cursor:ns-resize}.hd[data-h=n]{top:0}.hd[data-h=s]{top:100%}
+.hd[data-h=w],.hd[data-h=e]{top:0;height:100%;width:10px;transform:translateX(-50%);cursor:ew-resize}.hd[data-h=w]{left:0}.hd[data-h=e]{left:100%}
+.hd[data-h=n]:hover,.hd[data-h=s]:hover{background:linear-gradient(var(--acc),var(--acc)) center/100% 3px no-repeat}
+.hd[data-h=w]:hover,.hd[data-h=e]:hover{background:linear-gradient(var(--acc),var(--acc)) center/3px 100% no-repeat}
+.hd:not(.ed){z-index:2}
+@media (pointer:coarse){.hd[data-h=n],.hd[data-h=s]{height:18px}.hd[data-h=w],.hd[data-h=e]{width:18px}}
+#selbox.noy .hd[data-h=n],#selbox.noy .hd[data-h=s],#selbox.noside .hd.ed{display:none}
 #lsel{position:absolute;left:0;top:0;pointer-events:none;z-index:5}
 #lsel .hd{cursor:crosshair;border-radius:50%}#lsel .hd.att{background:var(--acc)}
 .el.line{pointer-events:none;cursor:default}
@@ -201,7 +205,7 @@ body.pres .el:not(.ap){transition:opacity .6s ease}
 
 <main id="stage">
   <div id="world"></div>
-  <div id="selbox" hidden><span class="hd" data-h="nw"></span><span class="hd" data-h="ne"></span><span class="hd" data-h="sw"></span><span class="hd" data-h="se"></span><span class="hd" data-h="n"></span><span class="hd" data-h="s"></span><span class="hd" data-h="w"></span><span class="hd" data-h="e"></span></div>
+  <div id="selbox" hidden><span class="hd" data-h="nw"></span><span class="hd" data-h="ne"></span><span class="hd" data-h="sw"></span><span class="hd" data-h="se"></span><span class="hd ed" data-h="n"></span><span class="hd ed" data-h="s"></span><span class="hd ed" data-h="w"></span><span class="hd ed" data-h="e"></span></div>
   <div id="lsel" hidden><span class="hd" data-h="p1"></span><span class="hd" data-h="p2"></span></div>
   <div id="ghost" hidden></div>
   <div id="sizetip" hidden></div>
@@ -429,8 +433,8 @@ function updateSel0(){world.querySelectorAll('.msel').forEach(n=>n.classList.rem
   const e=sel&&byId(sel);if(!e||presenting){selBox.hidden=true;lSel.hidden=true;return}
   if(e.t==='line'){selBox.hidden=true;lSel.hidden=false;const pts=ends(e);lSel.querySelectorAll('.hd').forEach((h,i)=>{h.style.left=pts[i].x*view.s+view.x+'px';h.style.top=pts[i].y*view.s+view.y+'px';h.classList.toggle('att',!!(i?e.to:e.from))});return}
   lSel.hidden=true;selBox.hidden=false;const W=e.w*view.s,H=hOf(e)*view.s;
-  /* Kantengriffe: Text nur links/rechts (Umbruch), Ansichten keine (16:9); bei sehr kleinen Formen ausblenden */
-  selBox.classList.toggle('noy',e.t==='text');selBox.classList.toggle('noside',e.t==='frame');selBox.classList.toggle('tinyx',W<44);selBox.classList.toggle('tinyy',H<44);
+  /* Kanten: Text nur links/rechts (Umbruch), Ansichten keine (16:9) */
+  selBox.classList.toggle('noy',e.t==='text');selBox.classList.toggle('noside',e.t==='frame');
   Object.assign(selBox.style,{left:e.x*view.s+view.x+'px',top:e.y*view.s+view.y+'px',width:e.w*view.s+'px',height:hOf(e)*view.s+'px'})}
 function select(id){sel=id;multi=null;updateSel();renderPanel();renderList()}
 function selectMany(ids){ids=ids.filter(id=>byId(id));if(ids.length<2){select(ids[0]||null);return}if(editing)stopEdit();multi=ids;sel=null;setTool('select');updateSel();renderPanel();renderList()}
@@ -761,7 +765,7 @@ function renderPanel(){
     <h3>So geht’s</h3><ul class="help">
     <li>Werkzeug wählen und auf die Leinwand klicken oder ziehen</li>
     <li>Linie (<kbd>L</kbd>) oder Verbindung (<kbd>K</kbd>) von Form zu Form ziehen: Sie bleibt verbunden, auch wenn du die Formen verschiebst</li>
-    <li>Griffe an den Kanten ändern nur Breite oder nur Höhe, die Ecken beides</li>
+    <li>An der Ecke ziehen ändert Breite und Höhe, an einer Kante (Rahmenlinie) nur eine Richtung</li>
     <li>Ebenen: rechts unter „Anordnen“ oder <kbd>Strg</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> (mit <kbd>Umschalt</kbd>: ganz). Links im Reiter „Ebenen“ alles sehen, umsortieren und ausblenden</li>
     <li><kbd>Strg</kbd>+<kbd>A</kbd> wählt alles aus, <kbd>Umschalt</kbd>+Klick nimmt einzelne Elemente dazu – dann gemeinsam verschieben, löschen oder duplizieren</li>
     <li>Bilder per Drag &amp; Drop oder <kbd>Strg</kbd>+<kbd>V</kbd></li>
