@@ -247,6 +247,24 @@ const NAMES={rect:'Rechteck',ellipse:'Ellipse',tri:'Dreieck',arrow:'Pfeil',text:
 const SW=['#1b1c20','#ffffff','#ffd666','#ff8a7a','#7cc4ff','#8fe3b0','#c9a7ff','#2f5cff'];
 const SHAPES=['rect','ellipse','tri','arrow'];
 
+/* ---------- Sprache: Deutsch ist die Quelle, EN übersetzt (Wörterbuch unten) ---------- */
+let LANG='de';try{LANG=localStorage.getItem('zf-lang')||((navigator.languages||[navigator.language||'de'])[0]||'de').slice(0,2).toLowerCase()}catch(err){}if(LANG!=='de')LANG='en';
+/* Englisch: Schlüssel ist der deutsche Text */
+let EN={"Titel der Präsentation":"Presentation title","Auswählen (V)":"Select (V)","Text (T)":"Text (T)","Rechteck (R)":"Rectangle (R)","Ellipse (E)":"Ellipse (E)","Dreieck (D)":"Triangle (D)","Pfeil (P)":"Arrow (P)","Linie (L) · Umschalt: 45°-Schritte":"Line (L) · Shift: 45° steps","Verbindung (K): von Form zu Form ziehen":"Connector (K): drag from shape to shape","Zeitleiste (Z): klicken oder Breite aufziehen":"Timeline (Z): click or drag a width","Bild einfügen (I)":"Insert image (I)","Ansicht aufziehen (A)":"Draw view (A)","Gespeicherte Präsentation öffnen (Strg+O)":"Open saved presentation (Ctrl+O)","Öffnen":"Open","Speichern (Strg+S) · Speichern unter (Strg+Umschalt+S)":"Save (Ctrl+S) · Save as (Ctrl+Shift+S)","Speichern":"Save","Präsentieren (F5)":"Present (F5)","▶ Präsentieren":"▶ Present","Pfad":"Path","Ebenen":"Layers","Ebenen (wie der Auswahlbereich in PowerPoint)":"Layers (like the Selection Pane in PowerPoint)","+ Ausschnitt als Ansicht":"+ Current view as view","Die Kamera fliegt die Ansichten in dieser Reihenfolge an. Klick auf eine Ansicht, um hinzufliegen.":"The camera flies to the views in this order. Click a view to fly there.","Oben liegt vorne. Ziehen ändert die Reihenfolge, das Auge blendet aus.":"Top is front. Drag to reorder, the eye hides an item.","+Klick wählt mehrere.":"+click selects several.","Früher":"Earlier","Später":"Later","Aus dem Pfad nehmen":"Remove from path","Noch keine Ansichten. Wähle das Ansicht-Werkzeug (A) und zieh einen Rahmen um deine Inhalte.":"No views yet. Pick the view tool (A) and draw a frame around your content.","Noch nichts auf der Leinwand.":"Nothing on the canvas yet.","Ausblenden (auch in der Präsentation)":"Hide (also while presenting)","Einblenden":"Show","Ausblenden":"Hide","Übersicht: alles zeigen (Pos1)":"Overview: show everything (Home)","Übersicht":"Overview","Verkleinern":"Zoom out","Vergrößern":"Zoom in","Auf 100 % zoomen":"Zoom to 100 %","Einrasten":"Snapping","Einrasten an Hilfslinien (Strg beim Ziehen: kurz aus)":"Snap to guides (Ctrl while dragging: off briefly)","Einrasten ist an (Strg beim Ziehen: kurz aus)":"Snapping is on (Ctrl while dragging: off briefly)","Einrasten ist aus":"Snapping is off","Zurück":"Back","Weiter":"Next","Beenden":"End","Beenden (Esc)":"End (Esc)","Auswahl":"Selection","Strg":"Ctrl","Umschalt":"Shift","Entf":"Del","Pos1":"Home","Rechteck":"Rectangle","Ellipse":"Ellipse","Dreieck":"Triangle","Pfeil":"Arrow","Text":"Text","Bild":"Image","Ansicht":"View","Linie":"Line","Verbindung":"Connector","Zeitleiste":"Timeline","Ansicht (nicht im Pfad)":"View (not in path)","nicht im Pfad":"not in path","Datum":"Date","Text eingeben":"Type text","Ereignis":"Event","Präsentation":"Presentation","Hintergrund":"Background","Neue leere Präsentation":"New blank presentation","So geht’s":"How it works","Werkzeug wählen und auf die Leinwand klicken oder ziehen":"Pick a tool and click or drag on the canvas","Linie (":"Line (",") oder Verbindung (":") or connector (",") von Form zu Form ziehen: Sie bleibt verbunden, auch wenn du die Formen verschiebst":") from shape to shape: it stays attached when you move the shapes","An der Ecke ziehen ändert Breite und Höhe, an einer Kante (Rahmenlinie) nur eine Richtung":"Drag a corner to change width and height, an edge (frame line) for one direction only","Über der Auswahl schwebt ein kleines Menü: Ebenen, Duplizieren, Löschen":"A small menu floats above the selection: layers, duplicate, delete","Ebenen: rechts unter „Anordnen“ oder":"Layers: on the right under “Arrange” or",": ganz). Links im Reiter „Ebenen“ alles sehen, umsortieren und ausblenden":": all the way). The “Layers” tab on the left shows everything to reorder and hide","(mit":"(with","wählt alles aus,":"selects everything,","+Klick nimmt einzelne Elemente dazu – dann gemeinsam verschieben, löschen oder duplizieren":"+click adds single items – then move, delete or duplicate them together","Bilder per Drag & Drop oder":"Images via drag & drop or","Doppelklick oder":"Double-click or","bearbeitet Text":"edits text","Mausrad zoomt, leere Fläche ziehen verschiebt. Das Haus unten links (":"Mouse wheel zooms, dragging empty space pans. The house at the bottom left (",") zeigt alles, die Prozentzahl springt auf 100 %":") shows everything, the percentage jumps to 100 %","Formen rasten an Kanten und Mitten anderer Formen ein, rote Hilfslinien zeigen woran.":"Shapes snap to edges and centres of other shapes, red guides show where.","beim Ziehen schaltet das kurz ab, der Magnet-Knopf unten links ganz":"while dragging turns this off briefly, the magnet button at the bottom left turns it off","Ansichten mit":"Draw views with","aufziehen, links ordnen. Mit":", order them on the left. Moved with","verschoben, nehmen sie ihren Inhalt mit":", they take their content along","präsentiert,":"presents,","beendet":"ends","rückgängig,":"undoes,","duplizieren":"duplicates","Speichern erzeugt eine HTML-Datei, die Editor und Präsentation enthält.":"Saving creates one HTML file containing editor and presentation.","speichert,":"saves,","öffnet":"opens","Mindmap":"Mind map","Form für das Thema zeichnen und beschriften":"Draw a shape for the topic and label it","legt einen Unterpunkt an – einfach lostippen":"adds a sub-point – just start typing","legt den nächsten Punkt auf derselben Ebene an":"adds the next point on the same level","Auf einem leeren neuen Punkt nochmal":"On an empty new point, pressing","beendet die Eingabe":"again finishes","macht einen Zeilenumbruch":"adds a line break","oder Doppelklick bearbeitet einen vorhandenen Punkt":"or double-click edits an existing point","Verschieben nimmt den ganzen Ast mit, mit":"Moving takes the whole branch along, with","nur den einzelnen Punkt":"only the single point","löscht den Punkt samt Ast,":"deletes the point and its branch,","holt ihn zurück":"brings it back","Zeitleisten-Werkzeug (":"Pick the timeline tool (",") wählen und klicken – oder die gewünschte Breite aufziehen":") and click – or drag the width you want","Datum tippen,":"Type a date,",", Ereignis tippen,":", type the event,",": schon geht’s zum nächsten Ereignis":": on to the next event","Ein leeres neues Ereignis mit":"An empty new event plus","bei einem gewählten Ereignis fügt eins danach ein":"on a selected event inserts one after it","Den Punkt auf der Achse ziehen verschiebt das ganze Ereignis, die Achse ziehen die ganze Zeitleiste":"Dragging the dot on the axis moves the whole event, dragging the axis moves the whole timeline","Rechts: gleichmäßig anordnen, nacheinander zeigen, eine Ansicht pro Ereignis":"On the right: space evenly, reveal one by one, one view per event","Sprache · Language":"Language · Sprache","Elemente ausgewählt. Ziehen verschiebt alle gemeinsam, Pfeiltasten schieben sie (mit":"items selected. Drag to move them together, arrow keys nudge them (with","weiter),":"for bigger steps),","löscht,":"deletes,","dupliziert.":"duplicates.","+Klick nimmt ein Element dazu oder heraus,":"+click adds or removes an item,","hebt die Auswahl auf.":"clears the selection.","Anordnen":"Arrange","In den Vordergrund":"Bring to front","Eine Ebene nach vorne":"Bring forward","Eine Ebene nach hinten":"Send backward","In den Hintergrund":"Send to back","In den Vordergrund (Strg+Umschalt+↑)":"Bring to front (Ctrl+Shift+↑)","Eine Ebene nach vorne (Strg+↑)":"Bring forward (Ctrl+↑)","Eine Ebene nach hinten (Strg+↓)":"Send backward (Ctrl+↓)","In den Hintergrund (Strg+Umschalt+↓)":"Send to back (Ctrl+Shift+↓)","Duplizieren":"Duplicate","Duplizieren (Strg+D)":"Duplicate (Ctrl+D)","Löschen":"Delete","Löschen (Entf)":"Delete (Del)","B":"W","H":"H","Länge":"Length","Winkel °":"Angle °","Pixel bei 100 % Zoom":"Pixels at 100 % zoom","Pixel bei 100 % Zoom · Höhe folgt aus 16:9":"Pixels at 100 % zoom · height follows from 16:9","Pixel bei 100 % Zoom · Höhe folgt aus dem Text":"Pixels at 100 % zoom · height follows from the text","Pixel bei 100 % Zoom · Winkel: 0° nach rechts, 90° nach oben":"Pixels at 100 % zoom · angle: 0° right, 90° up","Verbunden – Länge und Lage ergeben sich aus den Formen.":"Attached – length and position come from the shapes.","Seitenverhältnis sperren":"Lock aspect ratio","Seitenverhältnis entsperren":"Unlock aspect ratio","Füllung":"Fill","Keine Füllung":"No fill","Rand":"Border","Randbreite":"Border width","Ecken":"Corners","Farbe":"Colour","Linienbreite":"Line width","Pfeilspitzen":"Arrowheads","keine":"none","am Ende":"at end","am Anfang":"at start","beide":"both","Gestrichelt":"Dashed","Geschwungen":"Curved","Verbunden mit {c}. Verschiebst du eine Form, wandert die Linie mit.":"Attached to {c}. Move a shape and the line follows."," und ":" and ","und":"and","Verbindung lösen":"Detach","Zieh einen Endpunkt auf eine Form, um sie zu verbinden. Umschalt rastet in 45°-Schritten ein.":"Drag an end point onto a shape to attach it. Shift snaps to 45° steps.","Textfarbe":"Text colour","Größe":"Size","Kleiner":"Smaller","Größer":"Larger","Stil":"Style","Fett":"Bold","F":"B","links":"left","Mitte":"centre","rechts":"right","Schrift":"Font","Handschrift":"Handwriting","Schreibmaschine":"Typewriter","Doppelklick oder Enter bearbeitet den Text.":"Double-click or Enter edits the text.","Doppelklick oder Enter, um den Text zu bearbeiten.":"Double-click or Enter to edit the text.","startet eine Mindmap mit einem Unterpunkt.":"starts a mind map with a sub-point.","Mindmap:":"Mind map:","Unterpunkt,":"sub-point,","nächster Punkt,":"next point,","oder Doppelklick bearbeitet. Verschieben nimmt den Ast mit, mit":"or double-click edits. Moving takes the branch along, with","nur diesen Punkt.":"only this point.","In der Präsentation":"In the presentation","Erscheint":"Appears","sofort":"immediately","per Klick: einblenden":"on click: fade in","per Klick: von unten":"on click: from below","per Klick: heranzoomen":"on click: zoom in","Die Nummer am Element zeigt die Klick-Reihenfolge innerhalb seiner Ansicht. Verbundene Linien erscheinen mit.":"The number on the item shows the click order within its view. Attached lines appear with it.","Die Nummer am Element zeigt die Klick-Reihenfolge innerhalb seiner Ansicht. Unterpunkte und Verbindungen erscheinen mit diesem Punkt, außer sie haben einen eigenen, späteren Klick.":"The number on the item shows the click order within its view. Sub-points and connectors appear with this point unless they have a later click of their own.","Eine Ansicht ist ein Kamera-Ausschnitt. Verschiebst du sie, bewegt sich nur der Rahmen; mit":"A view is a camera frame. Moving it moves only the frame; with","wandert alles mit, was ganz in ihr liegt. Elemente mit „Erscheinen“ gehören zur kleinsten Ansicht, in der sie liegen.":"everything fully inside moves along. Items with “Appears” belong to the smallest view they are in.","Hinfliegen":"Fly there","Nochmal ans Ende des Pfads":"Add again at end of path","Ereignis.":"event.","Ereignisse.":"events.","fügt ein Ereignis danach ein, die späteren rücken nach rechts. Beim Tippen springt":"inserts an event after it, later ones move right. While typing,","vom Datum zum Text und weiter zum nächsten Ereignis.":"jumps from date to text and on to the next event.","+ Ereignis danach":"+ Event after","Gleichmäßig anordnen":"Space evenly","Abstände angleichen, Ereignisse abwechselnd oben und unten":"Equal spacing, events alternating above and below","Alle Ereignisse sofort zeigen":"Show all events at once","Ereignisse nacheinander zeigen":"Reveal events one by one","Ansicht für jedes Ereignis":"One view per event","Übersicht + eine Ansicht je Ereignis ans Ende des Pfads":"Overview + one view per event at the end of the path","Ganze Zeitleiste auswählen":"Select whole timeline","Zeitleiste angeordnet":"Timeline arranged","Alle Ereignisse sind sofort sichtbar":"All events are visible at once","Ereignisse erscheinen nacheinander per Klick":"Events appear one by one on click","{n} Ansichten ans Ende des Pfads gelegt":"{n} views added to the end of the path","Zoomflug-Präsentation":"Zoomflug presentation","Neue Präsentation":"New presentation","Gespeichert: ":"Saved: ","Heruntergeladen als „{n}“":"Downloaded as “{n}”","„{n}“ geöffnet":"Opened “{n}”","Diese Datei enthält keine Zoomflug-Präsentation.":"This file doesn’t contain a Zoomflug presentation.","Andere Präsentation öffnen? Nicht gespeicherte Änderungen gehen verloren.":"Open another presentation? Unsaved changes will be lost.","Neue Präsentation beginnen? Nicht gespeicherte Änderungen gehen verloren.":"Start a new presentation? Unsaved changes will be lost.","Nur Bilder (PNG, JPG …) können eingefügt werden.":"Only images (PNG, JPG …) can be inserted.","Die Leinwand ist noch leer.":"The canvas is still empty.","Meine erste Zoom-Präsentation":"My first zoom presentation","Beispielinhalt: Drück F5 oder „Präsentieren“, um die Kamerafahrt zu sehen.":"Sample content: press F5 or “Present” to see the camera flight.","Einfügen":"Insert","Ansichten":"Views","Erscheinen":"Appear","Texte, Formen und Bilder kommen über die Werkzeugleiste, per Drag & Drop oder mit Strg+V auf die Leinwand. Doppelklick bearbeitet einen Text.":"Text, shapes and images come onto the canvas via the toolbar, drag & drop or Ctrl+V. Double-click edits a text.","Mit dem Ansicht-Werkzeug ziehst du einen Rahmen auf. Links im Pfad legst du fest, in welcher Reihenfolge die Kamera ihn anfliegt.":"Draw a frame with the view tool. In the path on the left you set the order in which the camera flies to it.","Wähl ein Element und stell rechts „per Klick“ ein. Dann taucht es erst auf, wenn du in der Präsentation weiterklickst.":"Select an item and choose “on click” on the right. It then only appears when you click on during the presentation."};
+/* T(): Texte aus dem Code, {name} wird ersetzt */
+const T=(s,v)=>{let r=LANG==='en'&&EN[s]||s;if(v)r=r.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m);return r};
+/* tr(): übersetzt fertig gerenderte Oberfläche (Textknoten und title/aria-label) */
+const trS=t=>{const k=t.trim();if(!k||LANG!=='en')return t;const r=EN[k];if(r==null)return t;const i=t.indexOf(k);return t.slice(0,i)+r+t.slice(i+k.length)};
+function tr(root){if(LANG!=='en'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))n.nodeValue=trS(n.nodeValue);
+  root.querySelectorAll('[title],[aria-label]').forEach(el=>{['title','aria-label'].forEach(a=>{if(el.hasAttribute(a))el.setAttribute(a,trS(el.getAttribute(a)))})})}
+/* feste Oberfläche: Originale merken, damit man zurückschalten kann */
+const STATIC=[];
+function captureStatic(){document.querySelectorAll('header,aside,.zoom,#pbar,#ctx').forEach(root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode()))if(n.nodeValue.trim()&&!n.parentElement.closest('#frames,#layers'))STATIC.push([n,null,n.nodeValue]);
+  [root,...root.querySelectorAll('[title],[aria-label]')].forEach(el=>{if(el.closest('#frames,#layers'))return;['title','aria-label'].forEach(a=>{if(el.hasAttribute(a))STATIC.push([el,a,el.getAttribute(a)])})})})}
+function applyStatic(){STATIC.forEach(([n,a,o])=>{const v=LANG==='en'?trS(o):o;if(a)n.setAttribute(a,v);else n.nodeValue=v});document.documentElement.lang=LANG}
+function setLang(l){LANG=l==='en'?'en':'de';try{localStorage.setItem('zf-lang',LANG)}catch(err){}applyStatic();setSnap(snapOn);renderAll();renderPanel()}
+
 const byId=id=>doc.els.find(e=>e.id===id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hex=v=>/^#[0-9a-f]{6}$/i.test(v)?v:'#ffffff';
@@ -385,17 +403,17 @@ function tlLayout(ax){if(!ax)return;const evs=tlEvents(ax.id);if(!evs.length)ret
   evs.forEach((v,i)=>{const cx=x0+pad+i*gap,side=i%2?1:-1,stem=S.stem??v.card.h*.4,r=hOf(v.dot)/2,gd=S.gapD??r;
     v.dot.x=cx-v.dot.w/2;v.dot.y=ay-r;v.card.x=cx-v.card.w/2;v.card.y=side<0?ay-stem-v.card.h:ay+stem;
     if(v.date){const dh=hOf(v.date);v.date.x=cx-v.date.w/2;v.date.y=side<0?ay+r+gd:ay-r-gd-dh}});
-  ax.tls={...S,gap:minGap,pad};renderAll();toast('Zeitleiste angeordnet')}
+  ax.tls={...S,gap:minGap,pad};renderAll();toast(T('Zeitleiste angeordnet'))}
 function tlReveal(ax){if(!ax)return;const evs=tlEvents(ax.id);if(!evs.length)return;const on=evs.every(v=>v.card.ap),base=Date.now();snap();
   evs.forEach((v,i)=>v.all.forEach(x=>{if(on){x.ap='';delete x.apg}else{x.ap=x===v.card?'up':'fade';x.ao=base+i;x.apg=v.key}}));
-  renderAll();toast(on?'Alle Ereignisse sind sofort sichtbar':'Ereignisse erscheinen nacheinander per Klick')}
+  renderAll();toast(T(on?'Alle Ereignisse sind sofort sichtbar':'Ereignisse erscheinen nacheinander per Klick'))}
 function tlFrames(ax){if(!ax)return;const evs=tlEvents(ax.id);if(!evs.length)return;snap();
   const box=els=>{let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;els.forEach(e=>{if(e.t==='line'){const [a,b]=ends(e);x1=Math.min(x1,a.x,b.x);x2=Math.max(x2,a.x,b.x);y1=Math.min(y1,a.y,b.y);y2=Math.max(y2,a.y,b.y);return}
     x1=Math.min(x1,e.x);y1=Math.min(y1,e.y);x2=Math.max(x2,e.x+e.w);y2=Math.max(y2,e.y+hOf(e))});return {x:x1,y:y1,w:x2-x1,h:y2-y1}};
   const mkF=(b,pad)=>{let w=b.w*(1+2*pad),h=b.h*(1+2*pad);if(w/h<16/9)w=h*16/9;else h=w*9/16;const f=newEl('frame',b.x+b.w/2-w/2,b.y+b.h/2-h/2,w,h);doc.els.push(f);return f.id};
   const all=[ax,...doc.els.filter(x=>x.tl===ax.id)],ov=mkF(box(all),.06);
   doc.frames.push(ov,...evs.map(v=>mkF(box([v.card,v.dot,v.date].filter(Boolean)),.25)),ov);
-  renderAll();toast(`${evs.length+1} Ansichten ans Ende des Pfads gelegt`)}
+  renderAll();toast(T('{n} Ansichten ans Ende des Pfads gelegt',{n:evs.length+1}))}
 
 /* ---------- Zeichnen ---------- */
 function txStyle(e){return `color:${e.color};font-size:${e.fs}px;font-weight:${e.bold?700:400};text-align:${e.align};font-family:${FONTS[e.font]||FONTS.sans}`}
@@ -409,17 +427,17 @@ function nodeHTML0(e,badge){
   if(e.t==='line')return lineHTML(e,b,ap);
   if(e.t==='frame')return `<div class="el frame" data-id="${e.id}" style="${pos}"><span class="fl">${esc(badge||'')}</span></div>`;
   if(e.t==='img')return `<div class="el img${ap}" data-id="${e.id}"${b} style="${pos}border-radius:${e.r||0}px;background-image:url('${doc.imgs[e.src]||''}')"></div>`;
-  if(e.t==='text')return `<div class="el text${ap}" data-id="${e.id}"${b} style="${pos}"><div class="tx tt" data-ph="${e.tld?'Datum':'Text eingeben'}" style="${txStyle(e)}">${esc(e.text)}</div></div>`;
+  if(e.t==='text')return `<div class="el text${ap}" data-id="${e.id}"${b} style="${pos}"><div class="tx tt" data-ph="${T(e.tld?'Datum':'Text eingeben')}" style="${txStyle(e)}">${esc(e.text)}</div></div>`;
   let sh;
   if(e.t==='rect'||e.t==='ellipse')sh=`<div class="sh" style="background:${e.fill};border:${e.sw||0}px solid ${e.stroke};border-radius:${e.t==='ellipse'?'50%':(e.r||0)+'px'}"></div>`;
   else sh=`<svg class="sh" viewBox="0 0 ${e.w} ${e.h}"><polygon points="${polyPts(e)}" fill="${e.fill}" stroke="${e.sw?e.stroke:'none'}" stroke-width="${e.sw||0}" stroke-linejoin="round"/></svg>`;
-  return `<div class="el shape${ap}" data-id="${e.id}"${b} style="${pos}">${sh}<div class="tw"><div class="tx${e.tlc?' tt':''}" data-ph="Ereignis" style="${txStyle(e)}">${esc(e.text)}</div></div></div>`;
+  return `<div class="el shape${ap}" data-id="${e.id}"${b} style="${pos}">${sh}<div class="tw"><div class="tx${e.tlc?' tt':''}" data-ph="${T('Ereignis')}" style="${txStyle(e)}">${esc(e.text)}</div></div></div>`;
 }
 function renderAll(){
   doc.els.forEach(e=>{if(e.t==='line')syncLine(e)});
   const {groups}=plan();const badge={};groups.forEach(g=>g.forEach((st,i)=>st.forEach(e=>badge[e.id]=!e.apg||e.tlc?String(i+1):'')));
   const pos={};doc.frames.forEach((id,i)=>(pos[id]=pos[id]||[]).push(i+1));
-  world.innerHTML=doc.els.map(e=>e.t==='frame'?nodeHTML(e,pos[e.id]?'Ansicht '+pos[e.id].join(', '):'nicht im Pfad'):nodeHTML(e,e.id in badge?badge[e.id]:(e.ap?'•':''))).join('');
+  world.innerHTML=doc.els.map(e=>e.t==='frame'?nodeHTML(e,pos[e.id]?T('Ansicht')+' '+pos[e.id].join(', '):T('nicht im Pfad')):nodeHTML(e,e.id in badge?badge[e.id]:(e.ap?'•':''))).join('');
   stage.style.backgroundColor=doc.bg;renderList();updateSel();save();
 }
 function rerender(e){if(e.t==='line')syncLine(e);const n=nodeOf(e.id);if(!n)return;const b=e.t==='frame'?n.querySelector('.fl').textContent:n.dataset.ap;n.outerHTML=nodeHTML(e,b)}
@@ -473,25 +491,25 @@ const serialize=()=>JSON.stringify({v:1,title:doc.title,bg:doc.bg,els:doc.els,fr
 let st=0;function save(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,serialize())}catch(err){}},400)}
 let fileHandle=null;
 const canFS=()=>'showSaveFilePicker' in window&&window.self===window.top;
-const fileName=()=>(doc.title||'Präsentation').replace(/[\\/:*?"<>|]+/g,'_').trim()+'.html';
+const fileName=()=>(doc.title||T('Präsentation')).replace(/[\\/:*?"<>|]+/g,'_').trim()+'.html';
 function buildHtml(){const data=serialize().replace(/</g,'\\u003c');return SRC.replace(/(<script id="doc" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+data+b)}
 async function saveFile(as){
   const html=buildHtml();
   if(canFS()){try{
-    if(!fileHandle||as)fileHandle=await showSaveFilePicker({suggestedName:fileName(),types:[{description:'Zoomflug-Präsentation',accept:{'text/html':['.html']}}]});
-    const w=await fileHandle.createWritable();await w.write(html);await w.close();dirty=false;toast('Gespeichert: '+fileHandle.name);return}
+    if(!fileHandle||as)fileHandle=await showSaveFilePicker({suggestedName:fileName(),types:[{description:T('Zoomflug-Präsentation'),accept:{'text/html':['.html']}}]});
+    const w=await fileHandle.createWritable();await w.write(html);await w.close();dirty=false;toast(T('Gespeichert: ')+fileHandle.name);return}
     catch(err){if(err.name==='AbortError')return;fileHandle=null}}
   const name=fileName(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=name;document.body.append(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),5000);dirty=false;toast('Heruntergeladen als „'+name+'“');
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);dirty=false;toast(T('Heruntergeladen als „{n}“',{n:name}));
 }
 function parseFile(txt){let d=null;try{if(/^\s*</.test(txt)){const m=txt.match(/<script id="doc" type="application\/json">([\s\S]*?)<\/script>/);d=m&&JSON.parse(m[1])}else d=JSON.parse(txt)}catch(err){d=null}return d&&Array.isArray(d.els)?d:null}
-function openText(txt,handle){const d=parseFile(txt);if(!d){toast('Diese Datei enthält keine Zoomflug-Präsentation.');return}if(dirty&&!confirm('Andere Präsentation öffnen? Nicht gespeicherte Änderungen gehen verloren.'))return;load(d);fileHandle=handle||null;dirty=false;toast('„'+doc.title+'“ geöffnet')}
+function openText(txt,handle){const d=parseFile(txt);if(!d){toast(T('Diese Datei enthält keine Zoomflug-Präsentation.'));return}if(dirty&&!confirm(T('Andere Präsentation öffnen? Nicht gespeicherte Änderungen gehen verloren.')))return;load(d);fileHandle=handle||null;dirty=false;toast(T('„{n}“ geöffnet',{n:doc.title}))}
 async function openFile(){
-  if('showOpenFilePicker' in window&&window.self===window.top){try{const [h]=await showOpenFilePicker({types:[{description:'Zoomflug-Präsentation',accept:{'text/html':['.html','.htm'],'application/json':['.json']}}]});openText(await (await h.getFile()).text(),h)}catch(err){if(err.name!=='AbortError')$('#openIn').click()}return}
+  if('showOpenFilePicker' in window&&window.self===window.top){try{const [h]=await showOpenFilePicker({types:[{description:T('Zoomflug-Präsentation'),accept:{'text/html':['.html','.htm'],'application/json':['.json']}}]});openText(await (await h.getFile()).text(),h)}catch(err){if(err.name!=='AbortError')$('#openIn').click()}return}
   $('#openIn').click();
 }
 function load(d){
-  doc={title:d.title||'Neue Präsentation',bg:d.bg||'#ffffff',els:d.els||[],frames:d.frames||[],imgs:d.imgs||{}};
+  doc={title:d.title||T('Neue Präsentation'),bg:d.bg||'#ffffff',els:d.els||[],frames:d.frames||[],imgs:d.imgs||{}};
   nid=1+Math.max(0,...doc.els.map(e=>parseInt(String(e.id).slice(1))||0));hist=[];fut=[];sel=null;editing=null;
   $('#title').value=doc.title;renderAll();renderPanel();showAll();
 }
@@ -552,7 +570,7 @@ world.addEventListener('focusout',()=>{if(editing)stopEdit()});
 world.addEventListener('input',updateSel);
 
 function addImageFile(file,at){
-  if(!file||!/^image\//.test(file.type)){if(file)toast('Nur Bilder (PNG, JPG …) können eingefügt werden.');return}
+  if(!file||!/^image\//.test(file.type)){if(file)toast(T('Nur Bilder (PNG, JPG …) können eingefügt werden.'));return}
   const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{
     let w=img.naturalWidth||400,h=img.naturalHeight||300,src=fr.result;const max=1800;
     if(file.type!=='image/svg+xml'&&(Math.max(w,h)>max||file.size>1.5e6)){const k=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);src=c.toDataURL(file.type==='image/png'?'image/png':'image/jpeg',.86)}
@@ -624,7 +642,7 @@ stage.addEventListener('pointermove',ev=>{
     e.x=h.includes('w')?o.x+o.w-w:h.includes('e')?o.x:o.x+(o.w-w)/2;
     e.y=h.includes('n')?o.y+o.h-hh:h.includes('s')?o.y:o.y+(o.h-hh)/2;
     if(e.t==='text'&&(!side||keep))e.fs=Math.max(1,o.fs*w/o.w);
-    rerender(e);refreshLines(new Set([e.id]));updateSel();drawGuides(on?{x:e.x,y:e.y,w:e.w,h:hOf(e)}:null,on&&drag.tg);showTip(ev.clientX,ev.clientY,e.t==='text'||e.t==='frame'?`B ${R0(e.w)}`:`${R0(e.w)} × ${R0(hOf(e))}`);return}
+    rerender(e);refreshLines(new Set([e.id]));updateSel();drawGuides(on?{x:e.x,y:e.y,w:e.w,h:hOf(e)}:null,on&&drag.tg);showTip(ev.clientX,ev.clientY,e.t==='text'||e.t==='frame'?`${T('B')} ${R0(e.w)}`:`${R0(e.w)} × ${R0(hOf(e))}`);return}
   if(drag.m==='create'){drag.cx=ev.clientX;drag.cy=ev.clientY;drag.snap=snapping(ev);createMove(ev.shiftKey)}
 });
 /* Aufziehen einer neuen Form; Shift = symmetrisch (Quadrat, Kreis …) wie in PowerPoint */
@@ -633,7 +651,7 @@ function createMove(shift){
   const dx=p.x-drag.p.x,dy=p.y-drag.p.y;let q={...p};drag.shift=shift;
   if(drag.t==='frame'){const sy=Math.sign(dy)||1;q.y=drag.p.y+sy*Math.abs(dx)*9/16}
   else if(shift&&SHAPES.includes(drag.t)){const s=Math.max(Math.abs(dx),Math.abs(dy));q.x=drag.p.x+(Math.sign(dx)||1)*s;q.y=drag.p.y+(Math.sign(dy)||1)*s}
-  drag.q=q;if(drag.t!=='select')showTip(drag.cx,drag.cy,drag.t==='text'||drag.t==='frame'?`B ${R0(Math.abs(q.x-drag.p.x))}`:`${R0(Math.abs(q.x-drag.p.x))} × ${R0(Math.abs(q.y-drag.p.y))}`);ghost.hidden=false;ghost.style.borderRadius=drag.t==='ellipse'?'50%':'';
+  drag.q=q;if(drag.t!=='select')showTip(drag.cx,drag.cy,drag.t==='text'||drag.t==='frame'?`${T('B')} ${R0(Math.abs(q.x-drag.p.x))}`:`${R0(Math.abs(q.x-drag.p.x))} × ${R0(Math.abs(q.y-drag.p.y))}`);ghost.hidden=false;ghost.style.borderRadius=drag.t==='ellipse'?'50%':'';
   Object.assign(ghost.style,{left:Math.min(drag.p.x,q.x)*view.s+view.x+'px',top:Math.min(drag.p.y,q.y)*view.s+view.y+'px',width:Math.abs(q.x-drag.p.x)*view.s+'px',height:(drag.t==='text'?40:Math.abs(q.y-drag.p.y)*view.s)+'px'});
   drawGuides(drag.snap?{x:Math.min(drag.p.x,q.x),y:Math.min(drag.p.y,q.y),w:Math.abs(q.x-drag.p.x),h:drag.t==='text'?40/view.s:Math.abs(q.y-drag.p.y)}:null,drag.snap&&drag.tg)}
 /* Shift während des Aufziehens drücken/loslassen wirkt sofort, ohne die Maus zu bewegen */
@@ -692,20 +710,21 @@ addEventListener('keyup',ev=>{if(ev.key===' '){spaceDown=false;stage.classList.r
 /* ---------- Pfad (links) ---------- */
 function frameLabel(f){const c={x:f.x+f.w/2,y:f.y+f.h/2},ts=doc.els.filter(e=>e.t!=='frame'&&e.t!=='img'&&e.text&&e.text.trim()&&inFrame(e,f));
   const t=ts.find(e=>!e.tl)||ts.sort((a,b)=>Math.hypot(ctr(a).x-c.x,ctr(a).y-c.y)-Math.hypot(ctr(b).x-c.x,ctr(b).y-c.y)).find(e=>e.tld)||ts[0];
-  if(!t)return 'Ansicht';const d=t.tld&&doc.els.find(x=>x.tle===t.tle&&x.tlc&&x.text.trim());return (t.text.trim().split('\n')[0]+(d?' · '+d.text.trim().split('\n')[0]:'')).slice(0,40)}
+  if(!t)return T('Ansicht');const d=t.tld&&doc.els.find(x=>x.tle===t.tle&&x.tlc&&x.text.trim());return (t.text.trim().split('\n')[0]+(d?' · '+d.text.trim().split('\n')[0]:'')).slice(0,40)}
 function renderList(){
   list.innerHTML=doc.frames.map((id,i)=>{const f=byId(id);if(!f)return '';return `<li class="${id===sel?'on':''}" data-i="${i}"><span class="n">${i+1}</span><span class="lb">${esc(frameLabel(f))}</span><button data-mv="-1" title="Früher" aria-label="Früher">↑</button><button data-mv="1" title="Später" aria-label="Später">↓</button><button data-rm="1" title="Aus dem Pfad nehmen" aria-label="Aus dem Pfad nehmen">×</button></li>`}).join('')
     ||'<li class="empty">Noch keine Ansichten. Wähle das Ansicht-Werkzeug (A) und zieh einen Rahmen um deine Inhalte.</li>';
-  renderLayers();
+  tr(list);renderLayers();
 }
 /* ---------- Ebenen (links, zweiter Reiter) ---------- */
 const layerList=$('#layers');let layerDrag=null;
-function layerName(e){if(e.t==='frame'){const i=doc.frames.map((id,k)=>id===e.id?k+1:0).filter(Boolean);return (i.length?'Ansicht '+i.join(', '):'Ansicht (nicht im Pfad)')+' – '+frameLabel(e)}
-  if(e.tla)return 'Zeitleiste';const t=(e.text||'').trim().split('\n')[0];if(t)return t.slice(0,60);if(e.t==='img')return 'Bild';if(e.t==='line')return e.from||e.to?'Verbindung':'Linie';return NAMES[e.t]||e.t}
+function layerName(e){if(e.t==='frame'){const i=doc.frames.map((id,k)=>id===e.id?k+1:0).filter(Boolean);return (i.length?T('Ansicht')+' '+i.join(', '):T('Ansicht (nicht im Pfad)'))+' – '+frameLabel(e)}
+  if(e.tla)return T('Zeitleiste');const t=(e.text||'').trim().split('\n')[0];if(t)return t.slice(0,60);if(e.t==='img')return T('Bild');if(e.t==='line')return T(e.from||e.to?'Verbindung':'Linie');return T(NAMES[e.t]||e.t)}
 function layerIcon(e){const t=e.tla?'tl':e.t,b=document.querySelector(`#tools [data-tool="${t}"] svg`);return b?b.outerHTML:''}
 const EYE='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-function renderLayers(){if($('#layerPane').hidden)return;const on=new Set(multi||(sel?[sel]:[]));
+function renderLayers(){renderLayers0();tr(layerList)}
+function renderLayers0(){if($('#layerPane').hidden)return;const on=new Set(multi||(sel?[sel]:[]));
   layerList.innerHTML=[...doc.els].reverse().map(e=>`<li draggable="true" data-id="${e.id}" class="${on.has(e.id)?'on':''}${e.hide?' off':''}"><span class="ic">${layerIcon(e)}</span><span class="lb">${esc(layerName(e))}</span><button data-eye="1" title="${e.hide?'Einblenden':'Ausblenden (auch in der Präsentation)'}" aria-label="${e.hide?'Einblenden':'Ausblenden'}">${e.hide?EYE_OFF:EYE}</button></li>`).join('')
     ||'<li class="empty">Noch nichts auf der Leinwand.</li>';
   layerList.querySelector('li.on')?.scrollIntoView({block:'nearest'})}
@@ -734,7 +753,7 @@ list.addEventListener('click',ev=>{const li=ev.target.closest('li[data-i]');if(!
   const id=doc.frames[i];select(id);fly(byId(id),.06,900)});
 
 /* ---------- Eigenschaften (rechts) ---------- */
-const swRow=k=>`<div class="sw">${SW.map(c=>`<button type="button" data-sk="${k}" data-c="${c}" style="background:${c}" title="${c}" aria-label="Farbe ${c}"></button>`).join('')}</div>`;
+const swRow=k=>`<div class="sw">${SW.map(c=>`<button type="button" data-sk="${k}" data-c="${c}" style="background:${c}" title="${c}" aria-label="${T('Farbe')} ${c}"></button>`).join('')}</div>`;
 const colorRow=(l,k,v)=>`<div class="row"><span>${l}</span><input type="color" data-k="${k}" value="${hex(v)}" aria-label="${l}"></div>${swRow(k)}`;
 const range=(l,k,max,v)=>`<label class="row"><span>${l}</span><input type="range" data-k="${k}" min="0" max="${max}" step="${max/100}" value="${v||0}"></label>`;
 /* ---------- Einrasten & Hilfslinien (wie PowerPoint) ---------- */
@@ -750,7 +769,7 @@ function drawGuides(b,tg){if(!tg){guideSvg.innerHTML='';return}const eps=.6/view
   const X=v=>(v*view.s+view.x).toFixed(1),Y=v=>(v*view.s+view.y).toFixed(1),pad=8/view.s;let h='';
   V.forEach(([a,c],v)=>h+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Y(a-pad)}" y2="${Y(c+pad)}"/>`);
   H.forEach(([a,c],v)=>h+=`<line y1="${Y(v)}" y2="${Y(v)}" x1="${X(a-pad)}" x2="${X(c+pad)}"/>`);guideSvg.innerHTML=h}
-function setSnap(on){snapOn=on;try{localStorage.setItem('zf-snap',on?'1':'0')}catch(err){}const b=$('#snapBtn');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.title=on?'Einrasten ist an (Strg beim Ziehen: kurz aus)':'Einrasten ist aus'}
+function setSnap(on){snapOn=on;try{localStorage.setItem('zf-snap',on?'1':'0')}catch(err){}const b=$('#snapBtn');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.title=T(on?'Einrasten ist an (Strg beim Ziehen: kurz aus)':'Einrasten ist aus')}
 $('#snapBtn').addEventListener('click',()=>setSnap(!snapOn));setSnap(snapOn);
 
 /* ---------- Maße (Breite, Höhe, Position) ---------- */
@@ -776,14 +795,16 @@ function applyGeo(k,val){const e=byId(sel);if(!e||!isFinite(val))return;snap();
   else{if(isLocked(e))e.w=e.w*v/H;e.h=v}
   renderAll();fillGeo();updateSel()}
 function showTip(cx,cy,txt){const r=stage.getBoundingClientRect();sizeTip.hidden=false;sizeTip.textContent=txt;sizeTip.style.left=cx-r.left+14+'px';sizeTip.style.top=cy-r.top+16+'px'}
-const lineTip=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;return `Länge ${R0(Math.hypot(dx,dy))} · ${R0(((Math.atan2(-dy,dx)*180/Math.PI)+360)%360)%360}°`};
-function renderPanel(){
+const lineTip=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;return `${T('Länge')} ${R0(Math.hypot(dx,dy))} · ${R0(((Math.atan2(-dy,dx)*180/Math.PI)+360)%360)%360}°`};
+function renderPanel(){renderPanel0();tr(panel)}
+function renderPanel0(){
   const e=sel&&byId(sel);
-  if(!e&&multi){panel.innerHTML=`<h3>Auswahl</h3><p class="hint">${multi.length} Elemente ausgewählt. Ziehen verschiebt alle gemeinsam, Pfeiltasten schieben sie (mit <kbd>Umschalt</kbd> weiter), <kbd>Entf</kbd> löscht, <kbd>Strg</kbd>+<kbd>D</kbd> dupliziert. <kbd>Umschalt</kbd>+Klick nimmt ein Element dazu oder heraus, <kbd>Esc</kbd> hebt die Auswahl auf.</p>
+  if(!e&&multi){panel.innerHTML=`<h3>Auswahl</h3><p class="hint"><b>${multi.length}</b> Elemente ausgewählt. Ziehen verschiebt alle gemeinsam, Pfeiltasten schieben sie (mit <kbd>Umschalt</kbd> weiter), <kbd>Entf</kbd> löscht, <kbd>Strg</kbd>+<kbd>D</kbd> dupliziert. <kbd>Umschalt</kbd>+Klick nimmt ein Element dazu oder heraus, <kbd>Esc</kbd> hebt die Auswahl auf.</p>
     ${arrHTML()}<div class="grp"><button data-act="dup">Duplizieren</button><button data-act="del" class="danger">Löschen</button></div>`;return}
   if(!e){panel.innerHTML=`<h3>Präsentation</h3>
     <div class="row"><span>Hintergrund</span><input type="color" data-doc="bg" value="${hex(doc.bg)}" aria-label="Hintergrund"></div>${swRow('bg')}
     <button class="wide" data-act="newdoc">Neue leere Präsentation</button>
+    <label class="row"><span>Sprache · Language</span><select data-lang="1"><option value="de" ${LANG==='de'?'selected':''}>Deutsch</option><option value="en" ${LANG==='en'?'selected':''}>English</option></select></label>
     <h3>So geht’s</h3><ul class="help">
     <li>Werkzeug wählen und auf die Leinwand klicken oder ziehen</li>
     <li>Linie (<kbd>L</kbd>) oder Verbindung (<kbd>K</kbd>) von Form zu Form ziehen: Sie bleibt verbunden, auch wenn du die Formen verschiebst</li>
@@ -817,7 +838,7 @@ function renderPanel(){
     <li>Rechts: gleichmäßig anordnen, nacheinander zeigen, eine Ansicht pro Ereignis</li></ul>`;return}
   const m=Math.min(e.w,e.h);let h=`<h3>${e.tla?'Zeitleiste':NAMES[e.t]}</h3>`+geoHTML(e);
   const tax=e.tla?e:e.tl&&byId(e.tl);if(tax){const evs=tlEvents(tax.id),n=evs.length,rev=n&&evs.every(v=>v.card.ap);
-    h+=`${e.tla?'':'<h3>Zeitleiste</h3>'}<p class="hint">${n} Ereignis${n===1?'':'se'}. <kbd>Tab</kbd> fügt ein Ereignis danach ein, die späteren rücken nach rechts. Beim Tippen springt <kbd>Enter</kbd> vom Datum zum Text und weiter zum nächsten Ereignis.</p>
+    h+=`${e.tla?'':'<h3>Zeitleiste</h3>'}<p class="hint"><b>${n}</b> ${n===1?'Ereignis':'Ereignisse'}. <kbd>Tab</kbd> fügt ein Ereignis danach ein, die späteren rücken nach rechts. Beim Tippen springt <kbd>Enter</kbd> vom Datum zum Text und weiter zum nächsten Ereignis.</p>
     <button class="wide" data-act="tl-add">+ Ereignis danach</button><button class="wide" data-act="tl-lay" title="Abstände angleichen, Ereignisse abwechselnd oben und unten">Gleichmäßig anordnen</button>
     <button class="wide" data-act="tl-rev">${rev?'Alle Ereignisse sofort zeigen':'Ereignisse nacheinander zeigen'}</button><button class="wide" data-act="tl-frames" title="Übersicht + eine Ansicht je Ereignis ans Ende des Pfads">Ansicht für jedes Ereignis</button>
     ${e.tla?'':'<button class="wide" data-act="tl-all">Ganze Zeitleiste auswählen</button>'}`}
@@ -825,12 +846,12 @@ function renderPanel(){
     <button class="wide" data-act="fly">Hinfliegen</button><button class="wide" data-act="addpath">Nochmal ans Ende des Pfads</button>`}
   if(SHAPES.includes(e.t)){h+=colorRow('Füllung','fill',e.fill)+`<label class="row"><span>Keine Füllung</span><input type="checkbox" data-k="nofill" ${e.fill==='transparent'?'checked':''}></label>`+colorRow('Rand','stroke',e.stroke)+range('Randbreite','sw',m/6,e.sw)+(e.t==='rect'?range('Ecken','r',m/2,e.r):'')}
   if(e.t==='img')h+=range('Ecken','r',m/2,e.r);
-  if(e.t==='line'){const nm=id=>{const x=byId(id);return x?'„'+esc((x.text||'').trim().split('\n')[0].slice(0,24)||NAMES[x.t])+'“':''},con=[e.from,e.to].filter(Boolean).map(nm);
+  if(e.t==='line'){const nm=id=>{const x=byId(id);return x?'„'+esc((x.text||'').trim().split('\n')[0].slice(0,24)||T(NAMES[x.t]))+'“':''},con=[e.from,e.to].filter(Boolean).map(nm);
     h+=colorRow('Farbe','stroke',e.stroke)+range('Linienbreite','sw',Math.max(e.sw*4,24/view.s),e.sw)+
     `<label class="row"><span>Pfeilspitzen</span><select data-k="head">${[['none','keine'],['end','am Ende'],['start','am Anfang'],['both','beide']].map(([v,l])=>`<option value="${v}" ${e.head===v?'selected':''}>${l}</option>`).join('')}</select></label>
     <label class="row"><span>Gestrichelt</span><input type="checkbox" data-k="dash" ${e.dash?'checked':''}></label>
     <label class="row"><span>Geschwungen</span><input type="checkbox" data-k="curve" ${e.curve?'checked':''}></label>`+
-    (con.length?`<p class="hint">Verbunden mit ${con.join(' und ')}. Verschiebst du eine Form, wandert die Linie mit.</p><button class="wide" data-act="detach">Verbindung lösen</button>`
+    (con.length?`<p class="hint">${T('Verbunden mit {c}. Verschiebst du eine Form, wandert die Linie mit.',{c:con.join(T(' und '))})}</p><button class="wide" data-act="detach">Verbindung lösen</button>`
       :'<p class="hint">Zieh einen Endpunkt auf eine Form, um sie zu verbinden. Umschalt rastet in 45°-Schritten ein.</p>')}
   if(e.t==='text'||SHAPES.includes(e.t)){const al=a=>e.align===a?'on':'';
     h+=`<h3>Text</h3>`+colorRow('Textfarbe','color',e.color)+`
@@ -848,7 +869,7 @@ panel.addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset.doc){if(!pSnap){snap();pSnap=true}doc[t.dataset.doc]=t.value;stage.style.backgroundColor=doc.bg;save();return}
   if(t.dataset.g)return;const k=t.dataset.k;if(!k)return;if(k==='nofill'){setProp('fill',t.checked?'transparent':'#ffd666');renderPanel();return}
   setProp(k,t.type==='range'?+t.value:t.type==='checkbox'?t.checked:t.value)});
-panel.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.g){applyGeo(t.dataset.g,parseFloat(t.value));return}if(t.dataset.k==='ap')renderPanel()});
+panel.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.lang){setLang(t.value);return}if(t.dataset.g){applyGeo(t.dataset.g,parseFloat(t.value));return}if(t.dataset.k==='ap')renderPanel()});
 panel.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.dataset.g)ev.target.blur()});
 panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const e=byId(sel);
   if(b.dataset.sk){pSnap=false;if(b.dataset.sk==='bg'){snap();doc.bg=b.dataset.c;renderAll()}else setProp(b.dataset.sk,b.dataset.c);renderPanel();return}
@@ -856,7 +877,7 @@ panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)re
   const acts={fly:()=>fly(e,.06,900),addpath:()=>{snap();doc.frames.push(e.id);renderAll()},'fs+':()=>setProp('fs',e.fs*1.15),'fs-':()=>setProp('fs',e.fs/1.15),bold:()=>setProp('bold',!e.bold),
     'al-left':()=>setProp('align','left'),'al-center':()=>setProp('align','center'),'al-right':()=>setProp('align','right'),detach:()=>{snap();e.from=e.to=null;renderAll()},lock:()=>{snap();e.lock=!isLocked(e);save()},front:()=>zMove('top'),back:()=>zMove('bottom'),'z-top':()=>zMove('top'),'z-up':()=>zMove('up'),'z-down':()=>zMove('down'),'z-bottom':()=>zMove('bottom'),hide:()=>toggleHide(e.id),dup,del,
     'tl-add':()=>addEvent(e.id),'tl-lay':()=>tlLayout(e.tla?e:byId(e.tl)),'tl-rev':()=>tlReveal(e.tla?e:byId(e.tl)),'tl-frames':()=>tlFrames(e.tla?e:byId(e.tl)),'tl-all':()=>select(e.tl),
-    newdoc:()=>{if(dirty&&!confirm('Neue Präsentation beginnen? Nicht gespeicherte Änderungen gehen verloren.'))return;load({title:'Neue Präsentation',els:[],frames:[]});fileHandle=null;dirty=false}};
+    newdoc:()=>{if(dirty&&!confirm(T('Neue Präsentation beginnen? Nicht gespeicherte Änderungen gehen verloren.')))return;load({title:T('Neue Präsentation'),els:[],frames:[]});fileHandle=null;dirty=false}};
   (acts[a]||(()=>{}))();if(a!=='fly')renderPanel()});
 
 /* ---------- Präsentieren ---------- */
@@ -871,7 +892,7 @@ function applyVis(instant){
 }
 function startPres(){
   if(editing)stopEdit();let pl=plan();if(!pl.fr.length)pl=plan([bbox()]);
-  if(!doc.els.length){toast('Die Leinwand ist noch leer.');return}
+  if(!doc.els.length){toast(T('Die Leinwand ist noch leer.'));return}
   P={fr:pl.fr,groups:pl.groups,fi:0,step:0,fs:false};presenting=true;sel=null;setTool('select');document.body.classList.add('pres');updateSel();
   const r=document.documentElement.requestFullscreen?.();if(r&&r.catch)r.catch(()=>{});
   applyVis(true);fly(P.fr[0],0,1000);
@@ -892,18 +913,19 @@ addEventListener('resize',()=>{if(presenting&&P&&!anim){view=fit(P.fr[P.fi]);app
 function demo(){
   const els=[],frames=[];let n=1;const mk=(t,x,y,w,h,o)=>{const e={id:'e'+n++,t,x,y,w,h,ap:'',ao:0,...TXT,align:t==='text'?'left':'center',...(DEF[t]||{}),...o};els.push(e);return e};
   const F0=mk('frame',0,0,1600,900);
-  mk('text',100,105,1400,90,{text:'Meine erste Zoom-Präsentation',fs:72,bold:true,align:'center'});
-  mk('text',100,210,1400,40,{text:'Beispielinhalt: Drück F5 oder „Präsentieren“, um die Kamerafahrt zu sehen.',fs:26,align:'center',color:'#5b5f6b'});
-  const T=[['Einfügen','#ffd666','Texte, Formen und Bilder kommen über die Werkzeugleiste, per Drag & Drop oder mit Strg+V auf die Leinwand. Doppelklick bearbeitet einen Text.'],
+  mk('text',100,105,1400,90,{text:T('Meine erste Zoom-Präsentation'),fs:72,bold:true,align:'center'});
+  mk('text',100,210,1400,40,{text:T('Beispielinhalt: Drück F5 oder „Präsentieren“, um die Kamerafahrt zu sehen.'),fs:26,align:'center',color:'#5b5f6b'});
+  const TOP=[['Einfügen','#ffd666','Texte, Formen und Bilder kommen über die Werkzeugleiste, per Drag & Drop oder mit Strg+V auf die Leinwand. Doppelklick bearbeitet einen Text.'],
     ['Ansichten','#7cc4ff','Mit dem Ansicht-Werkzeug ziehst du einen Rahmen auf. Links im Pfad legst du fest, in welcher Reihenfolge die Kamera ihn anfliegt.'],
     ['Erscheinen','#ff8a7a','Wähl ein Element und stell rechts „per Klick“ ein. Dann taucht es erst auf, wenn du in der Präsentation weiterklickst.']];
-  const ids=T.map(([t,c,d],i)=>{const cx=300+500*i,cy=580;mk('ellipse',cx-180,cy-180,360,360,{fill:c});mk('text',cx-170,cy-118,340,56,{text:t,fs:42,bold:true,align:'center'});
-    mk('text',cx-128,cy-42,256,150,{text:d,fs:15,align:'center',ap:'up',ao:i+1});return mk('frame',cx-380,cy-214,760,427.5).id});
+  const ids=TOP.map(([t,c,d],i)=>{const cx=300+500*i,cy=580;mk('ellipse',cx-180,cy-180,360,360,{fill:c});mk('text',cx-170,cy-118,340,56,{text:T(t),fs:42,bold:true,align:'center'});
+    mk('text',cx-128,cy-42,256,150,{text:T(d),fs:15,align:'center',ap:'up',ao:i+1});return mk('frame',cx-380,cy-214,760,427.5).id});
   frames.push(F0.id,...ids,F0.id);
-  return {title:'Meine erste Zoom-Präsentation',bg:'#ffffff',els,frames,imgs:{}};
+  return {title:T('Meine erste Zoom-Präsentation'),bg:'#ffffff',els,frames,imgs:{}};
 }
 let start=null;try{start=JSON.parse($('#doc').textContent)}catch(err){}
 if(!start){try{start=JSON.parse(localStorage.getItem(KEY))}catch(err){}}
+captureStatic();applyStatic();setSnap(snapOn);
 load(start&&Array.isArray(start.els)?start:demo());
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!$('#doc').textContent.trim().startsWith('{'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
