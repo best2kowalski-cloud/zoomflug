@@ -11,6 +11,7 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 - **Unendliche Leinwand** mit Zoom (Mausrad) und Verschieben (leere Fläche ziehen oder Leertaste halten)
 - **Text, Rechteck, Ellipse, Dreieck, Pfeil, Linie und Bilder** (PNG, JPG, GIF, WebP, SVG) – Bilder auch per Drag & Drop oder Strg+V
 - **Verbindungen wie in draw.io:** Linie oder Verbindungspfeil von Form zu Form ziehen; die Verbindung bleibt hängen, wenn du die Formen verschiebst. Pfeilspitzen (Ende, Anfang, beide) und gestrichelte Linien wählbar
+- **Mindmaps:** Form auswählen, Tab legt einen Unterpunkt an, Enter den nächsten Punkt – getippt wird sofort. Hauptäste bekommen eigene Farben, Verbindungen sind geschwungen, und beim Verschieben wandert der ganze Ast mit
 - **Bearbeiten:** Doppelklick auf einen Text, Farben, Rand, Ecken, Schriftgröße, Fett, Ausrichtung, Schriftart
 - **Ansichten:** Rahmen aufziehen, Reihenfolge im Pfad festlegen, eine Ansicht darf mehrmals vorkommen (z. B. am Ende zurück zur Übersicht)
 - **Erscheinen per Klick:** einblenden, von unten oder heranzoomen
@@ -26,7 +27,11 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 | Umschalt beim Aufziehen einer Form | Symmetrisch: Quadrat, Kreis, gleichmäßiges Dreieck/Pfeil |
 | Umschalt beim Zeichnen einer Linie oder Ziehen eines Endpunkts | In 45°-Schritten einrasten |
 | Umschalt beim Ziehen an einer Ecke | Seitenverhältnis beibehalten (bei Bildern, Texten und Ansichten: freigeben) |
-| Doppelklick / Enter | Text bearbeiten |
+| Doppelklick / Enter (F2 in Mindmaps) | Text bearbeiten |
+| Tab | Mindmap: Unterpunkt anlegen |
+| Enter | Mindmap: nächsten Punkt anlegen (leer lassen und nochmal Enter beendet) |
+| Umschalt+Enter | Zeilenumbruch beim Tippen in Mindmaps |
+| Alt beim Verschieben | Nur diesen Mindmap-Punkt verschieben, ohne seinen Ast |
 | Entf | Löschen |
 | Strg+Z / Strg+Y | Rückgängig / Wiederholen |
 | Strg+D | Duplizieren |
@@ -48,6 +53,8 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 
 - Drehen von Elementen und Ansichten
 - Verbindungen mit Knickpunkten
+- Mindmap automatisch anordnen und Ansichten aus der Mindmap erzeugen
+- Zeitleisten-Vorlage
 - Mehrfachauswahl
 - Zwei-Finger-Zoom auf Touchscreens
 - Vorlagen
