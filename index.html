@@ -44,6 +44,23 @@ h3:first-child{margin-top:0}
 #frames{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 #frames li{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 8px;border-radius:8px;cursor:pointer;border:1px solid var(--line)}
 #frames li:hover{background:var(--hov)}
+.tabs{display:flex;gap:2px;background:var(--bg);border-radius:9px;padding:3px}
+.tabs button{flex:1;min-height:30px;font-size:13px;font-weight:600;color:var(--mute)}
+.tabs button.on{background:var(--pane);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+aside .pane{display:flex;flex-direction:column;gap:10px;min-height:0}aside .pane[hidden]{display:none}
+#layers{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+#layers li{display:flex;align-items:center;gap:7px;padding:2px 2px 2px 6px;border-radius:7px;cursor:pointer;border:1px solid transparent;border-top:2px solid transparent;border-bottom:2px solid transparent}
+#layers li:hover{background:var(--hov)}#layers li.on{background:var(--hov);border-color:var(--acc)}
+#layers li.off .lb,#layers li.off .ic{opacity:.4}
+#layers li.dropB{border-top-color:var(--acc)}#layers li.dropA{border-bottom-color:var(--acc)}
+#layers li.dragging{opacity:.4}
+#layers .ic{flex:none;display:flex;color:var(--mute)}#layers .ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#layers .lb{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#layers li.empty{cursor:default;color:var(--mute);border:1px dashed var(--line);padding:10px}
+#layers button{min-height:26px;width:26px;padding:0;color:var(--mute)}
+.el.off{visibility:hidden!important}
+.arr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;margin-bottom:6px}.arr button{border-color:var(--line);min-height:32px;padding:0 6px;font-size:13px;justify-content:flex-start}
+.arr svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 #frames li.on{border-color:var(--acc);background:var(--hov)}
 #frames .n{font-weight:700;color:var(--acc);width:20px;flex:none}
 #frames .lb{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -170,10 +187,16 @@ body.pres .el:not(.ap){transition:opacity .6s ease}
 </header>
 
 <aside>
-  <h3>Pfad</h3>
+  <div class="tabs" role="tablist"><button data-tab="path" class="on" role="tab">Pfad</button><button data-tab="layers" role="tab" title="Ebenen (wie der Auswahlbereich in PowerPoint)">Ebenen</button></div>
+  <div class="pane" id="pathPane">
   <ol id="frames"></ol>
   <button class="wide" id="fromView">+ Ausschnitt als Ansicht</button>
   <p class="hint">Die Kamera fliegt die Ansichten in dieser Reihenfolge an. Klick auf eine Ansicht, um hinzufliegen.</p>
+  </div>
+  <div class="pane" id="layerPane" hidden>
+  <p class="hint" style="margin:0">Oben liegt vorne. Ziehen ändert die Reihenfolge, das Auge blendet aus. <kbd>Umschalt</kbd>/<kbd>Strg</kbd>+Klick wählt mehrere.</p>
+  <ol id="layers"></ol>
+  </div>
 </aside>
 
 <main id="stage">
@@ -368,7 +391,8 @@ function txStyle(e){return `color:${e.color};font-size:${e.fs}px;font-weight:${e
 const POLY={tri:[[.5,0],[1,1],[0,1]],arrow:[[0,.3],[.62,.3],[.62,0],[1,.5],[.62,1],[.62,.7],[0,.7]]};
 function polyPts(e){const sw=e.sw||0,w=e.w,h=e.h,i=sw/2;const P=POLY[e.t];
   return P.map(([a,b])=>`${(i+a*(w-sw)).toFixed(2)},${(i+b*(h-sw)).toFixed(2)}`).join(' ')}
-function nodeHTML(e,badge){
+function nodeHTML(e,badge){return nodeHTML0(e,badge).replace('class="el ',e.hide?'class="el off ':'class="el ')}
+function nodeHTML0(e,badge){
   const pos=`left:${e.x}px;top:${e.y}px;width:${e.w}px;`+(e.t==='text'?'':`height:${e.h}px;`);
   const b=badge?` data-ap="${esc(badge)}"`:'';const ap=e.ap?` ap ${e.ap}`:'';
   if(e.t==='line')return lineHTML(e,b,ap);
@@ -384,8 +408,7 @@ function renderAll(){
   doc.els.forEach(e=>{if(e.t==='line')syncLine(e)});
   const {groups}=plan();const badge={};groups.forEach(g=>g.forEach((st,i)=>st.forEach(e=>badge[e.id]=!e.apg||e.tlc?String(i+1):'')));
   const pos={};doc.frames.forEach((id,i)=>(pos[id]=pos[id]||[]).push(i+1));
-  const frames=doc.els.filter(e=>e.t==='frame'),rest=doc.els.filter(e=>e.t!=='frame');
-  world.innerHTML=frames.map(e=>nodeHTML(e,pos[e.id]?'Ansicht '+pos[e.id].join(', '):'nicht im Pfad')).join('')+rest.map(e=>nodeHTML(e,e.id in badge?badge[e.id]:(e.ap?'•':''))).join('');
+  world.innerHTML=doc.els.map(e=>e.t==='frame'?nodeHTML(e,pos[e.id]?'Ansicht '+pos[e.id].join(', '):'nicht im Pfad'):nodeHTML(e,e.id in badge?badge[e.id]:(e.ap?'•':''))).join('');
   stage.style.backgroundColor=doc.bg;renderList();updateSel();save();
 }
 function rerender(e){if(e.t==='line')syncLine(e);const n=nodeOf(e.id);if(!n)return;const b=e.t==='frame'?n.querySelector('.fl').textContent:n.dataset.ap;n.outerHTML=nodeHTML(e,b)}
@@ -483,7 +506,16 @@ function dupMany(ids){const d=24/view.s,map={},src=doc.els.filter(e=>ids.include
     if(c.apg)c.apg=map[c.apg]||'';if(c.ap)c.ao=t0+c.ao-a0;return c});
   doc.els.push(...out);out.forEach(c=>{if(c.t==='frame')doc.frames.push(c.id)});multi=out.map(c=>c.id);sel=null;renderAll();renderPanel()}
 function dup(){if(!sel&&multi){dupMany(multi);return}const e=byId(sel);if(!e)return;const c=offsetCopy({...e,id:'e'+nid++,x:e.x+24/view.s,y:e.y+24/view.s},24/view.s);if(c.ap)c.ao=Date.now();add(c)}
-function zMove(d){const e=byId(sel);if(!e)return;snap();doc.els=doc.els.filter(x=>x!==e);d>0?doc.els.push(e):doc.els.unshift(e);renderAll()}
+/* Ebenen wie in PowerPoint: ganz nach vorne/hinten oder eine Ebene – „eine Ebene“ springt am nächsten überlappenden Element vorbei */
+const overlap=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+function zMove(mode){const ids=multi&&!sel?multi:sel?[sel]:[];if(!ids.length)return;const set=new Set(ids),pick=doc.els.filter(x=>set.has(x.id));snap();
+  if(mode==='top'||mode==='bottom'){const rest=doc.els.filter(x=>!set.has(x.id));doc.els=mode==='top'?[...rest,...pick]:[...pick,...rest]}
+  else{const d=mode==='up'?1:-1,ord=d>0?[...pick].reverse():pick;
+    ord.forEach(e=>{const i=doc.els.indexOf(e),b=boxOf([e]);let j=i+d;while(j>=0&&j<doc.els.length&&!set.has(doc.els[j].id)&&!overlap(boxOf([doc.els[j]]),b))j+=d;
+      if(j<0||j>=doc.els.length)j=i+d;if(j<0||j>=doc.els.length||set.has(doc.els[j].id))return;doc.els.splice(i,1);doc.els.splice(j,0,e)})}
+  renderAll()}
+const ZI={top:'<path d="M12 20V5M6 11l6-6 6 6M5 3h14"/>',up:'<path d="M12 19V6M6 12l6-6 6 6"/>',down:'<path d="M12 5v13M6 12l6 6 6-6"/>',bottom:'<path d="M12 4v15M6 13l6 6 6-6M5 21h14"/>'};
+const arrHTML=()=>`<h3>Anordnen</h3><div class="arr">${[['top','Ganz vorne','In den Vordergrund','Strg+Umschalt+↑'],['up','Nach vorne','Eine Ebene nach vorne','Strg+↑'],['down','Nach hinten','Eine Ebene nach hinten','Strg+↓'],['bottom','Ganz hinten','In den Hintergrund','Strg+Umschalt+↓']].map(([m,s,l,k])=>`<button data-act="z-${m}" title="${l} (${k})"><svg viewBox="0 0 24 24">${ZI[m]}</svg>${s}</button>`).join('')}</div>`;
 function setProp(k,v){const e=byId(sel);if(!e)return;if(!pSnap){snap();pSnap=true}if(k==='ap'&&v&&!e.ap)e.ao=Date.now();e[k]=v;renderAll()}
 function startEdit(id,all){const n=world.querySelector(`[data-id="${id}"] .tx`);if(!n)return;editing=id;sel=id;updateSel();renderPanel();
   n.contentEditable='true';n.focus();const r=document.createRange();r.selectNodeContents(n);if(!all)r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
@@ -615,7 +647,8 @@ addEventListener('keydown',ev=>{
     return}
   if(ev.target.closest?.('input,select,textarea'))return;
   if(k==='F5'){ev.preventDefault();startPres();return}
-  if(mod){const l=k.toLowerCase();if(l==='z'){ev.preventDefault();ev.shiftKey?redoIt():undo()}else if(l==='y'){ev.preventDefault();redoIt()}else if(l==='d'){ev.preventDefault();dup()}else if(l==='a'){ev.preventDefault();setTool('select');selectMany(doc.els.map(e=>e.id))}return}
+  if(mod){const l=k.toLowerCase();if(l==='z'){ev.preventDefault();ev.shiftKey?redoIt():undo()}else if(l==='y'){ev.preventDefault();redoIt()}else if(l==='d'){ev.preventDefault();dup()}else if(l==='a'){ev.preventDefault();setTool('select');selectMany(doc.els.map(e=>e.id))}
+    else if(k==='ArrowUp'||k==='ArrowDown'){ev.preventDefault();zMove(k==='ArrowUp'?(ev.shiftKey?'top':'up'):(ev.shiftKey?'bottom':'down'));renderPanel()}return}
   if(k===' '){ev.preventDefault();spaceDown=true;stage.classList.add('grab');return}
   if((k==='Delete'||k==='Backspace')&&(sel||multi)){ev.preventDefault();del();return}
   if(k==='Escape'){select(null);setTool('select');return}
@@ -637,7 +670,38 @@ function frameLabel(f){const c={x:f.x+f.w/2,y:f.y+f.h/2},ts=doc.els.filter(e=>e.
 function renderList(){
   list.innerHTML=doc.frames.map((id,i)=>{const f=byId(id);if(!f)return '';return `<li class="${id===sel?'on':''}" data-i="${i}"><span class="n">${i+1}</span><span class="lb">${esc(frameLabel(f))}</span><button data-mv="-1" title="Früher" aria-label="Früher">↑</button><button data-mv="1" title="Später" aria-label="Später">↓</button><button data-rm="1" title="Aus dem Pfad nehmen" aria-label="Aus dem Pfad nehmen">×</button></li>`}).join('')
     ||'<li class="empty">Noch keine Ansichten. Wähle das Ansicht-Werkzeug (A) und zieh einen Rahmen um deine Inhalte.</li>';
+  renderLayers();
 }
+/* ---------- Ebenen (links, zweiter Reiter) ---------- */
+const layerList=$('#layers');let layerDrag=null;
+function layerName(e){if(e.t==='frame'){const i=doc.frames.map((id,k)=>id===e.id?k+1:0).filter(Boolean);return (i.length?'Ansicht '+i.join(', '):'Ansicht (nicht im Pfad)')+' – '+frameLabel(e)}
+  if(e.tla)return 'Zeitleiste';const t=(e.text||'').trim().split('\n')[0];if(t)return t.slice(0,60);if(e.t==='img')return 'Bild';if(e.t==='line')return e.from||e.to?'Verbindung':'Linie';return NAMES[e.t]||e.t}
+function layerIcon(e){const t=e.tla?'tl':e.t,b=document.querySelector(`#tools [data-tool="${t}"] svg`);return b?b.outerHTML:''}
+const EYE='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+function renderLayers(){if($('#layerPane').hidden)return;const on=new Set(multi||(sel?[sel]:[]));
+  layerList.innerHTML=[...doc.els].reverse().map(e=>`<li draggable="true" data-id="${e.id}" class="${on.has(e.id)?'on':''}${e.hide?' off':''}"><span class="ic">${layerIcon(e)}</span><span class="lb">${esc(layerName(e))}</span><button data-eye="1" title="${e.hide?'Einblenden':'Ausblenden (auch in der Präsentation)'}" aria-label="${e.hide?'Einblenden':'Ausblenden'}">${e.hide?EYE_OFF:EYE}</button></li>`).join('')
+    ||'<li class="empty">Noch nichts auf der Leinwand.</li>';
+  layerList.querySelector('li.on')?.scrollIntoView({block:'nearest'})}
+function toggleHide(id){const e=byId(id);if(!e)return;snap();e.hide=!e.hide;renderAll();renderPanel()}
+layerList.addEventListener('click',ev=>{const li=ev.target.closest('li[data-id]');if(!li)return;const id=li.dataset.id;
+  if(ev.target.closest('[data-eye]')){toggleHide(id);return}
+  if(ev.shiftKey||ev.ctrlKey||ev.metaKey){const cur=multi?[...multi]:sel?[sel]:[],i=cur.indexOf(id);i>=0?cur.splice(i,1):cur.push(id);selectMany(cur);return}
+  setTool('select');select(id)});
+layerList.addEventListener('dragstart',ev=>{const li=ev.target.closest('li[data-id]');if(!li)return;const id=li.dataset.id;
+  layerDrag=multi&&multi.includes(id)?[...multi]:[id];ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',id);li.classList.add('dragging')});
+const clearDrop=()=>layerList.querySelectorAll('.dropA,.dropB').forEach(n=>n.classList.remove('dropA','dropB'));
+layerList.addEventListener('dragover',ev=>{if(!layerDrag)return;const li=ev.target.closest('li[data-id]');ev.preventDefault();clearDrop();if(!li)return;
+  const r=li.getBoundingClientRect();li.classList.add(ev.clientY<r.top+r.height/2?'dropB':'dropA')});
+layerList.addEventListener('dragleave',ev=>{if(!layerList.contains(ev.relatedTarget))clearDrop()});
+layerList.addEventListener('drop',ev=>{ev.preventDefault();const li=ev.target.closest('li[data-id]'),ids=layerDrag;layerDrag=null;if(!li||!ids){clearDrop();renderLayers();return}
+  const above=li.classList.contains('dropB'),tid=li.dataset.id;clearDrop();if(ids.includes(tid)){renderLayers();return}
+  snap();const set=new Set(ids),pick=doc.els.filter(x=>set.has(x.id));doc.els=doc.els.filter(x=>!set.has(x.id));
+  const t=doc.els.findIndex(x=>x.id===tid);doc.els.splice(above?t+1:t,0,...pick);renderAll();renderPanel()});
+layerList.addEventListener('dragend',()=>{layerDrag=null;clearDrop();layerList.querySelector('.dragging')?.classList.remove('dragging')});
+document.querySelector('aside .tabs').addEventListener('click',ev=>{const b=ev.target.closest('button[data-tab]');if(!b)return;
+  document.querySelectorAll('aside .tabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});
+  $('#pathPane').hidden=b.dataset.tab!=='path';$('#layerPane').hidden=b.dataset.tab!=='layers';renderLayers()});
 list.addEventListener('click',ev=>{const li=ev.target.closest('li[data-i]');if(!li)return;const i=+li.dataset.i,b=ev.target.closest('button');
   if(b&&b.dataset.mv){const j=i+ +b.dataset.mv;if(j<0||j>=doc.frames.length)return;snap();[doc.frames[i],doc.frames[j]]=[doc.frames[j],doc.frames[i]];renderAll();return}
   if(b&&b.dataset.rm){snap();doc.frames.splice(i,1);renderAll();return}
@@ -690,7 +754,7 @@ const lineTip=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;return `Länge ${R0(Math.hypot
 function renderPanel(){
   const e=sel&&byId(sel);
   if(!e&&multi){panel.innerHTML=`<h3>Auswahl</h3><p class="hint">${multi.length} Elemente ausgewählt. Ziehen verschiebt alle gemeinsam, Pfeiltasten schieben sie (mit <kbd>Umschalt</kbd> weiter), <kbd>Entf</kbd> löscht, <kbd>Strg</kbd>+<kbd>D</kbd> dupliziert. <kbd>Umschalt</kbd>+Klick nimmt ein Element dazu oder heraus, <kbd>Esc</kbd> hebt die Auswahl auf.</p>
-    <div class="grp"><button data-act="dup">Duplizieren</button><button data-act="del" class="danger">Löschen</button></div>`;return}
+    ${arrHTML()}<div class="grp"><button data-act="dup">Duplizieren</button><button data-act="del" class="danger">Löschen</button></div>`;return}
   if(!e){panel.innerHTML=`<h3>Präsentation</h3>
     <div class="row"><span>Hintergrund</span><input type="color" data-doc="bg" value="${hex(doc.bg)}" aria-label="Hintergrund"></div>${swRow('bg')}
     <button class="wide" data-act="newdoc">Neue leere Präsentation</button>
@@ -698,6 +762,7 @@ function renderPanel(){
     <li>Werkzeug wählen und auf die Leinwand klicken oder ziehen</li>
     <li>Linie (<kbd>L</kbd>) oder Verbindung (<kbd>K</kbd>) von Form zu Form ziehen: Sie bleibt verbunden, auch wenn du die Formen verschiebst</li>
     <li>Griffe an den Kanten ändern nur Breite oder nur Höhe, die Ecken beides</li>
+    <li>Ebenen: rechts unter „Anordnen“ oder <kbd>Strg</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> (mit <kbd>Umschalt</kbd>: ganz). Links im Reiter „Ebenen“ alles sehen, umsortieren und ausblenden</li>
     <li><kbd>Strg</kbd>+<kbd>A</kbd> wählt alles aus, <kbd>Umschalt</kbd>+Klick nimmt einzelne Elemente dazu – dann gemeinsam verschieben, löschen oder duplizieren</li>
     <li>Bilder per Drag &amp; Drop oder <kbd>Strg</kbd>+<kbd>V</kbd></li>
     <li>Doppelklick oder <kbd>Enter</kbd> bearbeitet Text</li>
@@ -748,7 +813,7 @@ function renderPanel(){
     <p class="hint">${e.tl?'Doppelklick oder Enter bearbeitet den Text.':isMM(e.id)?'Mindmap: <kbd>Tab</kbd> Unterpunkt, <kbd>Enter</kbd> nächster Punkt, <kbd>F2</kbd> oder Doppelklick bearbeitet. Verschieben nimmt den Ast mit, mit <kbd>Alt</kbd> nur diesen Punkt.':'Doppelklick oder Enter, um den Text zu bearbeiten. <kbd>Tab</kbd> startet eine Mindmap mit einem Unterpunkt.'}</p>`}
   if(e.t!=='frame'){h+=`<h3>In der Präsentation</h3><label class="row"><span>Erscheint</span><select data-k="ap">${[['','sofort'],['fade','per Klick: einblenden'],['up','per Klick: von unten'],['zoom','per Klick: heranzoomen']].map(([v,l])=>`<option value="${v}" ${e.ap===v?'selected':''}>${l}</option>`).join('')}</select></label>
     ${e.ap?`<p class="hint">Die Nummer am Element zeigt die Klick-Reihenfolge innerhalb seiner Ansicht.${isMM(e.id)?' Unterpunkte und Verbindungen erscheinen mit diesem Punkt, außer sie haben einen eigenen, späteren Klick.':' Verbundene Linien erscheinen mit.'}</p>`:''}`}
-  h+=`<h3>Anordnen</h3><div class="grp"><button data-act="front">Nach vorne</button><button data-act="back">Nach hinten</button><button data-act="dup">Duplizieren</button><button data-act="del" class="danger">Löschen</button></div>`;
+  h+=arrHTML()+`<div class="grp"><button data-act="hide">${e.hide?'Einblenden':'Ausblenden'}</button><button data-act="dup">Duplizieren</button><button data-act="del" class="danger">Löschen</button></div>`;
   panel.innerHTML=h;
 }
 panel.addEventListener('focusin',()=>pSnap=false);panel.addEventListener('pointerdown',()=>pSnap=false);
@@ -762,7 +827,7 @@ panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)re
   if(b.dataset.sk){pSnap=false;if(b.dataset.sk==='bg'){snap();doc.bg=b.dataset.c;renderAll()}else setProp(b.dataset.sk,b.dataset.c);renderPanel();return}
   const a=b.dataset.act;if(!a)return;pSnap=false;
   const acts={fly:()=>fly(e,.06,900),addpath:()=>{snap();doc.frames.push(e.id);renderAll()},'fs+':()=>setProp('fs',e.fs*1.15),'fs-':()=>setProp('fs',e.fs/1.15),bold:()=>setProp('bold',!e.bold),
-    'al-left':()=>setProp('align','left'),'al-center':()=>setProp('align','center'),'al-right':()=>setProp('align','right'),detach:()=>{snap();e.from=e.to=null;renderAll()},lock:()=>{snap();e.lock=!isLocked(e);save()},front:()=>zMove(1),back:()=>zMove(-1),dup,del,
+    'al-left':()=>setProp('align','left'),'al-center':()=>setProp('align','center'),'al-right':()=>setProp('align','right'),detach:()=>{snap();e.from=e.to=null;renderAll()},lock:()=>{snap();e.lock=!isLocked(e);save()},front:()=>zMove('top'),back:()=>zMove('bottom'),'z-top':()=>zMove('top'),'z-up':()=>zMove('up'),'z-down':()=>zMove('down'),'z-bottom':()=>zMove('bottom'),hide:()=>toggleHide(e.id),dup,del,
     'tl-add':()=>addEvent(e.id),'tl-lay':()=>tlLayout(e.tla?e:byId(e.tl)),'tl-rev':()=>tlReveal(e.tla?e:byId(e.tl)),'tl-frames':()=>tlFrames(e.tla?e:byId(e.tl)),'tl-all':()=>select(e.tl),
     newdoc:()=>{if(dirty&&!confirm('Neue Präsentation beginnen? Nicht gespeicherte Änderungen gehen verloren.'))return;load({title:'Neue Präsentation',els:[],frames:[]});fileHandle=null;dirty=false}};
   (acts[a]||(()=>{}))();if(a!=='fly')renderPanel()});
