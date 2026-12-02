@@ -1,0 +1,58 @@
+# Zoomflug
+
+Zoom-Präsentationen im Stil von Prezi – kostenlos, quelloffen, offline und ohne Konto.
+
+Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder darauf, legst Ansichten fest, und beim Präsentieren fliegt die Kamera von Ansicht zu Ansicht.
+
+**Starten:** `https://best2kowalski-cloud.github.io/zoomflug/` (sobald GitHub Pages aktiviert ist) – oder `index.html` herunterladen und per Doppelklick im Browser öffnen.
+
+## Funktionen
+
+- **Unendliche Leinwand** mit Zoom (Mausrad) und Verschieben (leere Fläche ziehen oder Leertaste halten)
+- **Text, Rechteck, Ellipse, Dreieck, Pfeil und Bilder** (PNG, JPG, GIF, WebP, SVG) – Bilder auch per Drag & Drop oder Strg+V
+- **Bearbeiten:** Doppelklick auf einen Text, Farben, Rand, Ecken, Schriftgröße, Fett, Ausrichtung, Schriftart
+- **Ansichten:** Rahmen aufziehen, Reihenfolge im Pfad festlegen, eine Ansicht darf mehrmals vorkommen (z. B. am Ende zurück zur Übersicht)
+- **Erscheinen per Klick:** einblenden, von unten oder heranzoomen
+- **Präsentieren** im Vollbild mit flüssiger Kamerafahrt
+- **Speichern als eine einzige HTML-Datei**, die Editor und Präsentation enthält – zum Weitergeben, Weiterbearbeiten und Vorführen auf jedem Rechner
+- **Als App installierbar** (Edge/Chrome: „App installieren“) und offline nutzbar
+
+## Tastenkürzel
+
+| Taste | Funktion |
+|---|---|
+| V, T, R, E, D, P, I, A | Auswählen, Text, Rechteck, Ellipse, Dreieck, Pfeil, Bild, Ansicht |
+| Doppelklick / Enter | Text bearbeiten |
+| Entf | Löschen |
+| Strg+Z / Strg+Y | Rückgängig / Wiederholen |
+| Strg+D | Duplizieren |
+| Strg+C / Strg+V | Kopieren / Einfügen |
+| Strg+S / Strg+Umschalt+S | Speichern / Speichern unter |
+| Strg+O | Öffnen |
+| 0 | Alles zeigen |
+| F5 | Präsentieren |
+| Leertaste, Pfeiltasten, Klick | In der Präsentation weiter / zurück |
+| Esc | Präsentation beenden |
+
+## Als App installieren
+
+1. Zoomflug über GitHub Pages in Edge oder Chrome öffnen.
+2. In der Adressleiste auf das Symbol „App installieren“ klicken (Edge: Menü → Apps → Diese Website als App installieren).
+3. Zoomflug erscheint im Startmenü und funktioniert danach auch ohne Internet.
+
+## Geplant
+
+- Drehen von Elementen und Ansichten
+- Linien und Verbindungspfeile
+- Mehrfachauswahl
+- Zwei-Finger-Zoom auf Touchscreens
+- Vorlagen
+- Desktop-Programm mit Installer (Tauri), auch für Windows on ARM
+
+## Technik
+
+Reines HTML, CSS und JavaScript in einer Datei, ohne Abhängigkeiten und ohne Build-Schritt. `manifest.webmanifest` und `sw.js` machen die Seite installierbar und offline nutzbar.
+
+## Lizenz
+
+[MIT](LICENSE)
