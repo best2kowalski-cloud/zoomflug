@@ -12,6 +12,7 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 - **Text, Rechteck, Ellipse, Dreieck, Pfeil, Linie und Bilder** (PNG, JPG, GIF, WebP, SVG) – Bilder auch per Drag & Drop oder Strg+V
 - **Verbindungen wie in draw.io:** Linie oder Verbindungspfeil von Form zu Form ziehen; die Verbindung bleibt hängen, wenn du die Formen verschiebst. Pfeilspitzen (Ende, Anfang, beide) und gestrichelte Linien wählbar
 - **Mindmaps:** Form auswählen, Tab legt einen Unterpunkt an, Enter den nächsten Punkt – getippt wird sofort. Hauptäste bekommen eigene Farben, Verbindungen sind geschwungen, und beim Verschieben wandert der ganze Ast mit
+- **Zeitleisten:** Werkzeug Z wählen, klicken oder eine Breite aufziehen, dann Datum tippen, Enter, Ereignis tippen, Enter – und weiter zum nächsten Ereignis. Ereignisse stehen abwechselnd über und unter der Achse, jedes in eigener Farbe. Tab fügt ein Ereignis dazwischen ein, die späteren rücken nach. Per Knopf: gleichmäßig anordnen, Ereignisse nacheinander per Klick zeigen, eine Ansicht pro Ereignis anlegen
 - **Maße:** Breite, Höhe und Position (in Pixeln bei 100 % Zoom) direkt in der Seitenleiste eintippen, mit Schloss für das Seitenverhältnis; bei Linien Länge und Winkel. Beim Ziehen zeigt eine kleine Anzeige die aktuelle Größe
 - **Einrasten & Hilfslinien wie in PowerPoint:** Beim Verschieben, Aufziehen und Größe-Ändern rasten Kanten und Mitten an anderen Formen und Ansichten ein; rote Hilfslinien zeigen die Ausrichtung. Strg beim Ziehen schaltet es kurz ab, der Magnet-Knopf unten links dauerhaft
 - **Bearbeiten:** Doppelklick auf einen Text, Farben, Rand, Ecken, Schriftgröße, Fett, Ausrichtung, Schriftart
@@ -25,15 +26,15 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 
 | Taste | Funktion |
 |---|---|
-| V, T, R, E, D, P, L, K, I, A | Auswählen, Text, Rechteck, Ellipse, Dreieck, Pfeil, Linie, Verbindung, Bild, Ansicht |
+| V, T, R, E, D, P, L, K, Z, I, A | Auswählen, Text, Rechteck, Ellipse, Dreieck, Pfeil, Linie, Verbindung, Zeitleiste, Bild, Ansicht |
 | Umschalt beim Aufziehen einer Form | Symmetrisch: Quadrat, Kreis, gleichmäßiges Dreieck/Pfeil |
 | Umschalt beim Zeichnen einer Linie oder Ziehen eines Endpunkts | In 45°-Schritten einrasten |
 | Pos1 / Haus-Knopf | Übersicht: alles zeigen |
 | Strg beim Ziehen | Einrasten kurz ausschalten |
 | Umschalt beim Ziehen an einer Ecke | Seitenverhältnis beibehalten (bei Bildern, Texten und Ansichten: freigeben) |
 | Doppelklick / Enter (F2 in Mindmaps) | Text bearbeiten |
-| Tab | Mindmap: Unterpunkt anlegen |
-| Enter | Mindmap: nächsten Punkt anlegen (leer lassen und nochmal Enter beendet) |
+| Tab | Mindmap: Unterpunkt anlegen · Zeitleiste: Ereignis danach einfügen |
+| Enter | Mindmap: nächsten Punkt anlegen · Zeitleiste: vom Datum zum Text, dann nächstes Ereignis (leer lassen und nochmal Enter beendet) |
 | Umschalt+Enter | Zeilenumbruch beim Tippen in Mindmaps |
 | Alt beim Verschieben | Mindmap: nur diesen Punkt verschieben, ohne seinen Ast · Ansicht: Rahmen samt Inhalt verschieben |
 | Entf | Löschen |
@@ -59,7 +60,6 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 - Verbindungen mit Knickpunkten
 - Gleiche Abstände anzeigen und einrasten (wie PowerPoint)
 - Mindmap automatisch anordnen und Ansichten aus der Mindmap erzeugen
-- Zeitleisten-Vorlage
 - Mehrfachauswahl
 - Zwei-Finger-Zoom auf Touchscreens
 - Vorlagen

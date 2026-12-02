@@ -87,7 +87,7 @@ kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-bottom-width
 .tw{position:absolute;inset:0;display:flex;align-items:center;padding:7%}
 .tx{width:100%;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.2;outline:none;min-height:1.2em}
 .tx[contenteditable=true]{cursor:text;user-select:text;box-shadow:0 0 0 calc(1.5px / var(--s)) var(--acc)}
-.tt:empty::before{content:"Text eingeben";opacity:.35}
+.tt:empty::before{content:attr(data-ph);opacity:.35}
 .img{background-size:100% 100%;background-repeat:no-repeat}
 .frame{border:calc(2px / var(--s)) dashed #8a8f9c;pointer-events:none}
 .frame .fl{position:absolute;left:calc(-2px / var(--s));bottom:100%;pointer-events:auto;cursor:move;background:#8a8f9c;color:#fff;font:600 calc(12px / var(--s))/1 "Segoe UI",system-ui,sans-serif;padding:calc(4px / var(--s)) calc(8px / var(--s));border-radius:calc(4px / var(--s)) calc(4px / var(--s)) 0 0;white-space:nowrap}
@@ -147,6 +147,7 @@ body.pres .el:not(.ap){transition:opacity .6s ease}
     <button data-tool="arrow" title="Pfeil (P)"><svg viewBox="0 0 24 24"><path d="M3 9h10V5l8 7-8 7v-4H3z"/></svg></button>
     <button data-tool="line" title="Linie (L) · Umschalt: 45°-Schritte"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg></button>
     <button data-tool="conn" title="Verbindung (K): von Form zu Form ziehen"><svg viewBox="0 0 24 24"><rect x="2.5" y="14.5" width="7" height="7" rx="1.5"/><rect x="14.5" y="2.5" width="7" height="7" rx="1.5"/><path d="M9.5 14.5l4.2-4.2M10.5 10.2h3.6v3.6"/></svg></button>
+    <button data-tool="tl" title="Zeitleiste (Z): klicken oder Breite aufziehen"><svg viewBox="0 0 24 24"><path d="M2 12h19M18.5 9.5L21 12l-2.5 2.5"/><circle cx="6" cy="12" r="1.6"/><circle cx="11.5" cy="12" r="1.6"/><circle cx="17" cy="12" r="1.6"/><path d="M6 10V5M11.5 14v5M17 10V5"/></svg></button>
     <button data-tool="img" title="Bild einfügen (I)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg></button>
     <span class="sep"></span>
     <button data-tool="frame" title="Ansicht aufziehen (A)"><svg viewBox="0 0 24 24"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/><path d="M10 12h4M12 10v4"/></svg></button>
@@ -221,8 +222,13 @@ function bbox(){const els=doc.els.filter(e=>e.t!=='frame');const all=els.length?
   let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;all.forEach(e=>{x1=Math.min(x1,e.x);y1=Math.min(y1,e.y);x2=Math.max(x2,e.x+e.w);y2=Math.max(y2,e.y+hOf(e))});
   const w=x2-x1,h=y2-y1,p=Math.max(w,h)*.04;return {x:x1-p,y:y1-p,w:w+2*p,h:h+2*p}}
 function plan(frs){const fr=frs||doc.frames.map(byId).filter(Boolean);const groups=fr.map(()=>[]);
-  doc.els.forEach(e=>{if(!e.ap||e.t==='frame')return;let best=-1,ba=Infinity;fr.forEach((f,i)=>{const a=f.w*f.h;if(a<ba&&inFrame(e,f)){ba=a;best=i}});if(best>=0)groups[best].push(e)});
-  groups.forEach(g=>g.sort((a,b)=>a.ao-b.ao));return {fr,groups}}
+  doc.els.forEach(e=>{if(!e.ap||e.t==='frame')return;let best=-1,ba=Infinity,bd=Infinity;const c=ctr(e);
+    /* kleinste Ansicht gewinnt; bei gleich großen die, deren Mitte am nächsten liegt */
+    fr.forEach((f,i)=>{if(!inFrame(e,f))return;const a=f.w*f.h,d=Math.hypot(c.x-f.x-f.w/2,c.y-f.y-f.h/2);if(a<ba*.99||(a<=ba*1.01&&d<bd)){ba=a;bd=d;best=i}});if(best>=0)groups[best].push(e)});
+  groups.forEach(g=>g.sort((a,b)=>a.ao-b.ao));
+  /* Elemente mit derselben Erscheinen-Gruppe (apg) kommen mit einem Klick */
+  const steps=groups.map(g=>{const st=[];g.forEach(e=>{const l=st[st.length-1];if(l&&e.apg&&l[0].apg===e.apg)l.push(e);else st.push([e])});return st});
+  return {fr,groups:steps}}
 
 /* ---------- Linien & Verbindungen ---------- */
 const ctr=e=>({x:e.x+e.w/2,y:e.y+hOf(e)/2});
@@ -276,7 +282,7 @@ function addSibling(id){const N=byId(id),pid=parentOf(id);if(!N)return;if(!pid){
   const fill=parentOf(pid)||P.t==='text'?N.fill:branchColor(P,childrenOf(pid).length);
   const c=mkNode(N,N.x,N.y+h+gy,N.w,h,fill,1);c.fs=N.fs;c.sw=N.sw;c.r=N.r;
   const l=mkLink(P,c,parentOf(pid)?inLink:null);placeNew(c,l)}
-function offsetCopy(c,d){if(c.t==='line'){c.p1={x:c.p1.x+d,y:c.p1.y+d};c.p2={x:c.p2.x+d,y:c.p2.y+d};c.from=c.to=null}return c}
+function offsetCopy(c,d){['tl','tla','tle','tlc','tld','tldot','tls','apg'].forEach(k=>delete c[k]);if(c.t==='line'){c.p1={x:c.p1.x+d,y:c.p1.y+d};c.p2={x:c.p2.x+d,y:c.p2.y+d};c.from=c.to=null}return c}
 function lineHTML(e,b,ap){
   const [A,B,ax]=ends(e),R=p=>`${(p.x-e.x).toFixed(2)},${(p.y-e.y).toFixed(2)}`,sw=e.sw||1,len=Math.hypot(B.x-A.x,B.y-A.y);
   const L=Math.max(sw*5.5,sw+10),un=v=>{const l=Math.hypot(v.x,v.y);return l?{x:v.x/l,y:v.y/l}:{x:1,y:0}};
@@ -290,6 +296,64 @@ function lineHTML(e,b,ap){
   const dash=e.dash?` stroke-dasharray="${(sw*2.5).toFixed(2)} ${(sw*2).toFixed(2)}"`:'';
   return `<div class="el line${ap}" data-id="${e.id}"${b} style="left:${e.x}px;top:${e.y}px;width:${e.w}px;height:${e.h}px"><svg width="${Math.max(e.w,1)}" height="${Math.max(e.h,1)}"><path d="${D(s,t)}" fill="none" stroke="${e.stroke}" stroke-width="${sw}" stroke-linecap="${e.dash?'butt':'round'}"${dash}/>${heads}<path class="hit" d="${D(A,B)}"/></svg></div>`}
 
+/* ---------- Zeitleiste ---------- */
+let tlFresh=null;
+function tlEvents(aid){return doc.els.filter(x=>x.tldot&&x.tl===aid).sort((a,b)=>ctr(a).x-ctr(b).x).map(d=>{const all=doc.els.filter(x=>x.tle===d.tle);
+  return {key:d.tle,dot:d,all,card:all.find(x=>x.tlc),date:all.find(x=>x.tld)}}).filter(v=>v.card)}
+function tlKids(e){if(e.tla)return doc.els.filter(x=>x.tl===e.id);if(e.tldot)return doc.els.filter(x=>x.tle===e.tle&&x!==e);return []}
+function mkEvent(ax,cx,side,S,fill){const ay=ax.p1.y,dh=S.dfs*1.2;
+  const card=newEl('rect',cx-S.cw/2,side<0?ay-S.stem-S.ch:ay+S.stem,S.cw,S.ch,{fill,r:S.ch*.12,fs:S.fs,tl:ax.id,tlc:true});card.tle=card.id;
+  const dot=newEl('ellipse',cx-S.dr,ay-S.dr,2*S.dr,2*S.dr,{fill,stroke:ax.stroke,sw:S.dr*.3,fs:S.dr,tl:ax.id,tle:card.id,tldot:true});
+  const date=newEl('text',cx-S.dw/2,side<0?ay+S.dr+S.gapD:ay-S.dr-S.gapD-dh,S.dw,dh,{fs:S.dfs,bold:true,align:'center',tl:ax.id,tle:card.id,tld:true});
+  const stem=newEl('line',0,0,0,0,{stroke:ax.stroke,sw:ax.sw*.45,head:'none',from:dot.id,to:card.id,p1:ctr(dot),p2:ctr(card),tl:ax.id,tle:card.id});
+  return {card,dot,date,stem}}
+function tlInsert(m,ax,fr){doc.els.unshift(m.stem);doc.els.push(m.dot,m.date,m.card);tlFresh={key:m.card.id,...fr};
+  sel=m.date.id;setTool('select');renderAll();renderPanel();startEdit(m.date.id,true)}
+function makeTimeline(x,y,w,small,p){
+  const cw=small?280/view.s:w/3.2,L=small?cw*3.2:w,ch=cw*.42,gap=cw*.62,dr=cw*.045;
+  const S={cw,ch,fs:cw*.075,dfs:cw*.085,dr,dw:gap*1.5,stem:ch*.4,gapD:dr*.9,gap,pad:gap*.75};
+  const ay=small?p.y:y+S.stem+ch,x0=small?p.x-L/2:x;snap();
+  const ax=newEl('line',0,0,0,0,{stroke:'#1b1c20',sw:dr*.55,head:'end',p1:{x:x0,y:ay},p2:{x:x0+L,y:ay},from:null,to:null,tla:true,tls:S});doc.els.push(ax);
+  tlInsert(mkEvent(ax,x0+S.pad,-1,S,BRANCH[0]),ax,{first:true})}
+function flipEvent(v,ay){[v.card,v.date].forEach(x=>{if(x)x.y=2*ay-x.y-hOf(x)})}
+function addEvent(id){const e=byId(id);if(!e)return;const ax=e.tla?e:byId(e.tl);if(!ax||!ax.tla)return;if(editing)stopEdit();
+  const evs=tlEvents(ax.id),i=e.tla?evs.length-1:evs.findIndex(v=>v.key===e.tle),ref=evs[i],S=ax.tls,ay=ax.p1.y,gap=S.gap;
+  snap();const fr={p1:{...ax.p1},p2:{...ax.p2},gap};let cx,side=-1,fill=BRANCH[0],sz={};
+  if(ref){cx=ctr(ref.dot).x+gap;side=ctr(ref.card).y<ay?1:-1;fill=BRANCH[(BRANCH.indexOf(String(ref.card.fill).toLowerCase())+1)%BRANCH.length];
+    sz={cw:ref.card.w,ch:ref.card.h,fs:ref.card.fs};evs.slice(i+1).forEach(v=>{v.all.forEach(x=>nudge(x,gap,0));flipEvent(v,ay)})}
+  else cx=Math.min(ax.p1.x,ax.p2.x)+S.pad;
+  const m=mkEvent(ax,cx,side,{...S,...sz},fill);
+  const right=Math.max(cx,...evs.map(v=>ctr(v.dot).x))+S.pad,k=ax.p2.x>=ax.p1.x?'p2':'p1';if(right>ax[k].x)ax[k]={x:right,y:ax[k].y};
+  tlInsert(m,ax,fr)}
+function tlNext(ed){const key=ed.tle,isDate=ed.tld;stopEdit();const card=byId(key);if(!card)return;
+  if(isDate){startEdit(card.id,true);return}
+  const date=doc.els.find(x=>x.tle===key&&x.tld);
+  if(tlFresh&&tlFresh.key===key&&!card.text.trim()&&!(date&&date.text.trim())){tlDrop(key);return}
+  addEvent(card.id)}
+function tlDrop(key){const f=tlFresh;tlFresh=null;const ax=byId(byId(key).tl);if(!ax)return;const evs=tlEvents(ax.id),i=evs.findIndex(v=>v.key===key);if(i<0)return;
+  removeEls(new Set(evs[i].all.map(x=>x.id)));
+  if(f.first&&evs.length===1){removeEls(new Set([ax.id]));sel=null}
+  else{if(!f.first){evs.slice(i+1).forEach(v=>{v.all.forEach(x=>nudge(x,-f.gap,0));flipEvent(v,ax.p1.y)});ax.p1=f.p1;ax.p2=f.p2}sel=evs[i-1]?evs[i-1].card.id:ax.id}
+  renderAll();renderPanel()}
+function tlLayout(ax){if(!ax)return;const evs=tlEvents(ax.id);if(!evs.length)return;const S=ax.tls||{};snap();
+  const ay=ax.p1.y,x0=Math.min(ax.p1.x,ax.p2.x),x1=Math.max(ax.p1.x,ax.p2.x),n=evs.length;
+  const minGap=Math.max(...evs.map(v=>v.card.w))*.62,pad=minGap*.75,gap=n>1?Math.max(minGap,(x1-x0-2*pad)/(n-1)):minGap,L=Math.max(x1-x0,2*pad+gap*(n-1));
+  ax.p1={x:x0,y:ay};ax.p2={x:x0+L,y:ay};
+  evs.forEach((v,i)=>{const cx=x0+pad+i*gap,side=i%2?1:-1,stem=S.stem??v.card.h*.4,r=hOf(v.dot)/2,gd=S.gapD??r;
+    v.dot.x=cx-v.dot.w/2;v.dot.y=ay-r;v.card.x=cx-v.card.w/2;v.card.y=side<0?ay-stem-v.card.h:ay+stem;
+    if(v.date){const dh=hOf(v.date);v.date.x=cx-v.date.w/2;v.date.y=side<0?ay+r+gd:ay-r-gd-dh}});
+  ax.tls={...S,gap:minGap,pad};renderAll();toast('Zeitleiste angeordnet')}
+function tlReveal(ax){if(!ax)return;const evs=tlEvents(ax.id);if(!evs.length)return;const on=evs.every(v=>v.card.ap),base=Date.now();snap();
+  evs.forEach((v,i)=>v.all.forEach(x=>{if(on){x.ap='';delete x.apg}else{x.ap=x===v.card?'up':'fade';x.ao=base+i;x.apg=v.key}}));
+  renderAll();toast(on?'Alle Ereignisse sind sofort sichtbar':'Ereignisse erscheinen nacheinander per Klick')}
+function tlFrames(ax){if(!ax)return;const evs=tlEvents(ax.id);if(!evs.length)return;snap();
+  const box=els=>{let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;els.forEach(e=>{if(e.t==='line'){const [a,b]=ends(e);x1=Math.min(x1,a.x,b.x);x2=Math.max(x2,a.x,b.x);y1=Math.min(y1,a.y,b.y);y2=Math.max(y2,a.y,b.y);return}
+    x1=Math.min(x1,e.x);y1=Math.min(y1,e.y);x2=Math.max(x2,e.x+e.w);y2=Math.max(y2,e.y+hOf(e))});return {x:x1,y:y1,w:x2-x1,h:y2-y1}};
+  const mkF=(b,pad)=>{let w=b.w*(1+2*pad),h=b.h*(1+2*pad);if(w/h<16/9)w=h*16/9;else h=w*9/16;const f=newEl('frame',b.x+b.w/2-w/2,b.y+b.h/2-h/2,w,h);doc.els.push(f);return f.id};
+  const all=[ax,...doc.els.filter(x=>x.tl===ax.id)],ov=mkF(box(all),.06);
+  doc.frames.push(ov,...evs.map(v=>mkF(box([v.card,v.dot,v.date].filter(Boolean)),.25)),ov);
+  renderAll();toast(`${evs.length+1} Ansichten ans Ende des Pfads gelegt`)}
+
 /* ---------- Zeichnen ---------- */
 function txStyle(e){return `color:${e.color};font-size:${e.fs}px;font-weight:${e.bold?700:400};text-align:${e.align};font-family:${FONTS[e.font]||FONTS.sans}`}
 const POLY={tri:[[.5,0],[1,1],[0,1]],arrow:[[0,.3],[.62,.3],[.62,0],[1,.5],[.62,1],[.62,.7],[0,.7]]};
@@ -301,18 +365,18 @@ function nodeHTML(e,badge){
   if(e.t==='line')return lineHTML(e,b,ap);
   if(e.t==='frame')return `<div class="el frame" data-id="${e.id}" style="${pos}"><span class="fl">${esc(badge||'')}</span></div>`;
   if(e.t==='img')return `<div class="el img${ap}" data-id="${e.id}"${b} style="${pos}border-radius:${e.r||0}px;background-image:url('${doc.imgs[e.src]||''}')"></div>`;
-  if(e.t==='text')return `<div class="el text${ap}" data-id="${e.id}"${b} style="${pos}"><div class="tx tt" style="${txStyle(e)}">${esc(e.text)}</div></div>`;
+  if(e.t==='text')return `<div class="el text${ap}" data-id="${e.id}"${b} style="${pos}"><div class="tx tt" data-ph="${e.tld?'Datum':'Text eingeben'}" style="${txStyle(e)}">${esc(e.text)}</div></div>`;
   let sh;
   if(e.t==='rect'||e.t==='ellipse')sh=`<div class="sh" style="background:${e.fill};border:${e.sw||0}px solid ${e.stroke};border-radius:${e.t==='ellipse'?'50%':(e.r||0)+'px'}"></div>`;
   else sh=`<svg class="sh" viewBox="0 0 ${e.w} ${e.h}"><polygon points="${polyPts(e)}" fill="${e.fill}" stroke="${e.sw?e.stroke:'none'}" stroke-width="${e.sw||0}" stroke-linejoin="round"/></svg>`;
-  return `<div class="el shape${ap}" data-id="${e.id}"${b} style="${pos}">${sh}<div class="tw"><div class="tx" style="${txStyle(e)}">${esc(e.text)}</div></div></div>`;
+  return `<div class="el shape${ap}" data-id="${e.id}"${b} style="${pos}">${sh}<div class="tw"><div class="tx${e.tlc?' tt':''}" data-ph="Ereignis" style="${txStyle(e)}">${esc(e.text)}</div></div></div>`;
 }
 function renderAll(){
   doc.els.forEach(e=>{if(e.t==='line')syncLine(e)});
-  const {groups}=plan();const badge={};groups.forEach(g=>g.forEach((e,i)=>badge[e.id]=String(i+1)));
+  const {groups}=plan();const badge={};groups.forEach(g=>g.forEach((st,i)=>st.forEach(e=>badge[e.id]=!e.apg||e.tlc?String(i+1):'')));
   const pos={};doc.frames.forEach((id,i)=>(pos[id]=pos[id]||[]).push(i+1));
   const frames=doc.els.filter(e=>e.t==='frame'),rest=doc.els.filter(e=>e.t!=='frame');
-  world.innerHTML=frames.map(e=>nodeHTML(e,pos[e.id]?'Ansicht '+pos[e.id].join(', '):'nicht im Pfad')).join('')+rest.map(e=>nodeHTML(e,badge[e.id]||(e.ap?'•':''))).join('');
+  world.innerHTML=frames.map(e=>nodeHTML(e,pos[e.id]?'Ansicht '+pos[e.id].join(', '):'nicht im Pfad')).join('')+rest.map(e=>nodeHTML(e,e.id in badge?badge[e.id]:(e.ap?'•':''))).join('');
   stage.style.backgroundColor=doc.bg;renderList();updateSel();save();
 }
 function rerender(e){if(e.t==='line')syncLine(e);const n=nodeOf(e.id);if(!n)return;const b=e.t==='frame'?n.querySelector('.fl').textContent:n.dataset.ap;n.outerHTML=nodeHTML(e,b)}
@@ -383,7 +447,9 @@ addEventListener('beforeunload',ev=>{if(dirty){ev.preventDefault();ev.returnValu
 
 /* ---------- Bearbeiten ---------- */
 function add(e){snap();doc.els.push(e);if(e.t==='frame')doc.frames.push(e.id);sel=e.id;setTool('select');renderAll();renderPanel()}
-function del(){const e=byId(sel);if(!e)return;snap();removeEls(new Set([e.id,...(e.t==='line'?[]:descendants(e.id).map(d=>d.id))]));sel=null;renderAll();renderPanel()}
+function del(){const e=byId(sel);if(!e)return;snap();
+  const ids=e.tla?[e.id,...doc.els.filter(x=>x.tl===e.id).map(x=>x.id)]:e.tl&&(e.tlc||e.tldot)?doc.els.filter(x=>x.tle===e.tle).map(x=>x.id):[e.id,...(e.t==='line'?[]:descendants(e.id).map(d=>d.id))];
+  if(tlFresh&&ids.includes(tlFresh.key))tlFresh=null;removeEls(new Set(ids));sel=null;renderAll();renderPanel()}
 function removeEls(ids){doc.els.forEach(l=>{if(l.t==='line'&&l.mm&&(ids.has(l.from)||ids.has(l.to)))ids.add(l.id)});
   doc.els.forEach(l=>{if(l.t==='line'){if(ids.has(l.from))l.from=null;if(ids.has(l.to))l.to=null}});
   doc.els=doc.els.filter(x=>!ids.has(x.id));doc.frames=doc.frames.filter(i=>!ids.has(i))}
@@ -394,7 +460,7 @@ function startEdit(id,all){const n=world.querySelector(`[data-id="${id}"] .tx`);
   n.contentEditable='true';n.focus();const r=document.createRange();r.selectNodeContents(n);if(!all)r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
 function stopEdit(){const id=editing;editing=null;const e=byId(id),n=world.querySelector(`[data-id="${id}"] .tx`);if(!e||!n)return;
   const t=n.innerText.replace(/\n$/,'');n.contentEditable='false';const isFresh=id===fresh;fresh=null;if(t!==e.text){if(!isFresh)snap();e.text=t}
-  if((e.t==='text'||isFresh)&&!t.trim()&&!childrenOf(id).length){const p=parentOf(id);removeEls(new Set([id]));sel=isFresh&&p?p:(sel===id?null:sel);renderAll();renderPanel();return}renderAll()}
+  if((e.t==='text'&&!e.tld||isFresh)&&!t.trim()&&!childrenOf(id).length){const p=parentOf(id);removeEls(new Set([id]));sel=isFresh&&p?p:(sel===id?null:sel);renderAll();renderPanel();return}renderAll()}
 world.addEventListener('focusout',()=>{if(editing)stopEdit()});
 world.addEventListener('input',updateSel);
 
@@ -435,7 +501,7 @@ stage.addEventListener('pointerdown',ev=>{
   if(node){const id=node.dataset.id,e=byId(id),now=performance.now();
     if(lastDown.id===id&&now-lastDown.t<400&&!['frame','img','line'].includes(e.t)){lastDown={id:null,t:0};startEdit(id);ev.preventDefault();return}
     lastDown={id,t:now};select(id);stage.setPointerCapture(ev.pointerId);
-    const kl=e.t==='frame'&&ev.altKey?doc.els.filter(x=>x!==e&&x.t!=='frame'&&within(x,e)):[];if(e.t!=='line'&&!ev.altKey)descendants(id).forEach(d=>{if(!kl.includes(d))kl.push(d)});
+    const kl=e.t==='frame'&&ev.altKey?doc.els.filter(x=>x!==e&&x.t!=='frame'&&within(x,e)):[];if(e.t!=='line'&&!ev.altKey)descendants(id).forEach(d=>{if(!kl.includes(d))kl.push(d)});if(!ev.altKey)tlKids(e).forEach(d=>{if(!kl.includes(d))kl.push(d)});
     const kids=kl.map(x=>({e:x,...snapOf(x)}));
     drag={m:'move',p,o:snapOf(e),kids,ids:new Set([id,...kids.map(k=>k.e.id)]),moved:false};drag.tg=snapTargets(drag.ids);return}
   select(null);stage.setPointerCapture(ev.pointerId);drag={m:'pan',sx:ev.clientX,sy:ev.clientY,v:{...view}};
@@ -485,6 +551,7 @@ function endDrag(){
   if(d.m==='end'){ghost.hidden=true;if(d.moved){renderAll();renderPanel()}return}
   if(d.m==='create'){ghost.hidden=true;const q=d.q;let x=Math.min(d.p.x,q.x),y=Math.min(d.p.y,q.y),w=Math.abs(q.x-d.p.x),h=Math.abs(q.y-d.p.y);const small=w*view.s<14;
     if(d.t==='frame'){if(small){w=stage.clientWidth*.6/view.s;h=w*9/16;x=d.p.x-w/2;y=d.p.y-h/2}add(newEl('frame',x,y,w,h));return}
+    if(d.t==='tl'){makeTimeline(x,y,w,small,d.p);return}
     if(d.t==='text'){if(small)w=360/view.s;const e=newEl('text',x,y,w,40,{fs:28/view.s});add(e);startEdit(e.id,true);return}
     if(small||h*view.s<14){w=Math.max(w,200/view.s);h=Math.max(h,small?(d.shift?w:140/view.s):h);if(small){x-=w/2;y-=h/2}}
     add(newEl(d.t,x,y,w,h,{fs:24/view.s}));return}
@@ -506,6 +573,7 @@ addEventListener('keydown',ev=>{
   if(mod&&k.toLowerCase()==='s'){ev.preventDefault();saveFile(ev.shiftKey);return}
   if(mod&&k.toLowerCase()==='o'){ev.preventDefault();openFile();return}
   if(editing){if(k==='Escape'){ev.preventDefault();document.activeElement.blur();return}
+    const ed=byId(editing);if(ed&&ed.tl&&(k==='Tab'||(k==='Enter'&&!ev.shiftKey))){ev.preventDefault();tlNext(ed);return}
     if(k==='Tab'){ev.preventDefault();const id=editing;fresh=null;stopEdit();if(byId(id))addChild(id);return}
     if(k==='Enter'&&!ev.shiftKey&&isMM(editing)){ev.preventDefault();const id=editing,n=world.querySelector(`[data-id="${id}"] .tx`),empty=id===fresh&&!n.innerText.trim();stopEdit();if(!empty&&byId(id))addSibling(id);return}
     return}
@@ -515,18 +583,20 @@ addEventListener('keydown',ev=>{
   if(k===' '){ev.preventDefault();spaceDown=true;stage.classList.add('grab');return}
   if((k==='Delete'||k==='Backspace')&&sel){ev.preventDefault();del();return}
   if(k==='Escape'){select(null);setTool('select');return}
-  if(k==='Tab'&&sel){ev.preventDefault();addChild(sel);return}
+  if(k==='Tab'&&sel){ev.preventDefault();const e=byId(sel);if(e&&(e.tl||e.tla))addEvent(sel);else addChild(sel);return}
   if(k==='F2'&&sel){const e=byId(sel);if(!['frame','img','line'].includes(e.t)){ev.preventDefault();startEdit(sel)}return}
   if(k==='Enter'&&sel){const e=byId(sel);if(e.t!=='line'&&e.t!=='frame'&&isMM(sel)){ev.preventDefault();addSibling(sel);return}if(!['frame','img','line'].includes(e.t)){ev.preventDefault();startEdit(sel)}return}
   if(sel&&k.startsWith('Arrow')){ev.preventDefault();const e=byId(sel),st=(ev.shiftKey?20:2)/view.s;snap();nudge(e,k==='ArrowLeft'?-st:k==='ArrowRight'?st:0,k==='ArrowUp'?-st:k==='ArrowDown'?st:0);renderAll();return}
   if(k==='0'){fly(bbox(),.05,700);return}
   if(k==='Home'){ev.preventDefault();goHome();return}
-  const t={v:'select',t:'text',r:'rect',e:'ellipse',d:'tri',p:'arrow',a:'frame',i:'img',l:'line',k:'conn'}[k.toLowerCase()];if(t)setTool(t);
+  const t={v:'select',t:'text',r:'rect',e:'ellipse',d:'tri',p:'arrow',a:'frame',i:'img',l:'line',k:'conn',z:'tl'}[k.toLowerCase()];if(t)setTool(t);
 });
 addEventListener('keyup',ev=>{if(ev.key===' '){spaceDown=false;stage.classList.remove('grab')}});
 
 /* ---------- Pfad (links) ---------- */
-function frameLabel(f){const t=doc.els.find(e=>e.t!=='frame'&&e.t!=='img'&&e.text&&e.text.trim()&&inFrame(e,f));return t?t.text.trim().split('\n')[0].slice(0,40):'Ansicht'}
+function frameLabel(f){const c={x:f.x+f.w/2,y:f.y+f.h/2},ts=doc.els.filter(e=>e.t!=='frame'&&e.t!=='img'&&e.text&&e.text.trim()&&inFrame(e,f));
+  const t=ts.find(e=>!e.tl)||ts.sort((a,b)=>Math.hypot(ctr(a).x-c.x,ctr(a).y-c.y)-Math.hypot(ctr(b).x-c.x,ctr(b).y-c.y)).find(e=>e.tld)||ts[0];
+  if(!t)return 'Ansicht';const d=t.tld&&doc.els.find(x=>x.tle===t.tle&&x.tlc&&x.text.trim());return (t.text.trim().split('\n')[0]+(d?' · '+d.text.trim().split('\n')[0]:'')).slice(0,40)}
 function renderList(){
   list.innerHTML=doc.frames.map((id,i)=>{const f=byId(id);if(!f)return '';return `<li class="${id===sel?'on':''}" data-i="${i}"><span class="n">${i+1}</span><span class="lb">${esc(frameLabel(f))}</span><button data-mv="-1" title="Früher" aria-label="Früher">↑</button><button data-mv="1" title="Später" aria-label="Später">↓</button><button data-rm="1" title="Aus dem Pfad nehmen" aria-label="Aus dem Pfad nehmen">×</button></li>`}).join('')
     ||'<li class="empty">Noch keine Ansichten. Wähle das Ansicht-Werkzeug (A) und zieh einen Rahmen um deine Inhalte.</li>';
@@ -604,8 +674,20 @@ function renderPanel(){
     <li><kbd>Umschalt</kbd>+<kbd>Enter</kbd> macht einen Zeilenumbruch</li>
     <li><kbd>F2</kbd> oder Doppelklick bearbeitet einen vorhandenen Punkt</li>
     <li>Verschieben nimmt den ganzen Ast mit, mit <kbd>Alt</kbd> nur den einzelnen Punkt</li>
-    <li><kbd>Entf</kbd> löscht den Punkt samt Ast, <kbd>Strg</kbd>+<kbd>Z</kbd> holt ihn zurück</li></ul>`;return}
-  const m=Math.min(e.w,e.h);let h=`<h3>${NAMES[e.t]}</h3>`+geoHTML(e);
+    <li><kbd>Entf</kbd> löscht den Punkt samt Ast, <kbd>Strg</kbd>+<kbd>Z</kbd> holt ihn zurück</li></ul>
+    <h3>Zeitleiste</h3><ul class="help">
+    <li>Zeitleisten-Werkzeug (<kbd>Z</kbd>) wählen und klicken – oder die gewünschte Breite aufziehen</li>
+    <li>Datum tippen, <kbd>Enter</kbd>, Ereignis tippen, <kbd>Enter</kbd>: schon geht’s zum nächsten Ereignis</li>
+    <li>Ein leeres neues Ereignis mit <kbd>Enter</kbd> beendet die Eingabe</li>
+    <li><kbd>Tab</kbd> bei einem gewählten Ereignis fügt eins danach ein</li>
+    <li>Den Punkt auf der Achse ziehen verschiebt das ganze Ereignis, die Achse ziehen die ganze Zeitleiste</li>
+    <li>Rechts: gleichmäßig anordnen, nacheinander zeigen, eine Ansicht pro Ereignis</li></ul>`;return}
+  const m=Math.min(e.w,e.h);let h=`<h3>${e.tla?'Zeitleiste':NAMES[e.t]}</h3>`+geoHTML(e);
+  const tax=e.tla?e:e.tl&&byId(e.tl);if(tax){const evs=tlEvents(tax.id),n=evs.length,rev=n&&evs.every(v=>v.card.ap);
+    h+=`${e.tla?'':'<h3>Zeitleiste</h3>'}<p class="hint">${n} Ereignis${n===1?'':'se'}. <kbd>Tab</kbd> fügt ein Ereignis danach ein, die späteren rücken nach rechts. Beim Tippen springt <kbd>Enter</kbd> vom Datum zum Text und weiter zum nächsten Ereignis.</p>
+    <button class="wide" data-act="tl-add">+ Ereignis danach</button><button class="wide" data-act="tl-lay" title="Abstände angleichen, Ereignisse abwechselnd oben und unten">Gleichmäßig anordnen</button>
+    <button class="wide" data-act="tl-rev">${rev?'Alle Ereignisse sofort zeigen':'Ereignisse nacheinander zeigen'}</button><button class="wide" data-act="tl-frames" title="Übersicht + eine Ansicht je Ereignis ans Ende des Pfads">Ansicht für jedes Ereignis</button>
+    ${e.tla?'':'<button class="wide" data-act="tl-all">Ganze Zeitleiste auswählen</button>'}`}
   if(e.t==='frame'){h+=`<p class="hint">Eine Ansicht ist ein Kamera-Ausschnitt. Verschiebst du sie, bewegt sich nur der Rahmen; mit <kbd>Alt</kbd> wandert alles mit, was ganz in ihr liegt. Elemente mit „Erscheinen“ gehören zur kleinsten Ansicht, in der sie liegen.</p>
     <button class="wide" data-act="fly">Hinfliegen</button><button class="wide" data-act="addpath">Nochmal ans Ende des Pfads</button>`}
   if(SHAPES.includes(e.t)){h+=colorRow('Füllung','fill',e.fill)+`<label class="row"><span>Keine Füllung</span><input type="checkbox" data-k="nofill" ${e.fill==='transparent'?'checked':''}></label>`+colorRow('Rand','stroke',e.stroke)+range('Randbreite','sw',m/6,e.sw)+(e.t==='rect'?range('Ecken','r',m/2,e.r):'')}
@@ -622,7 +704,7 @@ function renderPanel(){
     <div class="row"><span>Größe</span><div class="grp"><button data-act="fs-" title="Kleiner">A−</button><button data-act="fs+" title="Größer">A+</button></div></div>
     <div class="row"><span>Stil</span><div class="grp"><button data-act="bold" class="${e.bold?'on':''}" title="Fett"><b>F</b></button><button data-act="al-left" class="${al('left')}">links</button><button data-act="al-center" class="${al('center')}">Mitte</button><button data-act="al-right" class="${al('right')}">rechts</button></div></div>
     <label class="row"><span>Schrift</span><select data-k="font">${[['sans','Segoe UI'],['serif','Georgia'],['hand','Handschrift'],['mono','Schreibmaschine']].map(([v,l])=>`<option value="${v}" ${e.font===v?'selected':''}>${l}</option>`).join('')}</select></label>
-    <p class="hint">${isMM(e.id)?'Mindmap: <kbd>Tab</kbd> Unterpunkt, <kbd>Enter</kbd> nächster Punkt, <kbd>F2</kbd> oder Doppelklick bearbeitet. Verschieben nimmt den Ast mit, mit <kbd>Alt</kbd> nur diesen Punkt.':'Doppelklick oder Enter, um den Text zu bearbeiten. <kbd>Tab</kbd> startet eine Mindmap mit einem Unterpunkt.'}</p>`}
+    <p class="hint">${e.tl?'Doppelklick oder Enter bearbeitet den Text.':isMM(e.id)?'Mindmap: <kbd>Tab</kbd> Unterpunkt, <kbd>Enter</kbd> nächster Punkt, <kbd>F2</kbd> oder Doppelklick bearbeitet. Verschieben nimmt den Ast mit, mit <kbd>Alt</kbd> nur diesen Punkt.':'Doppelklick oder Enter, um den Text zu bearbeiten. <kbd>Tab</kbd> startet eine Mindmap mit einem Unterpunkt.'}</p>`}
   if(e.t!=='frame'){h+=`<h3>In der Präsentation</h3><label class="row"><span>Erscheint</span><select data-k="ap">${[['','sofort'],['fade','per Klick: einblenden'],['up','per Klick: von unten'],['zoom','per Klick: heranzoomen']].map(([v,l])=>`<option value="${v}" ${e.ap===v?'selected':''}>${l}</option>`).join('')}</select></label>
     ${e.ap?`<p class="hint">Die Nummer am Element zeigt die Klick-Reihenfolge innerhalb seiner Ansicht.${isMM(e.id)?' Unterpunkte und Verbindungen erscheinen mit diesem Punkt, außer sie haben einen eigenen, späteren Klick.':' Verbundene Linien erscheinen mit.'}</p>`:''}`}
   h+=`<h3>Anordnen</h3><div class="grp"><button data-act="front">Nach vorne</button><button data-act="back">Nach hinten</button><button data-act="dup">Duplizieren</button><button data-act="del" class="danger">Löschen</button></div>`;
@@ -640,13 +722,14 @@ panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)re
   const a=b.dataset.act;if(!a)return;pSnap=false;
   const acts={fly:()=>fly(e,.06,900),addpath:()=>{snap();doc.frames.push(e.id);renderAll()},'fs+':()=>setProp('fs',e.fs*1.15),'fs-':()=>setProp('fs',e.fs/1.15),bold:()=>setProp('bold',!e.bold),
     'al-left':()=>setProp('align','left'),'al-center':()=>setProp('align','center'),'al-right':()=>setProp('align','right'),detach:()=>{snap();e.from=e.to=null;renderAll()},lock:()=>{snap();e.lock=!isLocked(e);save()},front:()=>zMove(1),back:()=>zMove(-1),dup,del,
+    'tl-add':()=>addEvent(e.id),'tl-lay':()=>tlLayout(e.tla?e:byId(e.tl)),'tl-rev':()=>tlReveal(e.tla?e:byId(e.tl)),'tl-frames':()=>tlFrames(e.tla?e:byId(e.tl)),'tl-all':()=>select(e.tl),
     newdoc:()=>{if(dirty&&!confirm('Neue Präsentation beginnen? Nicht gespeicherte Änderungen gehen verloren.'))return;load({title:'Neue Präsentation',els:[],frames:[]});fileHandle=null;dirty=false}};
   (acts[a]||(()=>{}))();if(a!=='fly')renderPanel()});
 
 /* ---------- Präsentieren ---------- */
 function applyVis(instant){
   if(instant)world.classList.add('noanim');
-  const hid=new Set();P.groups.forEach((g,j)=>g.forEach((e,k)=>{if(!(j<P.fi||(j===P.fi&&k<P.step)))hid.add(e.id)}));
+  const hid=new Set();P.groups.forEach((g,j)=>g.forEach((st,k)=>{if(!(j<P.fi||(j===P.fi&&k<P.step)))st.forEach(e=>hid.add(e.id))}));
   /* Mindmap-Punkte erscheinen nie vor ihrem Oberpunkt, Verbindungen erst, wenn beide Enden sichtbar sind */
   const memo=new Map(),isHid=id=>{if(memo.has(id))return memo.get(id);memo.set(id,hid.has(id));const p=parentOf(id),r=hid.has(id)||(p?isHid(p):false);memo.set(id,r);return r};
   doc.els.forEach(e=>{if(e.t==='frame')return;const h=e.t==='line'?hid.has(e.id)||!!(e.from&&isHid(e.from))||!!(e.to&&isHid(e.to)):isHid(e.id);const n=nodeOf(e.id);if(n)n.classList.toggle('hid',h)});
