@@ -6,6 +6,8 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 
 **Starten:** [best2kowalski-cloud.github.io/zoomflug](https://best2kowalski-cloud.github.io/zoomflug/) – oder `index.html` herunterladen und per Doppelklick im Browser öffnen.
 
+> **English:** Zoomflug is a free, open-source Prezi-style presentation tool that runs offline in your browser. The interface is available in German and English – it follows your browser language, and you can switch under *Language · Sprache* in the right sidebar (with nothing selected). To install it as an app, open the link above in Edge or Chrome and click “Install app” in the address bar.
+
 ## Als App installieren
 
 1. Zoomflug über GitHub Pages in Edge oder Chrome öffnen.
@@ -31,6 +33,7 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 - **Präsentieren** im Vollbild mit flüssiger Kamerafahrt
 - **Speichern als eine einzige HTML-Datei**, die Editor und Präsentation enthält – zum Weitergeben, Weiterbearbeiten und Vorführen auf jedem Rechner
 - **Als App installierbar** (Edge/Chrome: „App installieren“) und offline nutzbar
+- **Deutsch und Englisch:** Die Oberfläche richtet sich nach der Browsersprache und lässt sich rechts unter „Sprache · Language“ umschalten (nichts ausgewählt)
 
 ## Tastenkürzel
 
