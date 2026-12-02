@@ -27,7 +27,8 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 - **Ebenen wie in PowerPoint:** Ganz nach vorne, eine Ebene nach vorne/hinten (springt am nächsten überlappenden Element vorbei), ganz nach hinten – per Knopf oder Strg+↑/↓ (mit Umschalt: ganz). Links im Reiter „Ebenen“ stehen alle Elemente von vorne nach hinten: anklicken wählt aus, Ziehen ändert die Reihenfolge, das Auge blendet ein Element aus (auch in der Präsentation). Auch Ansichten lassen sich so nach vorne holen, damit ihre Beschriftung greifbar bleibt
 - **Maße:** Breite, Höhe und Position (in Pixeln bei 100 % Zoom) direkt in der Seitenleiste eintippen, mit Schloss für das Seitenverhältnis; bei Linien Länge und Winkel. Beim Ziehen zeigt eine kleine Anzeige die aktuelle Größe
 - **Einrasten & Hilfslinien wie in PowerPoint:** Beim Verschieben, Aufziehen und Größe-Ändern rasten Kanten und Mitten an anderen Formen und Ansichten ein; rote Hilfslinien zeigen die Ausrichtung. Strg beim Ziehen schaltet es kurz ab, der Magnet-Knopf unten links dauerhaft
-- **Bearbeiten:** Doppelklick auf einen Text, Farben, Rand, Ecken, Schriftgröße, Fett, Ausrichtung, Schriftart
+- **Bearbeiten:** Doppelklick auf einen Text, Farben, Rand, Ecken, Schriftgröße, Fett, Ausrichtung, Schriftart. Randbreite, Ecken und Linienbreite haben neben dem Regler ein Zahlenfeld, damit sich Werte genau eintippen und auf andere Formen übertragen lassen
+- **Rückgängig und Wiederholen** auch per Knopf in der Kopfzeile
 - **Ansichten:** Rahmen aufziehen (mit Alt verschoben wandert alles mit, was ganz darin liegt), Reihenfolge im Pfad festlegen, eine Ansicht darf mehrmals vorkommen (z. B. am Ende zurück zur Übersicht)
 - **Erscheinen per Klick:** einblenden, von unten oder heranzoomen
 - **Präsentieren** im Vollbild mit flüssiger Kamerafahrt
