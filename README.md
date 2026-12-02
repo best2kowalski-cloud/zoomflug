@@ -6,13 +6,17 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 
 **Starten:** [best2kowalski-cloud.github.io/zoomflug](https://best2kowalski-cloud.github.io/zoomflug/) – oder `index.html` herunterladen und per Doppelklick im Browser öffnen.
 
-> **English:** Zoomflug is a free, open-source Prezi-style presentation tool that runs offline in your browser. The interface is available in German and English – it follows your browser language, and you can switch under *Language · Sprache* in the right sidebar (with nothing selected). To install it as an app, open the link above in Edge or Chrome and click “Install app” in the address bar.
+> **English:** Zoomflug is a free, open-source Prezi-style presentation tool that runs offline in your browser. The interface is available in German and English – it follows your browser language, and you can switch under *Language · Sprache* in the right sidebar (with nothing selected). To install it as an app, open the link above in Edge or Chrome and click “Install app” in the address bar. With nothing selected, *✨ Create with AI* copies instructions for ChatGPT or Claude; paste their answer back with Ctrl+V (see [FORMAT.md](FORMAT.md)).
 
 ## Als App installieren
 
 1. Zoomflug über GitHub Pages in Edge oder Chrome öffnen.
 2. In der Adressleiste auf das Symbol „App installieren“ klicken (Edge: Menü → Apps → Diese Website als App installieren).
 3. Zoomflug erscheint im Startmenü und funktioniert danach auch ohne Internet.
+
+## Mit KI erstellen
+
+Rechts auf **✨ Mit KI erstellen** klicken (nichts ausgewählt): Das kopiert eine Anleitung für ChatGPT, Claude & Co. Thema ergänzen, die Antwort kopieren und in Zoomflug mit **Strg+V** einfügen – fertig ist der Entwurf mit Ansichten, Mindmaps und Zeitleisten. Details und Format: [FORMAT.md](FORMAT.md).
 
 ## Funktionen
 
