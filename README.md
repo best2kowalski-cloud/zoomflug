@@ -23,6 +23,8 @@ Rechts auf **✨ Mit KI erstellen** klicken (nichts ausgewählt): Das kopiert ei
 - **Unendliche Leinwand** mit Zoom (Mausrad) und Verschieben (leere Fläche ziehen oder Leertaste halten)
 - **Text, Rechteck, Ellipse, Dreieck, Pfeil, Linie und Bilder** (PNG, JPG, GIF, WebP, SVG) – Bilder auch per Drag & Drop oder Strg+V
 - **Verbindungen wie in draw.io:** Linie oder Verbindungspfeil von Form zu Form ziehen; die Verbindung bleibt hängen, wenn du die Formen verschiebst. Pfeilspitzen (Ende, Anfang, beide) und gestrichelte Linien wählbar
+- **Drehen:** Formen, Texte und Bilder über den runden Griff über der Auswahl drehen (Umschalt: 15°-Schritte, bei 0°/90°/180°/270° rastet es ein) oder den Winkel eintippen. Verbindungen setzen auch an gedrehten Formen sauber an
+- **Gebogene Linien:** Den Punkt in der Mitte einer Linie oder Verbindung ziehen biegt sie zu einem Bogen; „Geschwungen“ gibt eine S-Kurve, Haken weg macht sie wieder gerade
 - **Mindmaps:** Form auswählen, Tab legt einen Unterpunkt an, Enter den nächsten Punkt – getippt wird sofort. Hauptäste bekommen eigene Farben, Verbindungen sind geschwungen, und beim Verschieben wandert der ganze Ast mit
 - **Zeitleisten:** Werkzeug Z wählen, klicken oder eine Breite aufziehen, dann Datum tippen, Enter, Ereignis tippen, Enter – und weiter zum nächsten Ereignis. Ereignisse stehen abwechselnd über und unter der Achse, jedes in eigener Farbe. Tab fügt ein Ereignis dazwischen ein, die späteren rücken nach. Per Knopf: gleichmäßig anordnen, Ereignisse nacheinander per Klick zeigen, eine Ansicht pro Ereignis anlegen
 - **Größe ändern wie in PowerPoint:** An einer Kante des Auswahlrahmens ziehen ändert nur Breite oder nur Höhe, an den Eckgriffen beides. Bei Texten ändern die seitlichen Kanten die Zeilenbreite, die Schrift bleibt gleich groß
@@ -74,8 +76,7 @@ Rechts auf **✨ Mit KI erstellen** klicken (nichts ausgewählt): Das kopiert ei
 
 ## Geplant
 
-- Drehen von Elementen und Ansichten
-- Verbindungen mit Knickpunkten
+- Drehen von Ansichten (Kamera dreht mit)
 - Gleiche Abstände anzeigen und einrasten (wie PowerPoint)
 - Mindmap automatisch anordnen und Ansichten aus der Mindmap erzeugen
 - Auswahlrechteck (mehrere Elemente mit der Maus umrahmen)
