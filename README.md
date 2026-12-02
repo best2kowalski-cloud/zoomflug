@@ -12,6 +12,7 @@ Statt Folien gibt es eine große Leinwand. Du verteilst Texte, Formen und Bilder
 - **Text, Rechteck, Ellipse, Dreieck, Pfeil, Linie und Bilder** (PNG, JPG, GIF, WebP, SVG) – Bilder auch per Drag & Drop oder Strg+V
 - **Verbindungen wie in draw.io:** Linie oder Verbindungspfeil von Form zu Form ziehen; die Verbindung bleibt hängen, wenn du die Formen verschiebst. Pfeilspitzen (Ende, Anfang, beide) und gestrichelte Linien wählbar
 - **Mindmaps:** Form auswählen, Tab legt einen Unterpunkt an, Enter den nächsten Punkt – getippt wird sofort. Hauptäste bekommen eigene Farben, Verbindungen sind geschwungen, und beim Verschieben wandert der ganze Ast mit
+- **Maße:** Breite, Höhe und Position (in Pixeln bei 100 % Zoom) direkt in der Seitenleiste eintippen, mit Schloss für das Seitenverhältnis; bei Linien Länge und Winkel. Beim Ziehen zeigt eine kleine Anzeige die aktuelle Größe
 - **Bearbeiten:** Doppelklick auf einen Text, Farben, Rand, Ecken, Schriftgröße, Fett, Ausrichtung, Schriftart
 - **Ansichten:** Rahmen aufziehen (mit Alt verschoben wandert alles mit, was ganz darin liegt), Reihenfolge im Pfad festlegen, eine Ansicht darf mehrmals vorkommen (z. B. am Ende zurück zur Übersicht)
 - **Erscheinen per Klick:** einblenden, von unten oder heranzoomen
