@@ -23,6 +23,7 @@ Rechts auf **✨ Mit KI erstellen** klicken (nichts ausgewählt): Das kopiert ei
 - **Unendliche Leinwand** mit Zoom (Mausrad) und Verschieben (leere Fläche ziehen oder Leertaste halten)
 - **Text, Rechteck, Ellipse, Dreieck, Pfeil, Linie und Bilder** (PNG, JPG, GIF, WebP, SVG) – Bilder auch per Drag & Drop oder Strg+V
 - **Verbindungen wie in draw.io:** Linie oder Verbindungspfeil von Form zu Form ziehen; die Verbindung bleibt hängen, wenn du die Formen verschiebst. Pfeilspitzen (Ende, Anfang, beide) und gestrichelte Linien wählbar
+- **Icons suchen und einfügen** (Werkzeug G): über 200.000 Open-Source-Icons von [Iconify](https://iconify.design), ohne Anmeldung und ohne Herunterladen. Deutsche Suchwörter werden für häufige Begriffe übersetzt, englische finden am meisten. Filter „Einfarbig“/„Bunt“. Es werden nur Sets angezeigt, die keine Quellenangabe verlangen. Icons sind Vektorgrafiken (scharf bei jedem Zoom), einfarbige lassen sich mit der Füllfarbe umfärben und passen sich dunklen Hintergründen an. Zum Suchen braucht es Internet, eingefügte Icons sind in der Datei gespeichert
 - **Drehen:** Formen, Texte und Bilder über den runden Griff über der Auswahl drehen (Umschalt: 15°-Schritte, bei 0°/90°/180°/270° rastet es ein) oder den Winkel eintippen. Verbindungen setzen auch an gedrehten Formen sauber an
 - **Gebogene Linien:** Den Punkt in der Mitte einer Linie oder Verbindung ziehen biegt sie zu einem Bogen; „Geschwungen“ gibt eine S-Kurve, Haken weg macht sie wieder gerade
 - **Mindmaps:** Form auswählen, Tab legt einen Unterpunkt an, Enter den nächsten Punkt – getippt wird sofort. Hauptäste bekommen eigene Farben, Verbindungen sind geschwungen, und beim Verschieben wandert der ganze Ast mit
@@ -49,7 +50,7 @@ Rechts auf **✨ Mit KI erstellen** klicken (nichts ausgewählt): Das kopiert ei
 
 | Taste | Funktion |
 |---|---|
-| V, T, R, E, D, P, L, K, Z, I, A | Auswählen, Text, Rechteck, Ellipse, Dreieck, Pfeil, Linie, Verbindung, Zeitleiste, Bild, Ansicht |
+| V, T, R, E, D, P, L, K, Z, G, I, A | Auswählen, Text, Rechteck, Ellipse, Dreieck, Pfeil, Linie, Verbindung, Zeitleiste, Icons, Bild, Ansicht |
 | Umschalt beim Aufziehen einer Form | Symmetrisch: Quadrat, Kreis, gleichmäßiges Dreieck/Pfeil |
 | Umschalt beim Zeichnen einer Linie oder Ziehen eines Endpunkts | In 45°-Schritten einrasten |
 | Pos1 / Haus-Knopf | Übersicht: alles zeigen |
