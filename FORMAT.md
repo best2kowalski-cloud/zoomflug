@@ -32,7 +32,7 @@ Elemente (immer "type"; "id" nur, wenn darauf verwiesen wird):
    Höhe folgt aus dem Format (16:9: w × 0,5625; 4:3: w × 0,75). Alles, was eine Ansicht zeigen soll, muss vollständig in ihr liegen. Typisch: eine große Übersicht über allem, darin kleinere Detail-Ansichten. "path" legt die Reihenfolge fest (Übersicht zuerst und am Ende). Optional "style":"line" oder "fill" mit "color" für einen sichtbaren Rahmen.
 2. Text: {"type":"text","x":100,"y":80,"w":1400,"text":"Titel","size":72,"bold":true,"align":"center"}
 3. Form: {"type":"rect"|"ellipse"|"triangle"|"arrow","x":0,"y":0,"w":300,"h":160,"fill":"#ffd666","text":"Beschriftung","size":28}
-4. Linie oder Pfeil zwischen Formen: {"type":"line","from":"idA","to":"idB","arrow":"end"} – oder frei mit "x1","y1","x2","y2".
+4. Linie oder Pfeil zwischen Formen: {"type":"line","from":"idA","to":"idB","arrow":"end"} – oder frei mit "x1","y1","x2","y2". Mit "points":[{"x":…,"y":…}] läuft der Pfeil in Kurven durch diese Punkte.
 5. Mindmap, wird automatisch angeordnet: {"type":"mindmap","x":800,"y":450,"text":"Thema","children":[{"text":"Ast","children":[{"text":"Punkt"}]}]}
    x/y ist die Mitte. Platzbedarf: etwa 1700 breit bei drei Ebenen, Höhe etwa 95 je Punkt der untersten Ebene pro Seite.
 6. Zeitleiste, wird automatisch angeordnet: {"type":"timeline","x":100,"y":450,"w":1400,"events":[{"date":"1914","text":"Ereignis"}]}
@@ -70,7 +70,7 @@ Elements (always "type"; "id" only if something refers to it):
    Height follows from the format (16:9: w × 0.5625; 4:3: w × 0.75). Everything a view should show must lie completely inside it. Typical: one large overview around everything, with smaller detail views inside. "path" sets the order (overview first and last). Optional "style":"line" or "fill" with "color" for a visible frame.
 2. Text: {"type":"text","x":100,"y":80,"w":1400,"text":"Title","size":72,"bold":true,"align":"center"}
 3. Shape: {"type":"rect"|"ellipse"|"triangle"|"arrow","x":0,"y":0,"w":300,"h":160,"fill":"#ffd666","text":"Label","size":28}
-4. Line or arrow between shapes: {"type":"line","from":"idA","to":"idB","arrow":"end"} – or free with "x1","y1","x2","y2".
+4. Line or arrow between shapes: {"type":"line","from":"idA","to":"idB","arrow":"end"} – or free with "x1","y1","x2","y2". With "points":[{"x":…,"y":…}] the arrow curves through these points.
 5. Mind map, laid out automatically: {"type":"mindmap","x":800,"y":450,"text":"Topic","children":[{"text":"Branch","children":[{"text":"Point"}]}]}
    x/y is the centre. Space needed: about 1700 wide for three levels, height about 95 per point of the lowest level per side.
 6. Timeline, laid out automatically: {"type":"timeline","x":100,"y":450,"w":1400,"events":[{"date":"1914","text":"Event"}]}
