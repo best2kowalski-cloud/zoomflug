@@ -1,6 +1,6 @@
 # Zoomflug mit KI erstellen
 
-Zoomflug versteht ein einfaches JSON-Format. ChatGPT, Claude oder eine andere KI kann damit eine komplette Präsentation entwerfen – mit Ansichten, Texten, Formen, Pfeilen, Mindmaps und Zeitleisten. Mindmaps und Zeitleisten ordnet Zoomflug selbst an; die KI liefert nur die Inhalte.
+Zoomflug versteht ein einfaches JSON-Format. ChatGPT, Claude oder eine andere KI kann damit eine komplette Präsentation entwerfen – mit Ansichten, Texten, Formen, Pfeilen, Mindmaps, Zeitleisten und Diagrammen. Mindmaps und Zeitleisten ordnet Zoomflug selbst an; die KI liefert nur die Inhalte.
 
 ## So geht’s
 
@@ -37,6 +37,8 @@ Elemente (immer "type"; "id" nur, wenn darauf verwiesen wird):
    x/y ist die Mitte. Platzbedarf: etwa 1700 breit bei drei Ebenen, Höhe etwa 95 je Punkt der untersten Ebene pro Seite.
 6. Zeitleiste, wird automatisch angeordnet: {"type":"timeline","x":100,"y":450,"w":1400,"events":[{"date":"1914","text":"Ereignis"}]}
    x/y ist der Anfang der Achse; Karten stehen abwechselnd darüber und darunter (je etwa 170 Platz). Mindestens 175 Breite je Ereignis.
+7. Diagramm: {"type":"chart","kind":"column"|"bar"|"pie"|"donut"|"progress","x":0,"y":0,"w":600,"h":380,"data":[{"label":"2023","value":40}],"unit":" %"}
+   "progress" zeigt nur den ersten Wert als Ring im Verhältnis zu "max" (Standard 100). Bei "pie"/"donut" zeigt "percent":true Anteile in Prozent.
 
 Erscheinen per Klick: bei Text und Formen "appear":"fade", "up" oder "zoom" (Reihenfolge wie in der Liste), bei Mindmaps "appear":"fade" (Ast für Ast), bei Zeitleisten "reveal":true (Ereignis für Ereignis).
 Farben: Pastelltöne wie #ffd666, #7cc4ff, #ff8a7a, #8fe3b0, #c9a7ff; Schrift #1b1c20. Hintergrund z. B. #ffffff, #f3ecdd oder #d8e7f6. Schriftgrößen: Titel 60–90, Text 24–36.
@@ -75,6 +77,8 @@ Elements (always "type"; "id" only if something refers to it):
    x/y is the centre. Space needed: about 1700 wide for three levels, height about 95 per point of the lowest level per side.
 6. Timeline, laid out automatically: {"type":"timeline","x":100,"y":450,"w":1400,"events":[{"date":"1914","text":"Event"}]}
    x/y is the start of the axis; cards alternate above and below (about 170 each). At least 175 width per event.
+7. Chart: {"type":"chart","kind":"column"|"bar"|"pie"|"donut"|"progress","x":0,"y":0,"w":600,"h":380,"data":[{"label":"2023","value":40}],"unit":" %"}
+   "progress" shows only the first value as a ring relative to "max" (default 100). For "pie"/"donut", "percent":true shows shares in percent.
 
 Appear on click: for text and shapes "appear":"fade", "up" or "zoom" (order as in the list), for mind maps "appear":"fade" (branch by branch), for timelines "reveal":true (event by event).
 Colours: pastels such as #ffd666, #7cc4ff, #ff8a7a, #8fe3b0, #c9a7ff; text #1b1c20. Background e.g. #ffffff, #f3ecdd or #d8e7f6. Font sizes: titles 60–90, text 24–36.

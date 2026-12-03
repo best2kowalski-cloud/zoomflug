@@ -115,7 +115,13 @@ kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-bottom-width
 #stage.grab,#stage.grab .el{cursor:grab}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
 .el{position:absolute;cursor:move}
-.shape>.sh{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.shape>.sh,.chart>.sh{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cdata{display:flex;flex-direction:column;gap:4px}.crow{display:grid;grid-template-columns:minmax(0,1fr) 64px 30px 28px;gap:4px;align-items:center}
+.crow input{font:inherit;font-size:13px;color:var(--ink);background:var(--pane);border:1px solid var(--line);border-radius:6px;padding:4px 6px;width:100%}.crow input[type=color]{padding:1px;height:28px}
+.crow button{min-height:28px;padding:0;font-size:12px}.grp button:disabled{opacity:.4;cursor:default;background:none}.grp button svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#xdlg{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(10,12,20,.38)}#xdlg[hidden]{display:none}
+#xdlg .xbox{width:min(440px,92vw);background:var(--pane);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px 20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+#xdlg .xbox h3{font-size:16px;color:var(--ink)}#xdlg select{max-width:250px}.xact{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .tw{position:absolute;inset:0;display:flex;align-items:center;padding:7%}
 .tx{width:100%;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.2;outline:none;min-height:1.2em}
 .tx[contenteditable=true]{cursor:text;user-select:text;box-shadow:0 0 0 calc(1.5px / var(--s)) var(--acc)}
@@ -216,6 +222,7 @@ body.nopanel:not(.pres){grid-template-columns:220px minmax(0,1fr) 0}body.nopanel
     <button data-tool="line" title="Linie (L) · Umschalt: 45°-Schritte"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg></button>
     <button data-tool="conn" title="Verbindung (K): von Form zu Form ziehen"><svg viewBox="0 0 24 24"><rect x="2.5" y="14.5" width="7" height="7" rx="1.5"/><rect x="14.5" y="2.5" width="7" height="7" rx="1.5"/><path d="M9.5 14.5l4.2-4.2M10.5 10.2h3.6v3.6"/></svg></button>
     <button data-tool="tl" title="Zeitleiste (Z): klicken oder Breite aufziehen"><svg viewBox="0 0 24 24"><path d="M2 12h19M18.5 9.5L21 12l-2.5 2.5"/><circle cx="6" cy="12" r="1.6"/><circle cx="11.5" cy="12" r="1.6"/><circle cx="17" cy="12" r="1.6"/><path d="M6 10V5M11.5 14v5M17 10V5"/></svg></button>
+    <button data-tool="chart" title="Diagramm (C): aufziehen"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="7" rx=".6"/><rect x="10.5" y="6" width="3" height="12" rx=".6"/><rect x="15.5" y="13" width="3" height="5" rx=".6"/></svg></button>
     <button data-tool="img" title="Bild einfügen (I)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg></button>
     <span class="sep"></span>
     <button data-tool="frame" title="Ansicht aufziehen (A)"><svg viewBox="0 0 24 24"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/><path d="M10 12h4M12 10v4"/></svg></button>
@@ -229,6 +236,7 @@ body.nopanel:not(.pres){grid-template-columns:220px minmax(0,1fr) 0}body.nopanel
   <button id="panelBtn" class="on" title="Seitenleiste ein-/ausblenden" aria-label="Seitenleiste ein-/ausblenden" aria-pressed="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M15 4.5v15"/></svg></button>
   <button class="line" id="openBtn" title="Gespeicherte Präsentation öffnen (Strg+O)">Öffnen</button>
   <button class="line" id="saveBtn" title="Speichern (Strg+S) · Speichern unter (Strg+Umschalt+S)">Speichern</button>
+  <button class="line" id="exportBtn" title="Als PNG-Bild oder PDF exportieren">Exportieren</button>
   <button class="primary" id="presBtn" title="Präsentieren (F5)">▶ Präsentieren</button>
   <input type="file" id="openIn" accept=".html,.htm,.json" hidden>
   <input type="file" id="imgIn" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" multiple hidden>
@@ -270,6 +278,7 @@ body.nopanel:not(.pres){grid-template-columns:220px minmax(0,1fr) 0}body.nopanel
 
 <div id="pbar"><button id="pPrev" aria-label="Zurück">‹</button><span id="pc">1 / 1</span><button id="pNext" aria-label="Weiter">›</button><button id="pEnd" title="Beenden (Esc)">Beenden</button></div>
 <div id="toast"></div>
+<div id="xdlg" hidden role="dialog" aria-modal="true" aria-labelledby="xdT"></div>
 
 <script id="doc" type="application/json">null</script>
 <script>
@@ -280,10 +289,10 @@ const $=s=>document.querySelector(s);
 const stage=$('#stage'),world=$('#world'),selBox=$('#selbox'),lSel=$('#lsel'),sizeTip=$('#sizetip'),guideSvg=$('#guides'),ghost=$('#ghost'),panel=$('#panel'),list=$('#frames');
 let doc,view={x:0,y:0,s:1},sel=null,multi=null,tool='select',hist=[],fut=[],nid=1,presenting=false,P=null,anim=0,editing=null,drag=null,spaceDown=false,dirty=false,pSnap=false,lastDown={id:null,t:0};
 
-const DEF={rect:{fill:'#ffd666',stroke:'#1b1c20',sw:0,r:12},ellipse:{fill:'#7cc4ff',stroke:'#1b1c20',sw:0},tri:{fill:'#ff8a7a',stroke:'#1b1c20',sw:0},arrow:{fill:'#2f5cff',stroke:'#1b1c20',sw:0,color:'#ffffff'},img:{r:0},line:{stroke:'#1b1c20',sw:3,head:'none',dash:false}};
+const DEF={rect:{fill:'#ffd666',stroke:'#1b1c20',sw:0,r:12},ellipse:{fill:'#7cc4ff',stroke:'#1b1c20',sw:0},tri:{fill:'#ff8a7a',stroke:'#1b1c20',sw:0},arrow:{fill:'#2f5cff',stroke:'#1b1c20',sw:0,color:'#ffffff'},img:{r:0},chart:{color:'#1b1c20'},line:{stroke:'#1b1c20',sw:3,head:'none',dash:false}};
 const TXT={text:'',color:'#1b1c20',fs:28,bold:false,font:'sans'};
-const FONTS={sans:'"Segoe UI",system-ui,sans-serif',serif:'Georgia,"Times New Roman",serif',hand:'"Segoe Print","Comic Sans MS",cursive',mono:'Consolas,monospace'};
-const NAMES={rect:'Rechteck',ellipse:'Ellipse',tri:'Dreieck',arrow:'Pfeil',text:'Text',img:'Bild',frame:'Ansicht',line:'Linie'};
+const FONTS={sans:"'Segoe UI',system-ui,sans-serif",serif:"Georgia,'Times New Roman',serif",hand:"'Segoe Print','Comic Sans MS',cursive",mono:'Consolas,monospace'};
+const NAMES={chart:'Diagramm',rect:'Rechteck',ellipse:'Ellipse',tri:'Dreieck',arrow:'Pfeil',text:'Text',img:'Bild',frame:'Ansicht',line:'Linie'};
 const SW=['#1b1c20','#ffffff','#ffd666','#ff8a7a','#7cc4ff','#8fe3b0','#c9a7ff','#2f5cff'];
 /* ruhige Hintergründe: Weiß, Papier, Hellgrau, zartes Blau/Grün/Pfirsich/Lavendel und Schwarz */
 const BGS=['#ffffff','#f3ecdd','#e4e8ee','#d8e7f6','#d9eedf','#fbe1cf','#e7ddf4','#1b1c20'];
@@ -294,6 +303,7 @@ let LANG='de';try{LANG=localStorage.getItem('zf-lang')||((navigator.languages||[
 /* Englisch: Schlüssel ist der deutsche Text */
 let EN={"Titel der Präsentation":"Presentation title","Auswählen (V)":"Select (V)","Text (T)":"Text (T)","Rechteck (R)":"Rectangle (R)","Ellipse (E)":"Ellipse (E)","Dreieck (D)":"Triangle (D)","Pfeil (P)":"Arrow (P)","Linie (L) · Umschalt: 45°-Schritte":"Line (L) · Shift: 45° steps","Verbindung (K): von Form zu Form ziehen":"Connector (K): drag from shape to shape","Zeitleiste (Z): klicken oder Breite aufziehen":"Timeline (Z): click or drag a width","Bild einfügen (I)":"Insert image (I)","Ansicht aufziehen (A)":"Draw view (A)","Gespeicherte Präsentation öffnen (Strg+O)":"Open saved presentation (Ctrl+O)","Öffnen":"Open","Speichern (Strg+S) · Speichern unter (Strg+Umschalt+S)":"Save (Ctrl+S) · Save as (Ctrl+Shift+S)","Speichern":"Save","Präsentieren (F5)":"Present (F5)","▶ Präsentieren":"▶ Present","Pfad":"Path","Ebenen":"Layers","Ebenen (wie der Auswahlbereich in PowerPoint)":"Layers (like the Selection Pane in PowerPoint)","+ Ausschnitt als Ansicht":"+ Current view as view","Die Kamera fliegt die Ansichten in dieser Reihenfolge an. Klick auf eine Ansicht, um hinzufliegen.":"The camera flies to the views in this order. Click a view to fly there.","Oben liegt vorne. Ziehen ändert die Reihenfolge, das Auge blendet aus.":"Top is front. Drag to reorder, the eye hides an item.","+Klick wählt mehrere.":"+click selects several.","Früher":"Earlier","Später":"Later","Aus dem Pfad nehmen":"Remove from path","Noch keine Ansichten. Wähle das Ansicht-Werkzeug (A) und zieh einen Rahmen um deine Inhalte.":"No views yet. Pick the view tool (A) and draw a frame around your content.","Noch nichts auf der Leinwand.":"Nothing on the canvas yet.","Ausblenden (auch in der Präsentation)":"Hide (also while presenting)","Einblenden":"Show","Ausblenden":"Hide","Übersicht: alles zeigen (Pos1)":"Overview: show everything (Home)","Übersicht":"Overview","Verkleinern":"Zoom out","Vergrößern":"Zoom in","Auf 100 % zoomen":"Zoom to 100 %","Einrasten":"Snapping","Einrasten an Hilfslinien (Strg beim Ziehen: kurz aus)":"Snap to guides (Ctrl while dragging: off briefly)","Einrasten ist an (Strg beim Ziehen: kurz aus)":"Snapping is on (Ctrl while dragging: off briefly)","Einrasten ist aus":"Snapping is off","Zurück":"Back","Weiter":"Next","Beenden":"End","Beenden (Esc)":"End (Esc)","Auswahl":"Selection","Strg":"Ctrl","Umschalt":"Shift","Entf":"Del","Pos1":"Home","Rechteck":"Rectangle","Ellipse":"Ellipse","Dreieck":"Triangle","Pfeil":"Arrow","Text":"Text","Bild":"Image","Ansicht":"View","Linie":"Line","Verbindung":"Connector","Zeitleiste":"Timeline","Ansicht (nicht im Pfad)":"View (not in path)","nicht im Pfad":"not in path","Datum":"Date","Text eingeben":"Type text","Ereignis":"Event","Präsentation":"Presentation","Hintergrund":"Background","Neue leere Präsentation":"New blank presentation","So geht’s":"How it works","Werkzeug wählen und auf die Leinwand klicken oder ziehen":"Pick a tool and click or drag on the canvas","Linie (":"Line (",") oder Verbindung (":") or connector (",") von Form zu Form ziehen: Sie bleibt verbunden, auch wenn du die Formen verschiebst":") from shape to shape: it stays attached when you move the shapes","An der Ecke ziehen ändert Breite und Höhe, an einer Kante (Rahmenlinie) nur eine Richtung":"Drag a corner to change width and height, an edge (frame line) for one direction only","Über der Auswahl schwebt ein kleines Menü: Ebenen, Duplizieren, Löschen":"A small menu floats above the selection: layers, duplicate, delete","Ebenen: rechts unter „Anordnen“ oder":"Layers: on the right under “Arrange” or",": ganz). Links im Reiter „Ebenen“ alles sehen, umsortieren und ausblenden":": all the way). The “Layers” tab on the left shows everything to reorder and hide","(mit":"(with","wählt alles aus,":"selects everything,","+Klick nimmt einzelne Elemente dazu – dann gemeinsam verschieben, löschen oder duplizieren":"+click adds single items – then move, delete or duplicate them together","Bilder per Drag & Drop oder":"Images via drag & drop or","Doppelklick oder":"Double-click or","bearbeitet Text":"edits text","Mausrad zoomt, leere Fläche ziehen verschiebt. Das Haus unten links (":"Mouse wheel zooms, dragging empty space pans. The house at the bottom left (",") zeigt alles, die Prozentzahl springt auf 100 %":") shows everything, the percentage jumps to 100 %","Formen rasten an Kanten und Mitten anderer Formen ein, rote Hilfslinien zeigen woran.":"Shapes snap to edges and centres of other shapes, red guides show where.","beim Ziehen schaltet das kurz ab, der Magnet-Knopf unten links ganz":"while dragging turns this off briefly, the magnet button at the bottom left turns it off","Ansichten mit":"Draw views with","aufziehen, links ordnen. Mit":", order them on the left. Moved with","verschoben, nehmen sie ihren Inhalt mit":", they take their content along","präsentiert,":"presents,","beendet":"ends","rückgängig,":"undoes,","duplizieren":"duplicates","Speichern erzeugt eine HTML-Datei, die Editor und Präsentation enthält.":"Saving creates one HTML file containing editor and presentation.","speichert,":"saves,","öffnet":"opens","Mindmap":"Mind map","Form für das Thema zeichnen und beschriften":"Draw a shape for the topic and label it","legt einen Unterpunkt an – einfach lostippen":"adds a sub-point – just start typing","legt den nächsten Punkt auf derselben Ebene an":"adds the next point on the same level","Auf einem leeren neuen Punkt nochmal":"On an empty new point, pressing","beendet die Eingabe":"again finishes","macht einen Zeilenumbruch":"adds a line break","oder Doppelklick bearbeitet einen vorhandenen Punkt":"or double-click edits an existing point","Verschieben nimmt den ganzen Ast mit, mit":"Moving takes the whole branch along, with","nur den einzelnen Punkt":"only the single point","löscht den Punkt samt Ast,":"deletes the point and its branch,","holt ihn zurück":"brings it back","Zeitleisten-Werkzeug (":"Pick the timeline tool (",") wählen und klicken – oder die gewünschte Breite aufziehen":") and click – or drag the width you want","Datum tippen,":"Type a date,",", Ereignis tippen,":", type the event,",": schon geht’s zum nächsten Ereignis":": on to the next event","Ein leeres neues Ereignis mit":"An empty new event plus","bei einem gewählten Ereignis fügt eins danach ein":"on a selected event inserts one after it","Den Punkt auf der Achse ziehen verschiebt das ganze Ereignis, die Achse ziehen die ganze Zeitleiste":"Dragging the dot on the axis moves the whole event, dragging the axis moves the whole timeline","Rechts: gleichmäßig anordnen, nacheinander zeigen, eine Ansicht pro Ereignis":"On the right: space evenly, reveal one by one, one view per event","Sprache · Language":"Language · Sprache","Elemente ausgewählt. Ziehen verschiebt alle gemeinsam, Pfeiltasten schieben sie (mit":"items selected. Drag to move them together, arrow keys nudge them (with","weiter),":"for bigger steps),","löscht,":"deletes,","dupliziert.":"duplicates.","+Klick nimmt ein Element dazu oder heraus,":"+click adds or removes an item,","hebt die Auswahl auf.":"clears the selection.","Anordnen":"Arrange","In den Vordergrund":"Bring to front","Eine Ebene nach vorne":"Bring forward","Eine Ebene nach hinten":"Send backward","In den Hintergrund":"Send to back","In den Vordergrund (Strg+Umschalt+↑)":"Bring to front (Ctrl+Shift+↑)","Eine Ebene nach vorne (Strg+↑)":"Bring forward (Ctrl+↑)","Eine Ebene nach hinten (Strg+↓)":"Send backward (Ctrl+↓)","In den Hintergrund (Strg+Umschalt+↓)":"Send to back (Ctrl+Shift+↓)","Duplizieren":"Duplicate","Duplizieren (Strg+D)":"Duplicate (Ctrl+D)","Löschen":"Delete","Löschen (Entf)":"Delete (Del)","B":"W","H":"H","Länge":"Length","Winkel °":"Angle °","Pixel bei 100 % Zoom":"Pixels at 100 % zoom","Pixel bei 100 % Zoom · Höhe folgt aus 16:9":"Pixels at 100 % zoom · height follows from 16:9","Pixel bei 100 % Zoom · Höhe folgt aus dem Text":"Pixels at 100 % zoom · height follows from the text","Pixel bei 100 % Zoom · Winkel: 0° nach rechts, 90° nach oben":"Pixels at 100 % zoom · angle: 0° right, 90° up","Verbunden – Länge und Lage ergeben sich aus den Formen.":"Attached – length and position come from the shapes.","Seitenverhältnis sperren":"Lock aspect ratio","Seitenverhältnis entsperren":"Unlock aspect ratio","Füllung":"Fill","Keine Füllung":"No fill","Rand":"Border","Randbreite":"Border width","Ecken":"Corners","Farbe":"Colour","Linienbreite":"Line width","Pfeilspitzen":"Arrowheads","keine":"none","am Ende":"at end","am Anfang":"at start","beide":"both","Gestrichelt":"Dashed","Geschwungen":"Curved","Verbunden mit {c}. Verschiebst du eine Form, wandert die Linie mit.":"Attached to {c}. Move a shape and the line follows."," und ":" and ","und":"and","Verbindung lösen":"Detach","Zieh einen Endpunkt auf eine Form, um sie zu verbinden. Umschalt rastet in 45°-Schritten ein.":"Drag an end point onto a shape to attach it. Shift snaps to 45° steps.","Textfarbe":"Text colour","Größe":"Size","Kleiner":"Smaller","Größer":"Larger","Stil":"Style","Fett":"Bold","F":"B","links":"left","Mitte":"centre","rechts":"right","Schrift":"Font","Handschrift":"Handwriting","Schreibmaschine":"Typewriter","Doppelklick oder Enter bearbeitet den Text.":"Double-click or Enter edits the text.","Doppelklick oder Enter, um den Text zu bearbeiten.":"Double-click or Enter to edit the text.","startet eine Mindmap mit einem Unterpunkt.":"starts a mind map with a sub-point.","Mindmap:":"Mind map:","Unterpunkt,":"sub-point,","nächster Punkt,":"next point,","oder Doppelklick bearbeitet. Verschieben nimmt den Ast mit, mit":"or double-click edits. Moving takes the branch along, with","nur diesen Punkt.":"only this point.","In der Präsentation":"In the presentation","Erscheint":"Appears","sofort":"immediately","per Klick: einblenden":"on click: fade in","per Klick: von unten":"on click: from below","per Klick: heranzoomen":"on click: zoom in","Die Nummer am Element zeigt die Klick-Reihenfolge innerhalb seiner Ansicht. Verbundene Linien erscheinen mit.":"The number on the item shows the click order within its view. Attached lines appear with it.","Die Nummer am Element zeigt die Klick-Reihenfolge innerhalb seiner Ansicht. Unterpunkte und Verbindungen erscheinen mit diesem Punkt, außer sie haben einen eigenen, späteren Klick.":"The number on the item shows the click order within its view. Sub-points and connectors appear with this point unless they have a later click of their own.","Eine Ansicht ist ein Kamera-Ausschnitt. Verschiebst du sie, bewegt sich nur der Rahmen; mit":"A view is a camera frame. Moving it moves only the frame; with","wandert alles mit, was ganz in ihr liegt. Elemente mit „Erscheinen“ gehören zur kleinsten Ansicht, in der sie liegen.":"everything fully inside moves along. Items with “Appears” belong to the smallest view they are in.","Hinfliegen":"Fly there","Nochmal ans Ende des Pfads":"Add again at end of path","Ereignis.":"event.","Ereignisse.":"events.","fügt ein Ereignis danach ein, die späteren rücken nach rechts. Beim Tippen springt":"inserts an event after it, later ones move right. While typing,","vom Datum zum Text und weiter zum nächsten Ereignis.":"jumps from date to text and on to the next event.","+ Ereignis danach":"+ Event after","Gleichmäßig anordnen":"Space evenly","Abstände angleichen, Ereignisse abwechselnd oben und unten":"Equal spacing, events alternating above and below","Alle Ereignisse sofort zeigen":"Show all events at once","Ereignisse nacheinander zeigen":"Reveal events one by one","Ansicht für jedes Ereignis":"One view per event","Übersicht + eine Ansicht je Ereignis ans Ende des Pfads":"Overview + one view per event at the end of the path","Ganze Zeitleiste auswählen":"Select whole timeline","Zeitleiste angeordnet":"Timeline arranged","ziehen: Inhalt wandert mit":"drag: content moves along","Alle Ereignisse sind sofort sichtbar":"All events are visible at once","Ereignisse erscheinen nacheinander per Klick":"Events appear one by one on click","{n} Ansichten ans Ende des Pfads gelegt":"{n} views added to the end of the path","Zoomflug-Präsentation":"Zoomflug presentation","Neue Präsentation":"New presentation","Gespeichert: ":"Saved: ","Heruntergeladen als „{n}“":"Downloaded as “{n}”","„{n}“ geöffnet":"Opened “{n}”","Diese Datei enthält keine Zoomflug-Präsentation.":"This file doesn’t contain a Zoomflug presentation.","Andere Präsentation öffnen? Nicht gespeicherte Änderungen gehen verloren.":"Open another presentation? Unsaved changes will be lost.","Neue Präsentation beginnen? Nicht gespeicherte Änderungen gehen verloren.":"Start a new presentation? Unsaved changes will be lost.","Nur Bilder (PNG, JPG …) können eingefügt werden.":"Only images (PNG, JPG …) can be inserted.","Die Leinwand ist noch leer.":"The canvas is still empty.","Meine erste Zoom-Präsentation":"My first zoom presentation","Beispielinhalt: Drück F5 oder „Präsentieren“, um die Kamerafahrt zu sehen.":"Sample content: press F5 or “Present” to see the camera flight.","Einfügen":"Insert","Ansichten":"Views","Erscheinen":"Appear","Texte, Formen und Bilder kommen über die Werkzeugleiste, per Drag & Drop oder mit Strg+V auf die Leinwand. Doppelklick bearbeitet einen Text.":"Text, shapes and images come onto the canvas via the toolbar, drag & drop or Ctrl+V. Double-click edits a text.","Mit dem Ansicht-Werkzeug ziehst du einen Rahmen auf. Links im Pfad legst du fest, in welcher Reihenfolge die Kamera ihn anfliegt.":"Draw a frame with the view tool. In the path on the left you set the order in which the camera flies to it.","Wähl ein Element und stell rechts „per Klick“ ein. Dann taucht es erst auf, wenn du in der Präsentation weiterklickst.":"Select an item and choose “on click” on the right. It then only appears when you click on during the presentation.","Werkzeug wählen, dann auf die Leinwand klicken oder ziehen":"Pick a tool, then click or drag on the canvas","Doppelklick bearbeitet Text":"Double-click edits text","Mausrad zoomt, leere Fläche ziehen verschiebt":"Mouse wheel zooms, dragging empty space pans","Ansicht (":"Draw a view (",") aufziehen: Die Kamera fliegt die Ansichten der Reihe nach an":"): the camera flies to the views in order","Mindmap: Form wählen,":"Mind map: select a shape,","nächster Punkt":"next point","Zeitleiste (":"Timeline (","): Datum,":"): date,","Ereignis,":"event,","präsentiert":"presents","Alle Funktionen und Tastenkürzel":"All features and shortcuts","Rückgängig (Strg+Z)":"Undo (Ctrl+Z)","Rückgängig":"Undo","Wiederholen (Strg+Y)":"Redo (Ctrl+Y)","Wiederholen":"Redo","Ecken (px)":"Corners (px)","Randbreite (px)":"Border width (px)","Linienbreite (px)":"Line width (px)","Schwarz, Grau und Weiß bei Schrift und Linien passen sich dem Hintergrund an.":"Black, grey and white in text and lines adapt to the background.","Rahmen":"Frame","unsichtbar":"invisible","Rahmenlinie":"Outline","Fläche":"Filled","✨ Mit KI erstellen":"✨ Create with AI","Anleitung kopiert – in ChatGPT oder Claude einfügen, Thema ergänzen, Antwort kopieren und hier mit Strg+V einfügen.":"Instructions copied – paste them into ChatGPT or Claude, add your topic, copy the answer and paste it here with Ctrl+V.","Kopieren nicht möglich. Die Anleitung steht in FORMAT.md im GitHub-Projekt.":"Copying failed. The instructions are in FORMAT.md in the GitHub project.","{n} Elemente eingefügt":"{n} items inserted","Keine Elemente gefunden.":"No items found.","Kopiert eine Anleitung für ChatGPT, Claude & Co. Deren Antwort kopieren und hier einfügen (":"Copies instructions for ChatGPT, Claude & co. Copy their answer and paste it here (","Unterpunkt anlegen (Tab)":"Add sub-point (Tab)","Unterpunkt anlegen":"Add sub-point","Nächster Punkt (Enter)":"Next point (Enter)","Nächster Punkt":"Next point","Ereignis danach einfügen (Tab)":"Insert event after (Tab)","Ereignis danach einfügen":"Insert event after","Touch: zwei Finger zoomen, lange drücken wählt mehrere, in der Präsentation wischen":"Touch: two fingers zoom, long-press selects several, swipe while presenting","Drehen (Umschalt: 15°-Schritte)":"Rotate (Shift: 15° steps)","Drehung":"Rotation","Ziehen biegt die Linie":"Drag to bend the line","Den Punkt in der Mitte ziehen, um die Linie frei zu biegen.":"Drag the dot in the middle to bend the line freely.","Drehung in Grad":"Rotation in degrees","Drehen: runder Griff über der Auswahl (":"Rotate: round handle above the selection (",": 15°-Schritte). Linien: Punkt in der Mitte ziehen biegt sie":": 15° steps). Lines: drag the middle dot to bend them","Füllfarbe":"Fill colour","Keine":"None","Eigene Farbe":"Custom colour","Seitenleiste ein-/ausblenden":"Show/hide sidebar","Knickpunkt – ziehen verschiebt, Doppelklick entfernt":"Bend point – drag to move, double-click to remove","Ziehen fügt einen Knickpunkt ein":"Drag to add a bend point","Die hellen Punkte auf der Linie ziehen: So entstehen Knickpunkte, durch die der Pfeil in Kurven läuft. Doppelklick auf einen Knickpunkt entfernt ihn.":"Drag the light dots on the line to create bend points the arrow curves through. Double-click a bend point to remove it.","Alle Knickpunkte entfernen":"Remove all bend points",": 15°-Schritte). Linien: hellen Punkt ziehen macht einen Knick, mehrere ergeben eine Kurve":": 15° steps). Lines: drag a light dot to add a bend, several make a curve"};
 /* T(): Texte aus dem Code, {name} wird ersetzt */
+Object.assign(EN,{"Diagramm (C): aufziehen": "Chart (C): drag to draw", "Als PNG-Bild oder PDF exportieren": "Export as PNG image or PDF", "Exportieren": "Export", "Diagramm": "Chart", "Säulen": "Columns", "Balken": "Bars", "Kreis": "Pie", "Ring": "Donut", "Fortschritt": "Progress", "Keine Daten": "No data", "Art": "Type", "Daten": "Data", "Wert": "Value", "Beschriftung": "Label", "Wert entfernen": "Remove value", "Maximum": "Maximum", "Der Ring zeigt den Wert im Verhältnis zum Maximum, zum Beispiel 72 von 100.": "The ring shows the value relative to the maximum, e.g. 72 of 100.", "+ Wert": "+ Value", "Tipp: Eine Tabelle aus Excel (Beschriftung und Wert) lässt sich in ein Beschriftungsfeld einfügen.": "Tip: you can paste a table from Excel (label and value) into a label field.", "Anzeigen": "Show", "Werte": "Values", "Legende": "Legend", "Beschriftungen": "Labels", "Prozent statt Werte": "Percent instead of values", "Einheit": "Unit", "z. B. %": "e.g. %", "Neu": "New", "{n} Werte übernommen": "{n} values added", "Zum Gruppieren mindestens zwei Elemente auswählen": "Select at least two elements to group", "Gruppiert – ein Klick wählt jetzt die ganze Gruppe": "Grouped – one click now selects the whole group", "Gruppierung aufgehoben": "Ungrouped", "Zum Verteilen mindestens drei Elemente auswählen": "Select at least three elements to distribute", "Links ausrichten": "Align left", "Horizontal zentrieren": "Centre horizontally", "Rechts ausrichten": "Align right", "Oben ausrichten": "Align top", "Vertikal zentrieren": "Centre vertically", "Unten ausrichten": "Align bottom", "Ausrichten": "Align", "Gleiche Abstände nebeneinander (ab drei Elementen)": "Equal gaps side by side (three or more elements)", "Gleiche Abstände untereinander (ab drei Elementen)": "Equal gaps top to bottom (three or more elements)", "Waagerecht verteilen": "Distribute horizontally", "Senkrecht verteilen": "Distribute vertically", "Gruppe": "Group", "Diese Elemente sind gruppiert: Ein Klick wählt alle, ein zweiter Klick ein einzelnes.": "These elements are grouped: one click selects all, a second click a single one.", "Gruppierung aufheben (Strg+Umschalt+G)": "Ungroup (Ctrl+Shift+G)", "Gruppieren (Strg+G)": "Group (Ctrl+G)", "Teil einer Gruppe. Ein Klick auf ein anderes Element der Gruppe wählt wieder alle.": "Part of a group. Clicking another element of the group selects all again.", "Ganze Gruppe auswählen": "Select whole group", "Aus der Gruppe lösen": "Remove from group", "Auswahl": "Selection", "Alles": "Everything", "Alle Ansichten im Pfad – eine PDF-Seite je Ansicht": "All views in the path – one PDF page per view", "PNG-Bild": "PNG image", "Bereich": "Area", "Bildschirm (1920 px)": "Screen (1920 px)", "Druck A4 (3508 px)": "Print A4 (3508 px)", "Druck A3 / Poster (7016 px)": "Print A3 / poster (7016 px)", "Transparenter Hintergrund": "Transparent background", "Abbrechen": "Cancel", "Hier gibt es nichts zu exportieren.": "There is nothing to export here.", "{n} Seite(n), Seitengröße wie der Bereich (lange Seite A4).": "{n} page(s), page shaped like the area (long side A4).", "Einen Moment …": "One moment …", "Exportiert – die Datei liegt bei deinen Downloads": "Exported – the file is in your downloads", "Export in diesem Browser nicht möglich. Bitte Edge oder Chrome verwenden.": "Export is not possible in this browser. Please use Edge or Chrome."});
 const T=(s,v)=>{let r=LANG==='en'&&EN[s]||s;if(v)r=r.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m);return r};
 /* tr(): übersetzt fertig gerenderte Oberfläche (Textknoten und title/aria-label) */
 const trS=t=>{const k=t.trim();if(!k||LANG!=='en')return t;const r=EN[k];if(r==null)return t;const i=t.indexOf(k);return t.slice(0,i)+r+t.slice(i+k.length)};
@@ -386,7 +396,7 @@ function mkNode(P,x,y,w,h,fill,k){const t=P.t==='text'?'text':(P.t==='img'?'rect
 function mkLink(from,to,like){const sw=like?like.sw:Math.max(hOf(to)*.035,1.5/view.s);
   return newEl('line',0,0,0,0,{stroke:like?like.stroke:(to.t==='text'||to.fill==='transparent'?'#8a8f9c':to.fill),sw,head:like?like.head:'none',dash:like?like.dash:false,curve:true,mm:true,from:from.id,to:to.id,p1:ctr(from),p2:ctr(to)})}
 function placeNew(node,link){doc.els.unshift(link);doc.els.push(node);sel=node.id;fresh=node.id;setTool('select');renderAll();renderPanel();startEdit(node.id,true)}
-function addChild(pid){const P=byId(pid);if(!P||P.t==='frame'||P.t==='line')return;
+function addChild(pid){const P=byId(pid);if(!P||P.t==='frame'||P.t==='line'||P.t==='chart')return;
   const par=parentOf(pid),kids=childrenOf(pid),k=depthOf(pid)<2?.85:1;let side;
   if(par)side=sideOf(P,byId(par));else{const r=kids.filter(c=>sideOf(c,P)>0).length;side=r<=kids.length-r?1:-1}
   const sibs=kids.filter(c=>sideOf(c,P)===side),w=P.w*k,h=hOf(P)*k,gx=Math.max(P.w*.5,60/view.s),gy=h*.35;
@@ -400,7 +410,7 @@ function addSibling(id){const N=byId(id),pid=parentOf(id);if(!N)return;if(!pid){
   const fill=parentOf(pid)||P.t==='text'?N.fill:branchColor(P,childrenOf(pid).length);
   const c=mkNode(N,N.x,N.y+h+gy,N.w,h,fill,1);c.fs=N.fs;c.sw=N.sw;c.r=N.r;
   const l=mkLink(P,c,parentOf(pid)?inLink:null);placeNew(c,l)}
-function offsetCopy(c,d){['tl','tla','tle','tlc','tld','tldot','tls','apg'].forEach(k=>delete c[k]);if(c.t==='line'){c.p1={x:c.p1.x+d,y:c.p1.y+d};c.p2={x:c.p2.x+d,y:c.p2.y+d};if(c.pts)c.pts=c.pts.map(q=>({x:q.x+d,y:q.y+d}));c.from=c.to=null}return c}
+function offsetCopy(c,d){['tl','tla','tle','tlc','tld','tldot','tls','apg','grp'].forEach(k=>delete c[k]);if(c.t==='line'){c.p1={x:c.p1.x+d,y:c.p1.y+d};c.p2={x:c.p2.x+d,y:c.p2.y+d};if(c.pts)c.pts=c.pts.map(q=>({x:q.x+d,y:q.y+d}));c.from=c.to=null}return c}
 function lineHTML(e,b,ap){
   const [A,B,ax]=ends(e),R=p=>`${(p.x-e.x).toFixed(2)},${(p.y-e.y).toFixed(2)}`,sw=e.sw||1,wp=ax==='p',bent=false,Q=null;
   const SG=wp?lineSegs([A,...e.pts,B],e.sharp):null,len=wp?SG.reduce((a,g)=>a+Math.hypot(g.b.x-g.a.x,g.b.y-g.a.y),0):Math.hypot(B.x-A.x,B.y-A.y);
@@ -477,7 +487,7 @@ function tlFrames(ax){if(!ax)return;const evs=tlEvents(ax.id);if(!evs.length)ret
 /* ---------- Mit KI erstellen: einfaches JSON-Format (siehe FORMAT.md) ---------- */
 const num=(v,d)=>v!==''&&v!=null&&isFinite(+v)?+v:d;
 const col=(v,d)=>{v=String(v||'').trim();if(/^#[0-9a-f]{6}$/i.test(v))return v.toLowerCase();if(/^#[0-9a-f]{3}$/i.test(v))return '#'+v.slice(1).split('').map(c=>c+c).join('').toLowerCase();return d};
-const AITYPE={view:'frame',frame:'frame',ansicht:'frame',rect:'rect',rectangle:'rect',box:'rect',rechteck:'rect',ellipse:'ellipse',circle:'ellipse',kreis:'ellipse',triangle:'tri',tri:'tri',dreieck:'tri',arrow:'arrow',pfeil:'arrow',text:'text',line:'line',connector:'line',linie:'line',mindmap:'mindmap',timeline:'timeline',zeitleiste:'timeline'};
+const AITYPE={chart:'chart',diagram:'chart',diagramm:'chart',view:'frame',frame:'frame',ansicht:'frame',rect:'rect',rectangle:'rect',box:'rect',rechteck:'rect',ellipse:'ellipse',circle:'ellipse',kreis:'ellipse',triangle:'tri',tri:'tri',dreieck:'tri',arrow:'arrow',pfeil:'arrow',text:'text',line:'line',connector:'line',linie:'line',mindmap:'mindmap',timeline:'timeline',zeitleiste:'timeline'};
 function aiMindmap(o,out,ap,base){
   const LV=[{w:360,h:130,fs:34},{w:260,h:90,fs:24},{w:220,h:70,fs:20}],lv=d=>LV[Math.min(d,2)],GX=[110,90,70],GY=24;
   const kids=n=>(Array.isArray(n.children)?n.children:[]).map(c=>typeof c==='string'?{text:c}:c).filter(c=>c&&typeof c==='object');
@@ -511,6 +521,10 @@ function fromAI(d){const list=Array.isArray(d.elements)?d.elements:Array.isArray
         head:{end:'end',start:'start',both:'both',true:'end'}[hd]||'none',dash:!!o.dash,curve:!!o.curve,p1:{x:num(o.x1,x),y:num(o.y1,y)},p2:{x:num(o.x2,x+200),y:num(o.y2,y)},from:null,to:null,ap,ao:base+i});
       if(Array.isArray(o.points)){const q=o.points.map(v=>Array.isArray(v)?{x:num(v[0],NaN),y:num(v[1],NaN)}:{x:num(v&&v.x,NaN),y:num(v&&v.y,NaN)}).filter(v=>isFinite(v.x)&&isFinite(v.y));if(q.length)e.pts=q}
       e._f=o.from;e._t=o.to;lines.push(e);if(o.id!=null)idm[o.id]=e.id;return}
+    if(t==='chart'){const kinds={column:'col',columns:'col',col:'col',bar:'bar',bars:'bar',pie:'pie',donut:'donut',ring:'donut',progress:'prog',prog:'prog'},raw=Array.isArray(o.data)?o.data:[];
+      const cd=raw.map((v,j)=>{const r=Array.isArray(v)?{l:v[0],v:v[1]}:{l:v&&(v.label??v.l),v:v&&(v.value??v.v),c:v&&v.color};return {l:String(r.l??''),v:num(r.v,0),c:col(r.c,CH_PAL[j%CH_PAL.length])}});
+      const e=newEl('chart',x,y,num(o.w,600),num(o.h,380),{...chartDefaults(),ck:kinds[String(o.kind||'column').toLowerCase()]||'col',cd:cd.length?cd:chartDefaults().cd,cu:String(o.unit??''),cp:!!o.percent,cmax:num(o.max,100),fs:num(o.size??o.fs,22),ap,ao:base+i});
+      e.color=col(o.color,e.color);out.push(e);if(o.id!=null)idm[o.id]=e.id;return}
     const isT=t==='text',fs=num(o.size??o.fs,isT?32:28),e=newEl(t,x,y,num(o.w,isT?600:240),num(o.h,isT?fs*1.3:140),{text:String(o.text??''),fs,bold:!!o.bold,
       align:['left','center','right'].includes(o.align)?o.align:(isT?'left':'center'),font:['sans','serif','hand','mono'].includes(o.font)?o.font:'sans',ap,ao:base+i});
     e.color=col(o.color,e.color);
@@ -549,6 +563,8 @@ Elemente (immer "type"; "id" nur, wenn darauf verwiesen wird):
    x/y ist die Mitte. Platzbedarf: etwa 1700 breit bei drei Ebenen, Höhe etwa 95 je Punkt der untersten Ebene pro Seite.
 6. Zeitleiste, wird automatisch angeordnet: {"type":"timeline","x":100,"y":450,"w":1400,"events":[{"date":"1914","text":"Ereignis"}]}
    x/y ist der Anfang der Achse; Karten stehen abwechselnd darüber und darunter (je etwa 170 Platz). Mindestens 175 Breite je Ereignis.
+7. Diagramm: {"type":"chart","kind":"column"|"bar"|"pie"|"donut"|"progress","x":0,"y":0,"w":600,"h":380,"data":[{"label":"2023","value":40}],"unit":" %"}
+   "progress" zeigt nur den ersten Wert als Ring im Verhältnis zu "max" (Standard 100). Bei "pie"/"donut" zeigt "percent":true Anteile in Prozent.
 
 Erscheinen per Klick: bei Text und Formen "appear":"fade", "up" oder "zoom" (Reihenfolge wie in der Liste), bei Mindmaps "appear":"fade" (Ast für Ast), bei Zeitleisten "reveal":true (Ereignis für Ereignis).
 Farben: Pastelltöne wie #ffd666, #7cc4ff, #ff8a7a, #8fe3b0, #c9a7ff; Schrift #1b1c20. Hintergrund z. B. #ffffff, #f3ecdd oder #d8e7f6. Schriftgrößen: Titel 60–90, Text 24–36.
@@ -572,6 +588,8 @@ Elements (always "type"; "id" only if something refers to it):
    x/y is the centre. Space needed: about 1700 wide for three levels, height about 95 per point of the lowest level per side.
 6. Timeline, laid out automatically: {"type":"timeline","x":100,"y":450,"w":1400,"events":[{"date":"1914","text":"Event"}]}
    x/y is the start of the axis; cards alternate above and below (about 170 each). At least 175 width per event.
+7. Chart: {"type":"chart","kind":"column"|"bar"|"pie"|"donut"|"progress","x":0,"y":0,"w":600,"h":380,"data":[{"label":"2023","value":40}],"unit":" %"}
+   "progress" shows only the first value as a ring relative to "max" (default 100). For "pie"/"donut", "percent":true shows shares in percent.
 
 Appear on click: for text and shapes "appear":"fade", "up" or "zoom" (order as in the list), for mind maps "appear":"fade" (branch by branch), for timelines "reveal":true (event by event).
 Colours: pastels such as #ffd666, #7cc4ff, #ff8a7a, #8fe3b0, #c9a7ff; text #1b1c20. Background e.g. #ffffff, #f3ecdd or #d8e7f6. Font sizes: titles 60–90, text 24–36.
@@ -597,7 +615,7 @@ function fromHsl(h,s,l){const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs(h/60%2-1))
 function adapt(c,back){if(!rgbOf(c)||!rgbOf(back))return c;const [h,s,l]=hsl(c);if(s>.25&&l>.12&&l<.9)return c;if(contrast(c,back)>=3)return c;
   const r=fromHsl(h,s,1-l);return contrast(r,back)>contrast(c,back)?r:c}
 /* was liegt hinter einem Element? die oberste gefüllte Form darunter, sonst der Hintergrund (bei Bildern: unbekannt) */
-function backOf(e){const i=doc.els.indexOf(e),c=ctr(e);for(let j=i-1;j>=0;j--){const b=doc.els[j];if(b.t==='frame'&&b.fv==='fill'&&!b.hide&&c.x>=b.x&&c.x<=b.x+b.w&&c.y>=b.y&&c.y<=b.y+b.h)return b.fc;if(b.hide||b.t==='frame'||b.t==='line'||b.t==='text')continue;
+function backOf(e){const i=doc.els.indexOf(e),c=ctr(e);for(let j=i-1;j>=0;j--){const b=doc.els[j];if(b.t==='frame'&&b.fv==='fill'&&!b.hide&&c.x>=b.x&&c.x<=b.x+b.w&&c.y>=b.y&&c.y<=b.y+b.h)return b.fc;if(b.hide||b.t==='frame'||b.t==='line'||b.t==='text'||b.t==='chart')continue;
     if(c.x<b.x||c.x>b.x+b.w||c.y<b.y||c.y>b.y+b.h)continue;if(b.t==='ellipse'){const dx=(c.x-b.x-b.w/2)/(b.w/2),dy=(c.y-b.y-b.h/2)/(b.h/2);if(dx*dx+dy*dy>1)continue}
     if(b.t==='img')return null;if(b.fill==='transparent')continue;return b.fill}return doc.bg}
 function themed(e){if(e.t==='frame'){if(e.fv!=='line')return e;const b=backOf(e);return b?{...e,fc:adapt(e.fc,b)}:e}if(e.t==='img')return e;const back=backOf(e);if(!back)return e;const v={...e};
@@ -612,6 +630,7 @@ function nodeHTML0(e,badge){
     return `<div class="el frame" data-id="${e.id}" style="${pos}">${fv}<span class="fl">${esc(badge||'')}</span></div>`}
   if(e.t==='img')return `<div class="el img${ap}" data-id="${e.id}"${b} style="${pos}border-radius:${e.r||0}px;background-image:url('${doc.imgs[e.src]||''}')"></div>`;
   if(e.t==='text')return `<div class="el text${ap}" data-id="${e.id}"${b} style="${pos}"><div class="tx tt" data-ph="${T(e.tld?'Datum':'Text eingeben')}" style="${txStyle(e)}">${esc(e.text)}</div></div>`;
+  if(e.t==='chart')return `<div class="el chart${ap}" data-id="${e.id}"${b} style="${pos}">${chartSVG(e)}</div>`;
   let sh;
   if(e.t==='rect'||e.t==='ellipse')sh=`<div class="sh" style="background:${e.fill};border:${e.sw||0}px solid ${e.stroke};border-radius:${e.t==='ellipse'?'50%':(e.r||0)+'px'}"></div>`;
   else sh=`<svg class="sh" viewBox="0 0 ${e.w} ${e.h}"><polygon points="${polyPts(e)}" fill="${e.fill}" stroke="${e.sw?e.stroke:'none'}" stroke-width="${e.sw||0}" stroke-linejoin="round"/></svg>`;
@@ -726,10 +745,11 @@ function removeEls(ids){doc.els.forEach(l=>{if(l.t==='line'&&l.mm&&(ids.has(l.fr
   doc.els.forEach(l=>{if(l.t==='line'){if(ids.has(l.from))l.from=null;if(ids.has(l.to))l.to=null}});
   doc.els=doc.els.filter(x=>!ids.has(x.id));doc.frames=doc.frames.filter(i=>!ids.has(i))}
 /* Mehrere Elemente duplizieren: Verbindungen, Mindmaps und Zeitleisten innerhalb der Auswahl bleiben verbunden */
-function dupMany(ids){const d=24/view.s,map={},src=doc.els.filter(e=>ids.includes(e.id));if(!src.length)return;snap();src.forEach(e=>map[e.id]='e'+nid++);const t0=Date.now(),a0=Math.min(...src.map(e=>e.ao||0));
+function dupMany(ids){const d=24/view.s,map={},gm={},src=doc.els.filter(e=>ids.includes(e.id));if(!src.length)return;snap();src.forEach(e=>map[e.id]='e'+nid++);const t0=Date.now(),a0=Math.min(...src.map(e=>e.ao||0));
   const out=src.map(e=>{const c=JSON.parse(JSON.stringify(e));c.id=map[e.id];
     if(c.t==='line'){c.from=map[c.from]||null;c.to=map[c.to]||null;c.p1={x:c.p1.x+d,y:c.p1.y+d};c.p2={x:c.p2.x+d,y:c.p2.y+d};if(c.pts)c.pts=c.pts.map(q=>({x:q.x+d,y:q.y+d}))}else{c.x+=d;c.y+=d}
     if(c.tl||c.tle){if(map[c.tl]&&map[c.tle||c.tl]){c.tl=map[c.tl];if(c.tle)c.tle=map[c.tle]}else['tl','tle','tlc','tld','tldot'].forEach(k=>delete c[k])}
+    if(c.grp)c.grp=gm[c.grp]=gm[c.grp]||'g'+(nid++);
     if(c.apg)c.apg=map[c.apg]||'';if(c.ap)c.ao=t0+c.ao-a0;return c});
   doc.els.push(...out);out.forEach(c=>{if(c.t==='frame')doc.frames.push(c.id)});multi=out.map(c=>c.id);sel=null;renderAll();renderPanel()}
 function dup(){if(!sel&&multi){dupMany(multi);return}const e=byId(sel);if(!e)return;const c=offsetCopy({...e,id:'e'+nid++,x:e.x+24/view.s,y:e.y+24/view.s},24/view.s);if(c.ap)c.ao=Date.now();add(c)}
@@ -754,7 +774,7 @@ const ctx=$('#ctx');ctx.innerHTML=`<span class="cx-mm"><button data-act="mm-chil
 ctx.querySelector('[data-act="z-top"]').insertAdjacentHTML('beforebegin',`<span class="cx-fmt"><button data-act="pop-fill" class="sw1" title="Füllfarbe" aria-label="Füllfarbe"><i></i></button><button data-act="pop-color" title="Textfarbe" aria-label="Textfarbe"><svg viewBox="0 0 24 24"><path d="M6.5 17L12 4l5.5 13M8.6 12h6.8"/></svg><i class="bar"></i></button><button data-act="fmt-fs-" title="Kleiner" aria-label="Kleiner">A−</button><button data-act="fmt-fs+" title="Größer" aria-label="Größer">A+</button><button data-act="fmt-bold" title="Fett" aria-label="Fett"><b>F</b></button><span class="sep"></span></span>`);
 /* Format gilt für alle ausgewählten Elemente, soweit es passt */
 const fmtTargets=()=>(multi||(sel?[sel]:[])).map(byId).filter(Boolean);
-const hasTxt=e=>e.t==='text'||SHAPES.includes(e.t);
+const hasTxt=e=>e.t==='text'||SHAPES.includes(e.t)||e.t==='chart';
 function applyFmt(kind,val,noSnap){const els=fmtTargets();if(!els.length)return;if(!noSnap)snap();
   els.forEach(e=>{if(kind==='fill'){if(SHAPES.includes(e.t))e.fill=val;else if(e.t==='line'&&val!=='transparent')e.stroke=val}
     else if(kind==='color'){if(hasTxt(e))e.color=val}else if(kind==='fs'){if(hasTxt(e))e.fs*=val}else if(kind==='bold'){if(hasTxt(e))e.bold=val}});
@@ -871,12 +891,16 @@ stage.addEventListener('pointerdown',ev=>{
   if(tool==='line'||tool==='conn'){stage.setPointerCapture(ev.pointerId);const f=targetAt(ev.clientX,ev.clientY);drag={m:'mkline',p,t:tool,from:f?f.id:null,id:null};return}
   if(tool!=='select'){stage.setPointerCapture(ev.pointerId);drag={m:'create',p,q:p,t:tool,shift:ev.shiftKey,tg:snapTargets(new Set())};if(snapping(ev)){const sx=bestSnap([p.x],drag.tg.xs),sy=bestSnap([p.y],drag.tg.ys);drag.p={x:p.x+(sx??0),y:p.y+(sy??0)};drag.q=drag.p};return}
   if(node){const id=node.dataset.id,e=byId(id),now=performance.now();
-    const prevSel=multi?[...multi]:sel?[sel]:[],toggle=()=>{const cur=[...prevSel],i=cur.indexOf(id);i>=0?cur.splice(i,1):cur.push(id);selectMany(cur);lastDown={id:null,t:0}};
+    const prevSel=multi?[...multi]:sel?[sel]:[],gm=grpIds(e),toggle=()=>{const cur=[...prevSel],has=cur.includes(id);(gm||[id]).forEach(g=>{const i=cur.indexOf(g);if(has){if(i>=0)cur.splice(i,1)}else if(i<0)cur.push(g)});selectMany(cur);lastDown={id:null,t:0}};
     if(ev.shiftKey){toggle();return}
     /* Touch: lange drücken (ohne zu ziehen) nimmt das Element zur Auswahl dazu oder heraus */
     if(ev.pointerType==='touch'){clearTimeout(lp);lp=setTimeout(()=>{if(drag&&!drag.moved&&!pinch){drag=null;navigator.vibrate?.(15);toggle()}},550)}
-    if(multi&&multi.includes(id)){stage.setPointerCapture(ev.pointerId);const kids=multi.map(byId).filter(Boolean).map(x=>({e:x,...snapOf(x)}));drag={m:'move',multi:true,p,kids,ids:new Set(multi),moved:false};return}
-    if(lastDown.id===id&&now-lastDown.t<400&&!['frame','img','line'].includes(e.t)){lastDown={id:null,t:0};startEdit(id);ev.preventDefault();return}
+    /* Gruppe: erster Klick wählt alle, ein weiterer Klick (ohne Ziehen) ein einzelnes Element, Doppelklick bearbeitet dessen Text */
+    const grpOn=gm&&multi&&gm.every(g=>multi.includes(g));
+    if(gm&&!grpOn&&sel!==id){selectMany(gm);lastDown={id,t:now};stage.setPointerCapture(ev.pointerId);const kids=multi.map(byId).filter(Boolean).map(x=>({e:x,...snapOf(x)}));drag={m:'move',multi:true,p,kids,ids:new Set(multi),moved:false};return}
+    if(multi&&multi.includes(id)){stage.setPointerCapture(ev.pointerId);const kids=multi.map(byId).filter(Boolean).map(x=>({e:x,...snapOf(x)}));drag={m:'move',multi:true,p,kids,ids:new Set(multi),moved:false};
+      if(grpOn&&multi.length===gm.length){drag.one=id;drag.dbl=lastDown.id===id&&now-lastDown.t<400;lastDown={id,t:now}}return}
+    if(lastDown.id===id&&now-lastDown.t<400&&!['frame','img','line','chart'].includes(e.t)){lastDown={id:null,t:0};startEdit(id);ev.preventDefault();return}
     lastDown={id,t:now};select(id);stage.setPointerCapture(ev.pointerId);
     const kl=e.t==='frame'&&ev.altKey?doc.els.filter(x=>x!==e&&x.t!=='frame'&&within(x,e)):[];if(e.t!=='line'&&!ev.altKey)descendants(id).forEach(d=>{if(!kl.includes(d))kl.push(d)});if(!ev.altKey)tlKids(e).forEach(d=>{if(!kl.includes(d))kl.push(d)});
     const kids=kl.map(x=>({e:x,...snapOf(x)}));
@@ -950,9 +974,11 @@ function endDrag(){
   if(d.m==='create'){ghost.hidden=true;const q=d.q;let x=Math.min(d.p.x,q.x),y=Math.min(d.p.y,q.y),w=Math.abs(q.x-d.p.x),h=Math.abs(q.y-d.p.y);const small=w*view.s<14;
     if(d.t==='frame'){if(small){w=stage.clientWidth*.6/view.s;h=w*9/16;x=d.p.x-w/2;y=d.p.y-h/2}add(newEl('frame',x,y,w,h));return}
     if(d.t==='tl'){makeTimeline(x,y,w,small,d.p);return}
+    if(d.t==='chart'){if(small||h*view.s<40){w=Math.max(w,520/view.s);h=w*.62;if(small){x-=w/2;y-=h/2}}add(newEl('chart',x,y,w,h,{fs:20/view.s,...chartDefaults()}));return}
     if(d.t==='text'){if(small)w=360/view.s;const e=newEl('text',x,y,w,40,{fs:28/view.s});add(e);startEdit(e.id,true);return}
     if(small||h*view.s<14){w=Math.max(w,200/view.s);h=Math.max(h,small?(d.shift?w:140/view.s):h);if(small){x-=w/2;y-=h/2}}
     add(newEl(d.t,x,y,w,h,{fs:24/view.s}));return}
+  if(d.m==='move'&&!d.moved&&d.one){select(d.one);if(d.dbl&&!['frame','img','line','chart'].includes(byId(d.one)?.t))startEdit(d.one);return}
   if((d.m==='move'||d.m==='resize')&&d.moved)renderAll();
   if((d.m==='rot'||d.m==='bend'||d.m==='wp')&&d.moved){renderAll();renderPanel()}
 }
@@ -977,21 +1003,21 @@ addEventListener('keydown',ev=>{
     if(k==='Tab'){ev.preventDefault();const id=editing;fresh=null;stopEdit();if(byId(id))addChild(id);return}
     if(k==='Enter'&&!ev.shiftKey&&isMM(editing)){ev.preventDefault();const id=editing,n=world.querySelector(`[data-id="${id}"] .tx`),empty=id===fresh&&!n.innerText.trim();stopEdit();if(!empty&&byId(id))addSibling(id);return}
     return}
-  if(ev.target.closest?.('input,select,textarea'))return;
+  if(!xdlg.hidden||ev.target.closest?.('input,select,textarea'))return;
   if(k==='F5'){ev.preventDefault();startPres();return}
-  if(mod){const l=k.toLowerCase();if(l==='z'){ev.preventDefault();ev.shiftKey?redoIt():undo()}else if(l==='y'){ev.preventDefault();redoIt()}else if(l==='d'){ev.preventDefault();dup()}else if(l==='a'){ev.preventDefault();setTool('select');selectMany(doc.els.map(e=>e.id))}
+  if(mod){const l=k.toLowerCase();if(l==='z'){ev.preventDefault();ev.shiftKey?redoIt():undo()}else if(l==='y'){ev.preventDefault();redoIt()}else if(l==='d'){ev.preventDefault();dup()}else if(l==='a'){ev.preventDefault();setTool('select');selectMany(doc.els.map(e=>e.id))}else if(l==='g'){ev.preventDefault();ev.shiftKey?ungroupSel():groupSel()}
     else if(k==='ArrowUp'||k==='ArrowDown'){ev.preventDefault();zMove(k==='ArrowUp'?(ev.shiftKey?'top':'up'):(ev.shiftKey?'bottom':'down'));renderPanel()}return}
   if(k===' '){ev.preventDefault();spaceDown=true;stage.classList.add('grab');return}
   if((k==='Delete'||k==='Backspace')&&(sel||multi)){ev.preventDefault();del();return}
   if(k==='Escape'){select(null);setTool('select');return}
   if(k==='Tab'&&sel){ev.preventDefault();const e=byId(sel);if(e&&(e.tl||e.tla))addEvent(sel);else addChild(sel);return}
-  if(k==='F2'&&sel){const e=byId(sel);if(!['frame','img','line'].includes(e.t)){ev.preventDefault();startEdit(sel)}return}
-  if(k==='Enter'&&sel){const e=byId(sel);if(e.t!=='line'&&e.t!=='frame'&&isMM(sel)){ev.preventDefault();addSibling(sel);return}if(!['frame','img','line'].includes(e.t)){ev.preventDefault();startEdit(sel)}return}
+  if(k==='F2'&&sel){const e=byId(sel);if(!['frame','img','line','chart'].includes(e.t)){ev.preventDefault();startEdit(sel)}return}
+  if(k==='Enter'&&sel){const e=byId(sel);if(e.t!=='line'&&e.t!=='frame'&&isMM(sel)){ev.preventDefault();addSibling(sel);return}if(!['frame','img','line','chart'].includes(e.t)){ev.preventDefault();startEdit(sel)}return}
   if(!sel&&multi&&k.startsWith('Arrow')){ev.preventDefault();const st=(ev.shiftKey?20:2)/view.s,dx=k==='ArrowLeft'?-st:k==='ArrowRight'?st:0,dy=k==='ArrowUp'?-st:k==='ArrowDown'?st:0;snap();multi.forEach(id=>nudge(byId(id),dx,dy));renderAll();return}
   if(sel&&k.startsWith('Arrow')){ev.preventDefault();const e=byId(sel),st=(ev.shiftKey?20:2)/view.s;snap();nudge(e,k==='ArrowLeft'?-st:k==='ArrowRight'?st:0,k==='ArrowUp'?-st:k==='ArrowDown'?st:0);renderAll();return}
   if(k==='0'){fly(bbox(),.05,700);return}
   if(k==='Home'){ev.preventDefault();goHome();return}
-  const t={v:'select',t:'text',r:'rect',e:'ellipse',d:'tri',p:'arrow',a:'frame',i:'img',l:'line',k:'conn',z:'tl'}[k.toLowerCase()];if(t)setTool(t);
+  const t={v:'select',t:'text',r:'rect',e:'ellipse',d:'tri',p:'arrow',a:'frame',i:'img',l:'line',k:'conn',z:'tl',c:'chart'}[k.toLowerCase()];if(t)setTool(t);
 });
 addEventListener('keyup',ev=>{if(ev.key===' '){spaceDown=false;stage.classList.remove('grab')}});
 
@@ -1093,7 +1119,7 @@ function renderPanel(){renderPanel0();tr(panel)}
 function renderPanel0(){
   const e=sel&&byId(sel);
   if(!e&&multi){panel.innerHTML=`<h3>Auswahl</h3><p class="hint"><b>${multi.length}</b> Elemente ausgewählt. Ziehen verschiebt alle gemeinsam, Pfeiltasten schieben sie (mit <kbd>Umschalt</kbd> weiter), <kbd>Entf</kbd> löscht, <kbd>Strg</kbd>+<kbd>D</kbd> dupliziert. <kbd>Umschalt</kbd>+Klick nimmt ein Element dazu oder heraus, <kbd>Esc</kbd> hebt die Auswahl auf.</p>
-    ${arrHTML()}<div class="grp"><button data-act="dup">Duplizieren</button><button data-act="del" class="danger">Löschen</button></div>`;return}
+    ${multiTools(multi)}${arrHTML()}<div class="grp"><button data-act="dup">Duplizieren</button><button data-act="del" class="danger">Löschen</button></div>`;return}
   if(!e){panel.innerHTML=`<h3>Präsentation</h3>
     <div class="row"><span>Hintergrund</span><input type="color" data-doc="bg" value="${hex(doc.bg)}" aria-label="Hintergrund"></div>${swRow('bg',BGS)}
     <p class="hint" style="margin-top:-4px">Schwarz, Grau und Weiß bei Schrift und Linien passen sich dem Hintergrund an.</p>
@@ -1125,6 +1151,7 @@ function renderPanel0(){
     ${e.fv?colorRow('Farbe','fc',e.fc,e.fv==='fill'?BGS:SW):''}`}
   if(SHAPES.includes(e.t)){h+=colorRow('Füllung','fill',e.fill)+`<label class="row"><span>Keine Füllung</span><input type="checkbox" data-k="nofill" ${e.fill==='transparent'?'checked':''}></label>`+colorRow('Rand','stroke',e.stroke)+range('Randbreite','sw',m/6,e.sw)+(e.t==='rect'?range('Ecken','r',m/2,e.r):'')}
   if(e.t==='img')h+=range('Ecken','r',m/2,e.r);
+  if(e.t==='chart')h+=chartPanel(e);
   if(e.t==='line'){const nm=id=>{const x=byId(id);return x?'„'+esc((x.text||'').trim().split('\n')[0].slice(0,24)||T(NAMES[x.t]))+'“':''},con=[e.from,e.to].filter(Boolean).map(nm);
     h+=colorRow('Farbe','stroke',e.stroke)+range('Linienbreite','sw',Math.max(e.sw*4,24/view.s),e.sw)+
     `<label class="row"><span>Pfeilspitzen</span><select data-k="head">${[['none','keine'],['end','am Ende'],['start','am Anfang'],['both','beide']].map(([v,l])=>`<option value="${v}" ${e.head===v?'selected':''}>${l}</option>`).join('')}</select></label>
@@ -1134,35 +1161,199 @@ function renderPanel0(){
     ${e.pts&&e.pts.length?'<button class="wide" data-act="clearpts">Alle Knickpunkte entfernen</button>':''}`+
     (con.length?`<p class="hint">${T('Verbunden mit {c}. Verschiebst du eine Form, wandert die Linie mit.',{c:con.join(T(' und '))})}</p><button class="wide" data-act="detach">Verbindung lösen</button>`
       :'<p class="hint">Zieh einen Endpunkt auf eine Form, um sie zu verbinden. Umschalt rastet in 45°-Schritten ein.</p>')}
-  if(e.t==='text'||SHAPES.includes(e.t)){const al=a=>e.align===a?'on':'';
+  if(e.t==='text'||SHAPES.includes(e.t)||e.t==='chart'){const al=a=>e.align===a?'on':'';
     h+=`<h3>Text</h3>`+colorRow('Textfarbe','color',e.color)+`
     <div class="row"><span>Größe</span><div class="grp"><button data-act="fs-" title="Kleiner">A−</button><button data-act="fs+" title="Größer">A+</button></div></div>
     <div class="row"><span>Stil</span><div class="grp"><button data-act="bold" class="${e.bold?'on':''}" title="Fett"><b>F</b></button><button data-act="al-left" class="${al('left')}">links</button><button data-act="al-center" class="${al('center')}">Mitte</button><button data-act="al-right" class="${al('right')}">rechts</button></div></div>
     <label class="row"><span>Schrift</span><select data-k="font">${[['sans','Segoe UI'],['serif','Georgia'],['hand','Handschrift'],['mono','Schreibmaschine']].map(([v,l])=>`<option value="${v}" ${e.font===v?'selected':''}>${l}</option>`).join('')}</select></label>
-    <p class="hint">${e.tl?'Doppelklick oder Enter bearbeitet den Text.':isMM(e.id)?'Mindmap: <kbd>Tab</kbd> Unterpunkt, <kbd>Enter</kbd> nächster Punkt, <kbd>F2</kbd> oder Doppelklick bearbeitet. Verschieben nimmt den Ast mit, mit <kbd>Alt</kbd> nur diesen Punkt.':'Doppelklick oder Enter, um den Text zu bearbeiten. <kbd>Tab</kbd> startet eine Mindmap mit einem Unterpunkt.'}</p>`}
+    ${e.t==='chart'?'':`<p class="hint">${e.tl?'Doppelklick oder Enter bearbeitet den Text.':isMM(e.id)?'Mindmap: <kbd>Tab</kbd> Unterpunkt, <kbd>Enter</kbd> nächster Punkt, <kbd>F2</kbd> oder Doppelklick bearbeitet. Verschieben nimmt den Ast mit, mit <kbd>Alt</kbd> nur diesen Punkt.':'Doppelklick oder Enter, um den Text zu bearbeiten. <kbd>Tab</kbd> startet eine Mindmap mit einem Unterpunkt.'}</p>`}`}
   if(e.t!=='frame'){h+=`<h3>In der Präsentation</h3><label class="row"><span>Erscheint</span><select data-k="ap">${[['','sofort'],['fade','per Klick: einblenden'],['up','per Klick: von unten'],['zoom','per Klick: heranzoomen']].map(([v,l])=>`<option value="${v}" ${e.ap===v?'selected':''}>${l}</option>`).join('')}</select></label>
     ${e.ap?`<p class="hint">Die Nummer am Element zeigt die Klick-Reihenfolge innerhalb seiner Ansicht.${isMM(e.id)?' Unterpunkte und Verbindungen erscheinen mit diesem Punkt, außer sie haben einen eigenen, späteren Klick.':' Verbundene Linien erscheinen mit.'}</p>`:''}`}
+  if(grpIds(e))h+=`<h3>Gruppe</h3><p class="hint">Teil einer Gruppe. Ein Klick auf ein anderes Element der Gruppe wählt wieder alle.</p><div class="grp"><button data-act="g-sel">Ganze Gruppe auswählen</button><button data-act="g-out">Aus der Gruppe lösen</button></div>`;
   h+=arrHTML()+`<div class="grp"><button data-act="hide">${e.hide?'Einblenden':'Ausblenden'}</button><button data-act="dup">Duplizieren</button><button data-act="del" class="danger">Löschen</button></div>`;
   panel.innerHTML=h;
 }
+panel.addEventListener('paste',ev=>{const t=ev.target;if(t.dataset.cdl==null)return;const e=byId(sel);if(!e||e.t!=='chart')return;const rows=chartRows(ev.clipboardData?.getData('text/plain')||'');
+  if(rows.length<2)return;ev.preventDefault();snap();e.cd=rows;renderAll();renderPanel();toast(T('{n} Werte übernommen',{n:rows.length}))});
 panel.addEventListener('focusin',()=>pSnap=false);panel.addEventListener('pointerdown',()=>pSnap=false);
 panel.addEventListener('input',ev=>{const t=ev.target;
+  {const ci=t.dataset.cdl??t.dataset.cdv??t.dataset.cdc;if(ci!=null){const e=byId(sel),r=e&&e.cd&&e.cd[+ci];if(!r)return;
+    if(t.dataset.cdv!=null){if(t.value===''||!isFinite(+t.value))return;if(!pSnap){snap();pSnap=true}r.v=+t.value}else{if(!pSnap){snap();pSnap=true}if(t.dataset.cdl!=null)r.l=t.value;else r.c=t.value}renderAll();return}}
   if(t.dataset.doc){if(!pSnap){snap();pSnap=true}doc[t.dataset.doc]=t.value;renderAll();return}
   if(t.dataset.g)return;const k=t.dataset.k;if(!k)return;if(k==='fv'){setFrameVis(t.value);return}if(k==='curve'){const e=byId(sel);if(!e)return;snap();if(e.pts&&e.pts.length)e.sharp=!t.checked;else e.curve=t.checked;delete e.bend;renderAll();return}if(k==='ar'){setFrameAr(t.value);return}if(k==='nofill'){setProp('fill',t.checked?'transparent':'#ffd666');renderPanel();return}
   if(t.type==='number'){if(t.value===''||!isFinite(+t.value))return;const v=Math.max(0,+t.value),r=t.parentNode.querySelector('input[type=range]');if(r){if(v>+r.max)r.max=v;r.value=v}setProp(k,v);return}
   if(t.type==='range'){const n=t.parentNode.querySelector('.num');if(n)n.value=R1(t.value)}
   setProp(k,t.type==='range'?+t.value:t.type==='checkbox'?t.checked:t.value)});
-panel.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.lang){setLang(t.value);return}if(t.dataset.g){applyGeo(t.dataset.g,parseFloat(t.value));return}if(t.dataset.k==='ap')renderPanel()});
+panel.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.lang){setLang(t.value);return}if(t.dataset.k==='ck'){renderPanel();return}if(t.dataset.g){applyGeo(t.dataset.g,parseFloat(t.value));return}if(t.dataset.k==='ap')renderPanel()});
 panel.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&(ev.target.dataset.g||ev.target.classList.contains('num')))ev.target.blur()});
 panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const e=byId(sel);
+  if(b.dataset.cdx!=null){if(!e||!e.cd)return;snap();e.cd.splice(+b.dataset.cdx,1);renderAll();renderPanel();return}
   if(b.dataset.sk){pSnap=false;if(b.dataset.sk==='bg'){snap();doc.bg=b.dataset.c;renderAll()}else setProp(b.dataset.sk,b.dataset.c);renderPanel();return}
   const a=b.dataset.act;if(!a)return;pSnap=false;
   const acts={fly:()=>fly(e,.06,900),addpath:()=>{snap();doc.frames.push(e.id);renderAll()},'fs+':()=>setProp('fs',e.fs*1.15),'fs-':()=>setProp('fs',e.fs/1.15),bold:()=>setProp('bold',!e.bold),
     'al-left':()=>setProp('align','left'),'al-center':()=>setProp('align','center'),'al-right':()=>setProp('align','right'),detach:()=>{snap();e.from=e.to=null;renderAll()},clearpts:()=>{snap();delete e.pts;delete e.sharp;renderAll()},lock:()=>{snap();e.lock=!isLocked(e);save()},front:()=>zMove('top'),back:()=>zMove('bottom'),'z-top':()=>zMove('top'),'z-up':()=>zMove('up'),'z-down':()=>zMove('down'),'z-bottom':()=>zMove('bottom'),hide:()=>toggleHide(e.id),dup,del,
+    'cd-add':()=>{snap();const l=e.cd[e.cd.length-1];e.cd.push({l:T('Neu'),v:l?l.v:10,c:CH_PAL[e.cd.length%CH_PAL.length]});renderAll()},
+    grp:groupSel,ungrp:ungroupSel,'xa-l':()=>alignSel('l'),'xa-c':()=>alignSel('c'),'xa-r':()=>alignSel('r'),'xa-t':()=>alignSel('t'),'xa-m':()=>alignSel('m'),'xa-b':()=>alignSel('b'),'xd-h':()=>distSel('h'),'xd-v':()=>distSel('v'),
+    'g-sel':()=>selectMany(grpIds(e)),'g-out':()=>{snap();const g=e.grp;delete e.grp;const rest=doc.els.filter(x=>x.grp===g);if(rest.length<2)rest.forEach(x=>delete x.grp);renderAll()},
     'tl-add':()=>addEvent(e.id),'tl-lay':()=>tlLayout(e.tla?e:byId(e.tl)),'tl-rev':()=>tlReveal(e.tla?e:byId(e.tl)),'tl-frames':()=>tlFrames(e.tla?e:byId(e.tl)),'tl-all':()=>select(e.tl),
     ai:()=>{copyText(AI_PROMPT[LANG]).then(ok=>toast(ok?T('Anleitung kopiert – in ChatGPT oder Claude einfügen, Thema ergänzen, Antwort kopieren und hier mit Strg+V einfügen.'):T('Kopieren nicht möglich. Die Anleitung steht in FORMAT.md im GitHub-Projekt.'),ok?7000:5000))},
     newdoc:()=>{if(dirty&&!confirm(T('Neue Präsentation beginnen? Nicht gespeicherte Änderungen gehen verloren.')))return;load({title:T('Neue Präsentation'),els:[],frames:[]});fileHandle=null;dirty=false}};
   (acts[a]||(()=>{}))();if(a!=='fly')renderPanel()});
+
+/* ---------- Diagramme: Säulen, Balken, Kreis, Ring, Fortschritt ---------- */
+const CH_PAL=['#2f5cff','#ff8a7a','#ffd666','#8fe3b0','#c9a7ff','#7cc4ff','#ffb46b','#1b1c20'];
+const CH_KINDS=[['col','Säulen'],['bar','Balken'],['pie','Kreis'],['donut','Ring'],['prog','Fortschritt']];
+const chartDefaults=()=>({ck:'col',cd:[{l:'A',v:40,c:CH_PAL[0]},{l:'B',v:65,c:CH_PAL[1]},{l:'C',v:30,c:CH_PAL[2]},{l:'D',v:80,c:CH_PAL[3]}],cv:true,cl:true,cp:false,cu:'',cmax:100});
+const chNum=v=>(Math.round(v*100)/100).toLocaleString(LANG==='en'?'en-US':'de-DE');
+const f2=v=>(+v).toFixed(2).replace(/\.?0+$/,'');
+const twOf=(t,fs)=>String(t).length*fs*.56;
+function chartSVG(e){
+  const w=e.w,h=e.h,fs=e.fs,ink=e.color,ff=(FONTS[e.font]||FONTS.sans).replace(/"/g,"'"),fw=e.bold?700:400,on=c=>(lumOf(c)??0)>.42?'#1b1c20':'#ffffff';
+  const d=(e.cd||[]).filter(x=>x&&isFinite(+x.v)).map((x,i)=>({l:String(x.l??''),v:+x.v,c:x.c||CH_PAL[i%CH_PAL.length]}));
+  const sum=d.reduce((a,x)=>a+Math.max(0,x.v),0),pc=e.cp&&['pie','donut'].includes(e.ck),val=x=>pc&&sum?Math.round(Math.max(0,x.v)/sum*100)+' %':chNum(x.v)+(e.cu||'');
+  const tx=(x,y,t,o={})=>`<text x="${f2(x)}" y="${f2(y)}" font-size="${f2(o.fs||fs)}" fill="${o.fill||ink}" text-anchor="${o.a||'middle'}" dominant-baseline="central" font-weight="${o.w||fw}"${o.op?` opacity="${o.op}"`:''}>${esc(t)}</text>`;
+  let s=`<svg class="sh" viewBox="0 0 ${f2(w)} ${f2(h)}" style="font-family:${ff}" aria-hidden="true">`;
+  const end=()=>s+'</svg>';
+  if(!d.length)return s+tx(w/2,h/2,T('Keine Daten'),{op:.5})+end();
+  const labels=e.cl!==false,vals=e.cv!==false;
+  if(e.ck==='col'){const n=d.length,top=vals?fs*1.6:fs*.3,bot=(labels?fs*1.9:fs*.3)+(vals&&d.some(x=>x.v<0)?fs*1.5:0),vmax=Math.max(0,...d.map(x=>x.v)),vmin=Math.min(0,...d.map(x=>x.v)),rg=(vmax-vmin)||1,ph=Math.max(1,h-top-bot),y0=top+ph*vmax/rg,slot=w/n,bw=slot*.64;
+    d.forEach((x,i)=>{const bx=i*slot+(slot-bw)/2,bh=ph*Math.abs(x.v)/rg,up=x.v>=0,by=up?y0-bh:y0,r=Math.min(bw*.14,bh/2,fs*.4);
+      s+=up?`<path d="M${f2(bx)} ${f2(y0)}V${f2(by+r)}Q${f2(bx)} ${f2(by)} ${f2(bx+r)} ${f2(by)}H${f2(bx+bw-r)}Q${f2(bx+bw)} ${f2(by)} ${f2(bx+bw)} ${f2(by+r)}V${f2(y0)}Z" fill="${x.c}"/>`
+        :`<path d="M${f2(bx)} ${f2(y0)}V${f2(y0+bh-r)}Q${f2(bx)} ${f2(y0+bh)} ${f2(bx+r)} ${f2(y0+bh)}H${f2(bx+bw-r)}Q${f2(bx+bw)} ${f2(y0+bh)} ${f2(bx+bw)} ${f2(y0+bh-r)}V${f2(y0)}Z" fill="${x.c}"/>`;
+      const vt=val(x),vf=Math.min(fs,slot*.95/Math.max(1,vt.length*.56));
+      if(vals)s+=tx(bx+bw/2,up?by-fs*.8:by+bh+fs*.8,vt,{fs:vf,w:700});
+      if(labels)s+=tx(bx+bw/2,h-bot/2,x.l,{fs:Math.min(fs,slot*.95/Math.max(1,x.l.length*.56))})});
+    s+=`<path d="M0 ${f2(y0)}H${f2(w)}" stroke="${ink}" stroke-opacity=".3" stroke-width="${f2(Math.max(1,fs*.06))}"/>`;return end()}
+  if(e.ck==='bar'){const n=d.length,lw=labels?Math.min(w*.4,Math.max(...d.map(x=>twOf(x.l,fs)))+fs*.6):0,vw=vals?Math.min(w*.3,Math.max(...d.map(x=>twOf(val(x),fs)))+fs*.6):fs*.2;
+    const vmax=Math.max(0,...d.map(x=>x.v)),vmin=Math.min(0,...d.map(x=>x.v)),rg=(vmax-vmin)||1,pw=Math.max(1,w-lw-vw),x0=lw+pw*(-vmin)/rg,slot=h/n,bh=slot*.64;
+    d.forEach((x,i)=>{const by=i*slot+(slot-bh)/2,bl=pw*Math.abs(x.v)/rg,rt=x.v>=0,bx=rt?x0:x0-bl,r=Math.min(bh*.18,bl/2,fs*.4),ex=bx+bl;
+      s+=rt?`<path d="M${f2(bx)} ${f2(by)}H${f2(ex-r)}Q${f2(ex)} ${f2(by)} ${f2(ex)} ${f2(by+r)}V${f2(by+bh-r)}Q${f2(ex)} ${f2(by+bh)} ${f2(ex-r)} ${f2(by+bh)}H${f2(bx)}Z" fill="${x.c}"/>`
+        :`<path d="M${f2(ex)} ${f2(by)}H${f2(bx+r)}Q${f2(bx)} ${f2(by)} ${f2(bx)} ${f2(by+r)}V${f2(by+bh-r)}Q${f2(bx)} ${f2(by+bh)} ${f2(bx+r)} ${f2(by+bh)}H${f2(ex)}Z" fill="${x.c}"/>`;
+      const lf=Math.min(fs,bh*1.1);
+      if(labels)s+=tx(lw-fs*.4,by+bh/2,x.l,{a:'end',fs:lf});
+      if(vals)s+=tx(rt?ex+fs*.35:bx-fs*.35,by+bh/2,val(x),{a:rt?'start':'end',fs:lf,w:700})});
+    s+=`<path d="M${f2(x0)} 0V${f2(h)}" stroke="${ink}" stroke-opacity=".3" stroke-width="${f2(Math.max(1,fs*.06))}"/>`;return end()}
+  if(e.ck==='prog'){const x=d[0],mx=+e.cmax||100,p=Math.max(0,Math.min(1,x.v/mx)),lb=labels&&x.l,R=Math.max(4,Math.min(w,h-(lb?fs*2:0))/2),sw=R*.2,rr=R-sw/2,cx=w/2,cy=R;
+    const a=-Math.PI/2+p*2*Math.PI,big=p>.5?1:0,px=cx+rr*Math.cos(a),py=cy+rr*Math.sin(a);
+    s+=`<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(rr)}" fill="none" stroke="${ink}" stroke-opacity=".12" stroke-width="${f2(sw)}"/>`;
+    if(p>=.9999)s+=`<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(rr)}" fill="none" stroke="${x.c}" stroke-width="${f2(sw)}"/>`;
+    else if(p>0)s+=`<path d="M${f2(cx)} ${f2(cy-rr)}A${f2(rr)} ${f2(rr)} 0 ${big} 1 ${f2(px)} ${f2(py)}" fill="none" stroke="${x.c}" stroke-width="${f2(sw)}" stroke-linecap="round"/>`;
+    const ct=e.cp?Math.round(p*100)+' %':chNum(x.v)+(e.cu||'');s+=tx(cx,cy,ct,{fs:Math.min(R*.5,(rr*1.5)/Math.max(1,ct.length*.56)),w:700});
+    if(lb)s+=tx(cx,cy+R+fs*1.05,x.l);return end()}
+  /* Kreis und Ring mit Legende rechts (breit) oder unten (hoch) */
+  const items=labels?d:[],side=w>=h*1.2,lh=fs*1.5,legW=items.length?Math.max(...items.map(x=>twOf(x.l,fs)))+fs*1.6:0,legH=items.length*lh;
+  let R,cx,cy,lx,ly;
+  if(!items.length){R=Math.min(w,h)/2;cx=w/2;cy=h/2}
+  else if(side){R=Math.max(4,Math.min(w-legW-fs*1.2,h)/2);const ox=Math.max(0,(w-(2*R+fs*1.2+legW))/2);cx=ox+R;cy=h/2;lx=ox+2*R+fs*1.2;ly=h/2-legH/2+lh/2}
+  else{R=Math.max(4,Math.min(w,h-legH-fs*.6)/2);cx=w/2;cy=R;lx=Math.max(0,(w-legW)/2);ly=2*R+fs*.6+lh/2}
+  const ri=e.ck==='donut'?R*.58:0;let a0=-Math.PI/2;
+  const pt=(r,a)=>`${f2(cx+r*Math.cos(a))} ${f2(cy+r*Math.sin(a))}`;
+  d.forEach(x=>{const v=Math.max(0,x.v);if(!v||!sum)return;const da=v/sum*2*Math.PI,a1=a0+da,lg=da>Math.PI?1:0;
+    if(da>=2*Math.PI-1e-6)s+=ri?`<path d="M${pt(R,0)}A${f2(R)} ${f2(R)} 0 1 1 ${pt(R,Math.PI)}A${f2(R)} ${f2(R)} 0 1 1 ${pt(R,0)}M${pt(ri,0)}A${f2(ri)} ${f2(ri)} 0 1 0 ${pt(ri,Math.PI)}A${f2(ri)} ${f2(ri)} 0 1 0 ${pt(ri,0)}Z" fill="${x.c}" fill-rule="evenodd"/>`:`<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(R)}" fill="${x.c}"/>`;
+    else s+=ri?`<path d="M${pt(R,a0)}A${f2(R)} ${f2(R)} 0 ${lg} 1 ${pt(R,a1)}L${pt(ri,a1)}A${f2(ri)} ${f2(ri)} 0 ${lg} 0 ${pt(ri,a0)}Z" fill="${x.c}" stroke="${doc.bg}" stroke-width="${f2(R*.015)}"/>`
+      :`<path d="M${f2(cx)} ${f2(cy)}L${pt(R,a0)}A${f2(R)} ${f2(R)} 0 ${lg} 1 ${pt(R,a1)}Z" fill="${x.c}" stroke="${doc.bg}" stroke-width="${f2(R*.015)}"/>`;
+    const vt=val(x),rm=ri?(R+ri)/2:R*.62,am=a0+da/2,vf=Math.min(fs,(ri?R-ri:R*.5)*.7);
+    if(vals&&da*rm>twOf(vt,vf)*.9)s+=tx(cx+rm*Math.cos(am),cy+rm*Math.sin(am),vt,{fs:vf,fill:on(x.c),w:700});
+    a0=a1});
+  if(ri&&vals&&!pc&&sum)s+=tx(cx,cy,chNum(sum)+(e.cu||''),{fs:Math.min(R*.32,ri*1.5/Math.max(1,(chNum(sum)+(e.cu||'')).length*.56)),w:700});
+  items.forEach((x,i)=>{const y=ly+i*lh;s+=`<rect x="${f2(lx)}" y="${f2(y-fs*.4)}" width="${f2(fs*.8)}" height="${f2(fs*.8)}" rx="${f2(fs*.18)}" fill="${x.c}"/>`+tx(lx+fs*1.2,y,x.l,{a:'start'})});
+  return end()}
+function chartPanel(e){const cd=e.cd||[],pr=e.ck==='prog';
+  return `<label class="row"><span>Art</span><select data-k="ck">${CH_KINDS.map(([v,l])=>`<option value="${v}" ${e.ck===v?'selected':''}>${T(l)}</option>`).join('')}</select></label>
+    <h3>${pr?'Wert':'Daten'}</h3><div class="cdata">${cd.map((x,i)=>pr&&i>0?'':`<div class="crow"><input data-cdl="${i}" value="${esc(x.l)}" placeholder="${esc(T('Beschriftung'))}" aria-label="${esc(T('Beschriftung'))}"><input type="number" step="any" data-cdv="${i}" value="${x.v}" aria-label="${esc(T('Wert'))}"><input type="color" data-cdc="${i}" value="${hex(x.c)}" aria-label="${esc(T('Farbe'))}">${pr?'':`<button data-cdx="${i}" title="${esc(T('Wert entfernen'))}" aria-label="${esc(T('Wert entfernen'))}">✕</button>`}</div>`).join('')}</div>
+    ${pr?`<div class="row"><span>Maximum</span><input class="num" type="number" step="any" data-k="cmax" value="${e.cmax??100}" style="width:80px"></div><p class="hint">Der Ring zeigt den Wert im Verhältnis zum Maximum, zum Beispiel 72 von 100.</p>`
+      :`<button class="wide" data-act="cd-add">+ Wert</button><p class="hint">Tipp: Eine Tabelle aus Excel (Beschriftung und Wert) lässt sich in ein Beschriftungsfeld einfügen.</p>`}
+    <h3>Anzeigen</h3><label class="row"><span>Werte</span><input type="checkbox" data-k="cv" ${e.cv!==false?'checked':''}></label>
+    <label class="row"><span>${['pie','donut'].includes(e.ck)?'Legende':'Beschriftungen'}</span><input type="checkbox" data-k="cl" ${e.cl!==false?'checked':''}></label>
+    ${['pie','donut','prog'].includes(e.ck)?`<label class="row"><span>Prozent statt Werte</span><input type="checkbox" data-k="cp" ${e.cp?'checked':''}></label>`:''}
+    <div class="row"><span>Einheit</span><input class="num" data-k="cu" value="${esc(e.cu||'')}" placeholder="${esc(T('z. B. %'))}" style="width:90px;text-align:left"></div>`}
+function chartRows(txt){const rows=[];String(txt).split(/\r?\n/).forEach(line=>{const c=line.split(/\t|;/).map(s=>s.trim());if(c.length<2)return;
+    const n=c[1].replace(/\s|%|€|\$/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');if(n===''||!isFinite(+n))return;rows.push({l:c[0],v:+n,c:CH_PAL[rows.length%CH_PAL.length]})});return rows}
+
+/* ---------- Gruppen, Ausrichten, Verteilen ---------- */
+const grpIds=e=>{if(!e||!e.grp)return null;const ids=doc.els.filter(x=>x.grp===e.grp).map(x=>x.id);return ids.length>1?ids:null};
+const selIds=()=>multi?[...multi]:sel?[sel]:[];
+function groupSel(){const ids=selIds();if(ids.length<2){toast(T('Zum Gruppieren mindestens zwei Elemente auswählen'));return}snap();const g='g'+(nid++);
+  ids.forEach(id=>{const e=byId(id);if(e)e.grp=g});renderAll();renderPanel();toast(T('Gruppiert – ein Klick wählt jetzt die ganze Gruppe'))}
+function ungroupSel(){const gs=new Set(selIds().map(byId).filter(e=>e&&e.grp).map(e=>e.grp));if(!gs.size)return;snap();doc.els.forEach(e=>{if(gs.has(e.grp))delete e.grp});renderAll();renderPanel();toast(T('Gruppierung aufgehoben'))}
+/* Einheiten zum Ausrichten: jede Gruppe zählt als ein Block, verbundene Linien wandern von selbst mit */
+function units(ids){const by=new Map(),out=[];ids.map(byId).filter(e=>e&&!(e.t==='line'&&e.from&&e.to)).forEach(e=>{if(e.grp&&grpIds(e)){if(!by.has(e.grp)){const u=[];by.set(e.grp,u);out.push(u)}by.get(e.grp).push(e)}else out.push([e])});
+  return out.map(els=>({els,b:boxOf(els)}))}
+function alignSel(m){const us=units(selIds());if(us.length<2)return;snap();const B=boxOf(us.flatMap(u=>u.els));
+  us.forEach(u=>{const b=u.b,dx=m==='l'?B.x-b.x:m==='c'?B.x+B.w/2-(b.x+b.w/2):m==='r'?B.x+B.w-(b.x+b.w):0,dy=m==='t'?B.y-b.y:m==='m'?B.y+B.h/2-(b.y+b.h/2):m==='b'?B.y+B.h-(b.y+b.h):0;
+    if(dx||dy)u.els.forEach(e=>nudge(e,dx,dy))});renderAll();renderPanel()}
+function distSel(ax){const us=units(selIds());if(us.length<3){toast(T('Zum Verteilen mindestens drei Elemente auswählen'));return}snap();const X=ax==='h',k=X?'x':'y',s=X?'w':'h';
+  us.sort((a,b)=>(a.b[k]+a.b[s]/2)-(b.b[k]+b.b[s]/2));const f=us[0].b,l=us[us.length-1].b,gap=(l[k]+l[s]-f[k]-us.reduce((a,u)=>a+u.b[s],0))/(us.length-1);let pos=f[k];
+  us.forEach(u=>{const dd=pos-u.b[k];if(dd)u.els.forEach(e=>nudge(e,X?dd:0,X?0:dd));pos+=u.b[s]+gap});renderAll();renderPanel()}
+const ALI={l:'<path d="M4 3v18"/><rect x="7" y="6" width="12" height="4" rx="1"/><rect x="7" y="14" width="8" height="4" rx="1"/>',c:'<path d="M12 3v18"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="7.5" y="14" width="9" height="4" rx="1"/>',r:'<path d="M20 3v18"/><rect x="5" y="6" width="12" height="4" rx="1"/><rect x="9" y="14" width="8" height="4" rx="1"/>',
+  t:'<path d="M3 4h18"/><rect x="6" y="7" width="4" height="12" rx="1"/><rect x="14" y="7" width="4" height="8" rx="1"/>',m:'<path d="M3 12h18"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="7.5" width="4" height="9" rx="1"/>',b:'<path d="M3 20h18"/><rect x="6" y="5" width="4" height="12" rx="1"/><rect x="14" y="9" width="4" height="8" rx="1"/>',
+  h:'<path d="M3 4v16M21 4v16"/><rect x="9.5" y="7" width="5" height="10" rx="1"/>',v:'<path d="M4 3h16M4 21h16"/><rect x="7" y="9.5" width="10" height="5" rx="1"/>'};
+const ALN=[['l','Links ausrichten'],['c','Horizontal zentrieren'],['r','Rechts ausrichten'],['t','Oben ausrichten'],['m','Vertikal zentrieren'],['b','Unten ausrichten']];
+function multiTools(ids){const us=units(ids),gs=new Set(ids.map(byId).filter(e=>e&&e.grp).map(e=>e.grp)),g0=grpIds(byId(ids[0])),one=gs.size===1&&g0&&g0.length===ids.length&&ids.every(id=>g0.includes(id));
+  return `<h3>Ausrichten</h3><div class="grp ico">${ALN.map(([m,l])=>`<button data-act="xa-${m}" title="${esc(T(l))}" aria-label="${esc(T(l))}"><svg viewBox="0 0 24 24">${ALI[m]}</svg></button>`).join('')}</div>
+    <div class="grp"><button data-act="xd-h" ${us.length<3?'disabled':''} title="${esc(T('Gleiche Abstände nebeneinander (ab drei Elementen)'))}"><svg viewBox="0 0 24 24" width="18" height="18">${ALI.h}</svg>Waagerecht verteilen</button><button data-act="xd-v" ${us.length<3?'disabled':''} title="${esc(T('Gleiche Abstände untereinander (ab drei Elementen)'))}"><svg viewBox="0 0 24 24" width="18" height="18">${ALI.v}</svg>Senkrecht verteilen</button></div>
+    <h3>Gruppe</h3>${one?`<p class="hint">Diese Elemente sind gruppiert: Ein Klick wählt alle, ein zweiter Klick ein einzelnes.</p><button class="wide" data-act="ungrp">Gruppierung aufheben (Strg+Umschalt+G)</button>`
+      :`<button class="wide" data-act="grp">Gruppieren (Strg+G)</button>${gs.size?'<button class="wide" data-act="ungrp">Gruppierung aufheben (Strg+Umschalt+G)</button>':''}`}`}
+
+/* ---------- Export als PNG oder PDF ---------- */
+const xdlg=$('#xdlg');let xFmt='png';
+function xAreas(){const out=[],seen=new Set();if(selIds().length)out.push({k:'sel',l:T('Auswahl')});
+  doc.frames.forEach((id,i)=>{const f=byId(id);if(!f||seen.has(id))return;seen.add(id);out.push({k:'f:'+id,l:`${T('Ansicht')} ${i+1}: ${frameLabel(f)}`})});
+  doc.els.forEach(f=>{if(f.t==='frame'&&!seen.has(f.id)){seen.add(f.id);out.push({k:'f:'+f.id,l:`${T('Ansicht')} (${T('nicht im Pfad')}): ${frameLabel(f)}`})}});
+  out.push({k:'all',l:T('Alles')});if(doc.frames.length>1)out.push({k:'path',l:T('Alle Ansichten im Pfad – eine PDF-Seite je Ansicht')});return out}
+function xRects(k){if(k==='path')return doc.frames.map(byId).filter(Boolean).map(f=>({x:f.x,y:f.y,w:f.w,h:f.h}));
+  if(k.startsWith('f:')){const f=byId(k.slice(2));return f?[{x:f.x,y:f.y,w:f.w,h:f.h}]:[]}
+  const els=k==='sel'?selIds().map(byId).filter(Boolean):doc.els.filter(e=>e.t!=='frame'&&!e.hide);if(!els.length)return [];
+  const b=k==='sel'?boxOf(els):bbox(),p=Math.max(b.w,b.h)*.04;return [{x:b.x-p,y:b.y-p,w:b.w+2*p,h:b.h+2*p}]}
+const xOver=(e,r)=>{const b=boxOf([e]);return b.x<r.x+r.w&&b.x+b.w>r.x&&b.y<r.y+r.h&&b.y+b.h>r.y};
+/* zeichnet einen Bereich der Leinwand über SVG/foreignObject in ein Canvas – mit denselben Stilen wie auf dem Bildschirm */
+async function renderArea(r,long,bg){const k=Math.min(long/Math.max(r.w,r.h),Math.sqrt(36e6/(r.w*r.h))),W=Math.max(1,Math.round(r.w*k)),H=Math.max(1,Math.round(r.h*k));
+  const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const html=doc.els.filter(e=>!e.hide&&(e.t!=='frame'||e.fv)&&xOver(e,r)).map(e=>nodeHTML(e,'')).join('');
+  const host=document.createElement('div');host.innerHTML=`<div class="xp" style="position:relative;width:${W}px;height:${H}px;overflow:hidden;background:${bg||'transparent'}"><div id="world" style="position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(${k}) translate(${-r.x}px,${-r.y}px);--s:${k}">${html}</div></div>`;
+  const xml=new XMLSerializer().serializeToString(host.firstElementChild);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml"><style>${css}\n.xp .fl,.xp .hd{display:none!important}.xp .el{cursor:default}</style>${xml}</div></foreignObject></svg>`;
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');if(bg){cx.fillStyle=bg;cx.fillRect(0,0,W,H)}cx.drawImage(img,0,0);
+  cv.toDataURL('image/png',.1);/* wirft, falls der Browser das Bild sperrt (z. B. Safari) */return cv}
+function makePdf(pages){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const obj=(i,f)=>{offs[i]=len;push(`${i} 0 obj\n`);f();push('\nendobj\n')},n=pages.length,tot=3+3*n;
+  push('%PDF-1.4\n');obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));obj(2,()=>push(`<< /Type /Pages /Count ${n} /Kids [${pages.map((p,i)=>`${3+3*i} 0 R`).join(' ')}] >>`));
+  pages.forEach((p,i)=>{const a=3+3*i,pw=f2(p.pw),ph=f2(p.ph),c=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+    obj(a,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${a+1} 0 R >> >> /Contents ${a+2} 0 R >>`));
+    obj(a+1,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${p.iw} /Height ${p.ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);push(p.jpg);push('\nendstream')});
+    obj(a+2,()=>push(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`))});
+  const xr=len;push(`xref\n0 ${tot}\n0000000000 65535 f \n`+offs.slice(1,tot).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+  return new Blob(parts,{type:'application/pdf'})}
+const blobOf=(cv,type,q)=>new Promise(res=>cv.toBlob(res,type,q));
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const xName=(ext,suffix)=>(doc.title||T('Präsentation')).replace(/[\\/:*?"<>|]+/g,'_').trim()+(suffix?' – '+suffix.replace(/[\\/:*?"<>|]+/g,'_').slice(0,40):'')+'.'+ext;
+function openExport(){if(editing)stopEdit();const ar=xAreas(),cur=sel&&byId(sel)?.t==='frame'?'f:'+sel:selIds().length?'sel':(ar.find(a=>a.k.startsWith('f:'))||{k:'all'}).k;
+  xdlg.innerHTML=`<div class="xbox"><h3 id="xdT">Exportieren</h3>
+    <div class="row"><span>Format</span><div class="grp" id="xFmt"><button data-f="png">PNG-Bild</button><button data-f="pdf">PDF</button></div></div>
+    <label class="row"><span>Bereich</span><select id="xArea">${ar.map(a=>`<option value="${a.k}" ${a.k===cur?'selected':''}>${esc(a.l)}</option>`).join('')}</select></label>
+    <label class="row"><span>Größe</span><select id="xSize"><option value="1920">${T('Bildschirm (1920 px)')}</option><option value="3508" selected>${T('Druck A4 (3508 px)')}</option><option value="7016">${T('Druck A3 / Poster (7016 px)')}</option></select></label>
+    <label class="row" id="xBgRow"><span>Transparenter Hintergrund</span><input type="checkbox" id="xBg"></label>
+    <p class="hint" id="xHint"></p><div class="xact"><button class="line" id="xCancel">Abbrechen</button><button class="primary" id="xGo">Exportieren</button></div></div>`;
+  tr(xdlg);xdlg.hidden=false;xUpd();$('#xGo').focus()}
+function xUpd(){xdlg.querySelectorAll('#xFmt button').forEach(b=>b.classList.toggle('on',b.dataset.f===xFmt));const a=$('#xArea'),pth=a.querySelector('option[value=path]');
+  if(pth){pth.disabled=xFmt!=='pdf';if(xFmt!=='pdf'&&a.value==='path')a.selectedIndex=0}
+  $('#xBgRow').hidden=xFmt!=='png';const rs=xRects(a.value),L=+$('#xSize').value;
+  if(!rs.length){$('#xHint').textContent=T('Hier gibt es nichts zu exportieren.');return}
+  const r=rs[0],k=L/Math.max(r.w,r.h);$('#xHint').textContent=xFmt==='pdf'?T('{n} Seite(n), Seitengröße wie der Bereich (lange Seite A4).',{n:rs.length}):`${Math.round(r.w*k)} × ${Math.round(r.h*k)} px`}
+function closeExport(){xdlg.hidden=true;xdlg.innerHTML=''}
+async function doExport(){const k=$('#xArea').value,L=+$('#xSize').value,rs=xRects(k),tb=xFmt==='png'&&$('#xBg').checked,lab=$('#xArea').selectedOptions[0]?.textContent||'';
+  if(!rs.length){toast(T('Hier gibt es nichts zu exportieren.'));return}const go=$('#xGo');go.disabled=true;go.textContent=T('Einen Moment …');
+  try{if(xFmt==='png'){const cv=await renderArea(rs[0],L,tb?null:doc.bg);download(await blobOf(cv,'image/png'),xName('png',k==='all'?'':lab))}
+    else{const pages=[];for(const r of rs){const cv=await renderArea(r,L,doc.bg),b=await blobOf(cv,'image/jpeg',.92),s=842/Math.max(r.w,r.h);
+        pages.push({jpg:new Uint8Array(await b.arrayBuffer()),iw:cv.width,ih:cv.height,pw:r.w*s,ph:r.h*s})}
+      download(makePdf(pages),xName('pdf',k==='path'||k==='all'?'':lab))}
+    closeExport();toast(T('Exportiert – die Datei liegt bei deinen Downloads'),3500)}
+  catch(err){console.error(err);go.disabled=false;go.textContent=T('Exportieren');toast(T('Export in diesem Browser nicht möglich. Bitte Edge oder Chrome verwenden.'),5000)}}
+xdlg.addEventListener('click',ev=>{if(ev.target===xdlg){closeExport();return}const b=ev.target.closest('button');if(!b)return;if(b.dataset.f){xFmt=b.dataset.f;xUpd();return}if(b.id==='xCancel')closeExport();else if(b.id==='xGo')doExport()});
+xdlg.addEventListener('change',xUpd);
+xdlg.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();closeExport()}});
+$('#exportBtn').onclick=openExport;
 
 /* ---------- Präsentieren ---------- */
 function applyVis(instant){
