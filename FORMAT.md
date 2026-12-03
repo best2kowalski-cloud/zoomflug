@@ -41,6 +41,7 @@ Elemente (immer "type"; "id" nur, wenn darauf verwiesen wird):
    "progress" zeigt nur den ersten Wert als Ring im Verhältnis zu "max" (Standard 100). Bei "pie"/"donut" zeigt "percent":true Anteile in Prozent.
 
 Erscheinen per Klick: bei Text und Formen "appear":"fade", "up" oder "zoom" (Reihenfolge wie in der Liste), bei Mindmaps "appear":"fade" (Ast für Ast), bei Zeitleisten "reveal":true (Ereignis für Ereignis).
+Präsentationsstil (optional, oben neben "title"): "present":"fly" (Kamera fliegt), "lift" (ganzes Board bleibt stehen, jede Ansicht wird wie eine Karte hochgehoben), "lay" (Ansichten erscheinen groß und werden nacheinander auf das Board gelegt) oder "focus" (Board bleibt stehen, aktuelle Ansicht wird hervorgehoben). Für "lift"/"lay"/"focus" Ansichten nebeneinander statt ineinander anlegen, plus eine Übersicht über alles.
 Farben: Pastelltöne wie #ffd666, #7cc4ff, #ff8a7a, #8fe3b0, #c9a7ff; Schrift #1b1c20. Hintergrund z. B. #ffffff, #f3ecdd oder #d8e7f6. Schriftgrößen: Titel 60–90, Text 24–36.
 
 Thema und Wünsche: 
@@ -81,6 +82,7 @@ Elements (always "type"; "id" only if something refers to it):
    "progress" shows only the first value as a ring relative to "max" (default 100). For "pie"/"donut", "percent":true shows shares in percent.
 
 Appear on click: for text and shapes "appear":"fade", "up" or "zoom" (order as in the list), for mind maps "appear":"fade" (branch by branch), for timelines "reveal":true (event by event).
+Presentation style (optional, next to "title"): "present":"fly" (camera flies), "lift" (whole board stays, each view is lifted like a card), "lay" (views appear large and are laid onto the board one by one) or "focus" (board stays, current view is highlighted). For "lift"/"lay"/"focus" place views side by side rather than nested, plus one overview around everything.
 Colours: pastels such as #ffd666, #7cc4ff, #ff8a7a, #8fe3b0, #c9a7ff; text #1b1c20. Background e.g. #ffffff, #f3ecdd or #d8e7f6. Font sizes: titles 60–90, text 24–36.
 
 Topic and wishes: 
