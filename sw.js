@@ -1,6 +1,6 @@
 // Zoomflug Service Worker: lädt online immer die neueste Version
 // und fällt offline auf die zuletzt gespeicherte Kopie zurück.
-const CACHE = 'zoomflug-v3';
+const CACHE = 'zoomflug-v4';
 const SHELL = [
   './',
   './index.html',
