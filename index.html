@@ -185,12 +185,12 @@ body.pres #pbar:hover{opacity:1}
 #pc{padding:0 6px;font-variant-numeric:tabular-nums}
 .ap{transition:opacity .6s ease,translate .6s cubic-bezier(.2,.7,.2,1),scale .6s cubic-bezier(.2,.7,.2,1)}
 .ap.hid{opacity:0;pointer-events:none}
-.ap.up.hid{translate:0 calc(50px / var(--s))}
-.ap.zoom.hid{scale:.5}
+.ap.ap-up.hid{translate:0 calc(50px / var(--s))}
+.ap.ap-zoom.hid{scale:.5}
 .el.hid{opacity:0;pointer-events:none}
 body.pres .el:not(.ap){transition:opacity .6s ease}
 .noanim .ap,.noanim .el{transition:none!important}
-@media (prefers-reduced-motion:reduce){.ap{transition:opacity .2s}.ap.up.hid{translate:none}.ap.zoom.hid{scale:none}}
+@media (prefers-reduced-motion:reduce){.ap{transition:opacity .2s}.ap.ap-up.hid{translate:none}.ap.ap-zoom.hid{scale:none}}
 @media (max-width:900px){body{grid-template-columns:0 minmax(0,1fr) 240px}aside{display:none}#title{width:140px}.brand{display:none}}
 /* rechte Seitenleiste eingeklappt */
 body.nopanel:not(.pres){grid-template-columns:220px minmax(0,1fr) 0}body.nopanel #panel{display:none}
@@ -624,7 +624,7 @@ function themed(e){if(e.t==='frame'){if(e.fv!=='line')return e;const b=backOf(e)
   v.color=adapt(e.color,e.t!=='text'&&e.fill&&e.fill!=='transparent'?e.fill:back);return v}
 function nodeHTML0(e,badge){
   const pos=`left:${e.x}px;top:${e.y}px;width:${e.w}px;`+(e.t==='text'?'':`height:${e.h}px;`)+(e.rot&&e.t!=='frame'?`rotate:${e.rot}deg;`:'');
-  const b=badge?` data-ap="${esc(badge)}"`:'';const ap=e.ap?` ap ${e.ap}`:'';
+  const b=badge?` data-ap="${esc(badge)}"`:'';const ap=e.ap?` ap ap-${e.ap}`:'';
   if(e.t==='line')return lineHTML(e,b,ap);
   if(e.t==='frame'){const u=Math.min(e.w,e.h),fv=e.fv==='line'?`<div class="fv" style="border:${(u*.008).toFixed(2)}px solid ${e.fc};border-radius:${(u*.03).toFixed(2)}px"></div>`:e.fv==='fill'?`<div class="fv" style="background:${e.fc};border-radius:${(u*.04).toFixed(2)}px"></div>`:'';
     return `<div class="el frame" data-id="${e.id}" style="${pos}">${fv}<span class="fl">${esc(badge||'')}</span></div>`}
