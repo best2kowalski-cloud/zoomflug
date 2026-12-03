@@ -621,7 +621,8 @@ function ipList(){return ipRes.filter(n=>{const pal=ipSets[n.split(':')[0]]?.pal
 function ipRender(more){const L=ipList();if(!L.length){ipMsg(T('Nichts gefunden. Versuch einen englischen Begriff.'));return}
   const from=more?ipShown:0,to=Math.min(L.length,from+96),slice=L.slice(from,to),html=slice.map(n=>{const [pf,nm]=n.split(':'),s=ipSets[pf]||{};
     return `<button data-ic="${esc(n)}" title="${esc(nm)} · ${esc(s.name||pf)}${s.license?.title?' · '+esc(s.license.title):''}" aria-label="${esc(nm)}"><img alt=""></button>`}).join('');
-  const id=ipReq;icLoad(slice).then(()=>{if(id!==ipReq)return;slice.forEach(n=>{const b=ipGrid.querySelector(`[data-ic="${CSS.escape(n)}"] img`),svg=icCache[n];if(b&&svg)b.src=iconURL({svg,ic:'#1b1c20'});else if(b)b.closest('button').remove()})});
+  /* Vorschau in der Schriftfarbe der Oberfläche – im dunklen Modus hell */
+  const id=ipReq,ink=(c=>c?'#'+c.slice(0,3).map(v=>(+v).toString(16).padStart(2,'0')).join(''):'#1b1c20')((getComputedStyle(ipQ).color.match(/\d+(\.\d+)?/g)||null));icLoad(slice).then(()=>{if(id!==ipReq)return;slice.forEach(n=>{const b=ipGrid.querySelector(`[data-ic="${CSS.escape(n)}"] img`),svg=icCache[n];if(b&&svg)b.src=iconURL({svg,ic:ink});else if(b)b.closest('button').remove()})});
   if(more)ipGrid.insertAdjacentHTML('beforeend',html);else{ipGrid.innerHTML=html;ipGrid.scrollTop=0}ipShown=to;
   $('#ipMore').hidden=ipShown>=L.length;$('#ipInfo').textContent=T('{n} von {m}',{n:ipShown,m:L.length})}
 ipQ.addEventListener('input',()=>{clearTimeout(ipT);ipT=setTimeout(ipSearch,350)});
