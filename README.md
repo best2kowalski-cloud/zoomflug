@@ -25,7 +25,6 @@ Rechts auf **✨ Mit KI erstellen** klicken (nichts ausgewählt): Das kopiert ei
 - **Verbindungen wie in draw.io:** Linie oder Verbindungspfeil von Form zu Form ziehen; die Verbindung bleibt hängen, wenn du die Formen verschiebst. Pfeilspitzen (Ende, Anfang, beide) und gestrichelte Linien wählbar
 - **Drehen:** Formen, Texte und Bilder über den runden Griff über der Auswahl drehen (Umschalt: 15°-Schritte, bei 0°/90°/180°/270° rastet es ein) oder den Winkel eintippen. Verbindungen setzen auch an gedrehten Formen sauber an
 - **Pfeile in Kurven:** Auf einer ausgewählten Linie oder Verbindung sitzen helle Punkte. Zieht man daran, entsteht ein Knickpunkt; mit mehreren Knickpunkten läuft der Pfeil weich durch alle hindurch und ändert unterwegs beliebig oft die Richtung, die Spitze folgt der Kurve. Doppelklick entfernt einen Knickpunkt, „Geschwungen“ abwählen macht Ecken statt Kurven. Knickpunkte rasten waagerecht/senkrecht zu ihren Nachbarn ein
-- **Landkarten** (Werkzeug M): Welt mit allen Ländern, „Israel zur Zeit Jesu“ (Galiläa, Samarien, Judäa … mit biblischen Orten und Bergen) und „Biblische Welt“ (Mittelmeer bis Mesopotamien, Orte von Abraham bis Paulus). Als Vektorgrafik bis ins Detail zoombar. Länder und Landschaften anklicken und einfärben – bei der Weltkarte auch ganze Kontinente –, eigene Orte mit Stecknadel setzen, Namen, Flüsse/Seen, Gebirge, heutige Grenzen und biblische Orte ein- und ausblenden, Land- und Wasserfarbe wählen. Kartendaten: [Natural Earth](https://www.naturalearthdata.com) (gemeinfrei); die biblischen Landschaften sind ungefähre Grenzen. Erzeugt mit `tools/build_maps.py`
 - **Mindmaps:** Form auswählen, Tab legt einen Unterpunkt an, Enter den nächsten Punkt – getippt wird sofort. Hauptäste bekommen eigene Farben, Verbindungen sind geschwungen, und beim Verschieben wandert der ganze Ast mit
 - **Zeitleisten:** Werkzeug Z wählen, klicken oder eine Breite aufziehen, dann Datum tippen, Enter, Ereignis tippen, Enter – und weiter zum nächsten Ereignis. Ereignisse stehen abwechselnd über und unter der Achse, jedes in eigener Farbe. Tab fügt ein Ereignis dazwischen ein, die späteren rücken nach. Per Knopf: gleichmäßig anordnen, Ereignisse nacheinander per Klick zeigen, eine Ansicht pro Ereignis anlegen
 - **Größe ändern wie in PowerPoint:** An einer Kante des Auswahlrahmens ziehen ändert nur Breite oder nur Höhe, an den Eckgriffen beides. Bei Texten ändern die seitlichen Kanten die Zeilenbreite, die Schrift bleibt gleich groß
@@ -50,7 +49,7 @@ Rechts auf **✨ Mit KI erstellen** klicken (nichts ausgewählt): Das kopiert ei
 
 | Taste | Funktion |
 |---|---|
-| V, T, R, E, D, P, L, K, Z, M, I, A | Auswählen, Text, Rechteck, Ellipse, Dreieck, Pfeil, Linie, Verbindung, Zeitleiste, Landkarte, Bild, Ansicht |
+| V, T, R, E, D, P, L, K, Z, I, A | Auswählen, Text, Rechteck, Ellipse, Dreieck, Pfeil, Linie, Verbindung, Zeitleiste, Bild, Ansicht |
 | Umschalt beim Aufziehen einer Form | Symmetrisch: Quadrat, Kreis, gleichmäßiges Dreieck/Pfeil |
 | Umschalt beim Zeichnen einer Linie oder Ziehen eines Endpunkts | In 45°-Schritten einrasten |
 | Pos1 / Haus-Knopf | Übersicht: alles zeigen |
