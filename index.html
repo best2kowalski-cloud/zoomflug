@@ -569,7 +569,8 @@ function bxIds(e){const ax=bxAxisOf(e);if(!ax)return null;if(e.bxa)return [e.id,
   if(e.bxarc||e.bxlbl){const a=e.bxarc?e:byId(e.bxlbl);return [a.id,...(a.bxl?[a.bxl]:[])]}
   const card=e.bxdot?byId(e.bxe):e.bxc?e:null;if(!card)return [e.id];const dot=bxDotOf(card),ids=[card.id];
   doc.els.forEach(x=>{if(x.bxe===card.id)ids.push(x.id);if(x.bxarc&&dot&&(x.from===dot.id||x.to===dot.id)){ids.push(x.id);if(x.bxl)ids.push(x.bxl)}});return ids}
-function bxArcSync(a){const L=a.bxl&&byId(a.bxl);if(L)a.pts=[ctr(L)]}
+function bxArcSync(a){const L=a.bxl&&byId(a.bxl);if(!L)return;const c=ctr(L);
+  if(a.bxsq){const A=byId(a.from),B=byId(a.to);if(A&&B){a.pts=[{x:ctr(A).x,y:c.y},{x:ctr(B).x,y:c.y}];a.sharp=true;return}}a.pts=[c];delete a.sharp}
 function makeBx(x,y,w,small,p){const L=small?stage.clientWidth*.8/view.s:Math.max(w,500/view.s),cw=L*.085,S={cw,ch:cw*.42,fs:cw*.13,dr:L*.006,stem:cw*.5,gy:cw*.18};
   const x0=small?p.x-L/2:x,ay=small?p.y:y+S.ch;snap();
   const ax=newEl('line',0,0,0,0,{stroke:'#1b1c20',sw:S.dr*.4,head:'none',p1:{x:x0,y:ay},p2:{x:x0+L,y:ay},from:null,to:null,bxa:true,bxs:S});
@@ -586,7 +587,8 @@ function bxLayout(ax,quiet){if(!ax)return;const S=ax.bxs,ay=ax.p1.y,x0=Math.min(
   const pos=new Map(cards.map(o=>[o.d&&o.d.id,o.x])),seen=new Map();
   doc.els.filter(a=>a.bxarc&&a.bx===ax.id).forEach(a=>{const xa=pos.get(a.from),xb=pos.get(a.to);if(xa==null||xb==null)return;const k=[a.from,a.to].sort().join(),n=seen.get(k)||0;seen.set(k,n+1);
     const h=Math.min(L*.32,Math.abs(xb-xa)*.42+S.ch*.8)+n*S.ch*.9,mx=(xa+xb)/2,my=ay-bh/2-h,lb=a.bxl&&byId(a.bxl);
-    if(lb){const t=(lb.text||'').trim()||'…',w=Math.max(S.cw*.45,t.length*lb.fs*.62+lb.fs*1.4);lb.w=w;lb.h=lb.fs*2;lb.r=lb.h/2;lb.x=mx-w/2;lb.y=my-lb.h/2;a.pts=[{x:mx,y:my}]}else a.pts=[{x:mx,y:my}]});
+    if(lb){const t=(lb.text||'').trim()||'…',w=Math.max(S.cw*.45,t.length*lb.fs*.62+lb.fs*1.4);lb.w=w;lb.h=lb.fs*2;lb.r=lb.h/2;lb.x=mx-w/2;lb.y=my-lb.h/2}
+    if(a.bxsq){a.pts=[{x:xa,y:my},{x:xb,y:my}];a.sharp=true}else{a.pts=[{x:mx,y:my}];delete a.sharp}});
   if(!quiet)renderAll()}
 function bxAdd(ax,r){const S=ax.bxs,nt=bibNT(r),col=BX_COL[nt?'nt':'at'];
   const old=bxCards(ax).find(c=>bibSame(c.bref,r));if(old)return old;
@@ -599,7 +601,7 @@ function bxAdd(ax,r){const S=ax.bxs,nt=bibNT(r),col=BX_COL[nt?'nt':'at'];
 function bxConnect(a,b,edit=true){const ax=bxAxisOf(a);if(!ax||bxAxisOf(b)!==ax||a===b)return null;const da=bxDotOf(a),db=bxDotOf(b);if(!da||!db)return null;
   const [p,q]=bibPos(a.bref)<=bibPos(b.bref)?[da,db]:[db,da];
   const dup=doc.els.find(x=>x.bxarc&&x.from===p.id&&x.to===q.id);if(dup){if(edit&&dup.bxl){sel=dup.bxl;renderAll();renderPanel();startEdit(dup.bxl,true)}return dup}
-  const S=ax.bxs,arc=newEl('line',0,0,0,0,{stroke:'#ef9f27',sw:S.dr*.6,head:'end',from:p.id,to:q.id,p1:ctr(p),p2:ctr(q),bx:ax.id,bxarc:true});
+  const S=ax.bxs,arc=newEl('line',0,0,0,0,{stroke:'#ef9f27',sw:S.dr*.6,head:'end',from:p.id,to:q.id,p1:ctr(p),p2:ctr(q),bx:ax.id,bxarc:true,bxsq:!!ax.bxsq});
   const lbl=newEl('rect',0,0,S.cw*.5,S.fs*2,{fill:'#ffd666',stroke:'transparent',sw:0,r:S.fs,fs:S.fs*.95,color:'#6e4b00',bold:true,text:'',bx:ax.id,bxlbl:arc.id});arc.bxl=lbl.id;
   doc.els.splice(doc.els.indexOf(ax)+1,0,arc);doc.els.push(lbl);bxLayout(ax,true);
   if(edit){sel=lbl.id;renderAll();renderPanel();startEdit(lbl.id,true)}return arc}
@@ -609,6 +611,8 @@ function bxEdited(e){const ax=bxAxisOf(e);if(!ax)return;
   if(e.bxc){const lines=(e.text||'').split('\n'),r=bibParse(lines[0]);if(r){e.bref=r;lines[0]=bibFmt(r);e.text=lines.join('\n');const col=BX_COL[bibNT(r)?'nt':'at'];
     if(BX_COL.at.concat(BX_COL.nt).includes(String(e.fill).toLowerCase())){e.fill=col[0];e.color=col[2]}const d=bxDotOf(e);if(d){d.fill=col[1];d.stroke=col[2]}}}
   bxLayout(ax,true)}
+/* Form der Bögen: rund oder eckig – für einen Bogen oder die ganze Leiste (gilt dann auch für neue) */
+function bxShape(ax,arc,sq){if(!ax)return;snap();if(arc)arc.bxsq=sq;else{ax.bxsq=sq;doc.els.forEach(a=>{if(a.bxarc&&a.bx===ax.id)a.bxsq=sq})}bxLayout(ax,true);renderAll();renderPanel()}
 function bxReveal(ax){const arcs=doc.els.filter(a=>a.bxarc&&a.bx===ax.id),on=arcs.length&&arcs.every(a=>a.ap);snap();const base=Date.now();
   arcs.forEach((a,i)=>[a,a.bxl&&byId(a.bxl)].filter(Boolean).forEach(x=>{if(on){x.ap='';delete x.apg}else{x.ap='fade';x.ao=base+i;x.apg=a.id}}));renderAll();renderPanel()}
 /* schnelle Eingabe: Stelle tippen, Enter, nächste Stelle … */
@@ -631,6 +635,9 @@ function bxPanelHTML(e,ax){const n=bxCards(ax).length,arcs=doc.els.filter(a=>a.b
   <label class="row stack"><span>Stelle hinzufügen</span><input type="text" data-bxin="1" placeholder="z. B. Jes 9,1"></label>`;
   const card=e.bxc?e:e.bxdot?byId(e.bxe):null;
   if(card){h+=`<button class="wide" data-act="bx-link">Mit anderer Stelle verbinden …</button><h3>Passende Stellen</h3><div class="bxsug" data-card="${card.id}"><p class="hint">Querverweise werden geladen …</p></div>`;setTimeout(bxFillSug,0)}
+  const arc=e.bxarc?e:e.bxlbl?byId(e.bxlbl):null,seg=(on,a,b)=>`<div class="grp"><button data-act="${a}" class="${on?'':'on'}">rund</button><button data-act="${b}" class="${on?'on':''}">eckig</button></div>`;
+  if(arc)h+=`<div class="row"><span>Dieser Bogen</span>${seg(!!arc.bxsq,'bx-one0','bx-one1')}</div>`;
+  h+=`<div class="row"><span>${arc?'Alle Bögen':'Bögen'}</span>${seg(!!ax.bxsq,'bx-sq0','bx-sq1')}</div>`;
   h+=`<button class="wide" data-act="bx-lay">Neu anordnen</button>${arcs.length?`<button class="wide" data-act="bx-rev">${rev?'Alle Verbindungen sofort zeigen':'Verbindungen nacheinander zeigen'}</button>`:''}
   ${e.bxa?'':'<button class="wide" data-act="bx-all">Ganze Leiste auswählen</button>'}`;return h}
 async function bxFillSug(){const box=panel.querySelector('.bxsug');if(!box)return;const card=byId(box.dataset.card);if(!card)return;const X=await bxXrefs();
@@ -1557,7 +1564,9 @@ panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)re
     'cd-add':()=>{snap();const l=e.cd[e.cd.length-1];e.cd.push({l:T('Neu'),v:l?l.v:10,c:CH_PAL[e.cd.length%CH_PAL.length]});renderAll()},
     grp:groupSel,ungrp:ungroupSel,'xa-l':()=>alignSel('l'),'xa-c':()=>alignSel('c'),'xa-r':()=>alignSel('r'),'xa-t':()=>alignSel('t'),'xa-m':()=>alignSel('m'),'xa-b':()=>alignSel('b'),'xd-h':()=>distSel('h'),'xd-v':()=>distSel('v'),
     'g-sel':()=>selectMany(grpIds(e)),'g-out':()=>{snap();const g=e.grp;delete e.grp;const rest=doc.els.filter(x=>x.grp===g);if(rest.length<2)rest.forEach(x=>delete x.grp);renderAll()},
-    'bx-lay':()=>{snap();bxLayout(bxAxisOf(e))},'bx-rev':()=>bxReveal(bxAxisOf(e)),'bx-all':()=>select(bxAxisOf(e).id),'bx-link':()=>bxStartLink(e.bxdot?byId(e.bxe):e),
+    'bx-lay':()=>{snap();bxLayout(bxAxisOf(e))},
+    'bx-sq0':()=>bxShape(bxAxisOf(e),null,false),'bx-sq1':()=>bxShape(bxAxisOf(e),null,true),
+    'bx-one0':()=>bxShape(bxAxisOf(e),e.bxarc?e:byId(e.bxlbl),false),'bx-one1':()=>bxShape(bxAxisOf(e),e.bxarc?e:byId(e.bxlbl),true),'bx-rev':()=>bxReveal(bxAxisOf(e)),'bx-all':()=>select(bxAxisOf(e).id),'bx-link':()=>bxStartLink(e.bxdot?byId(e.bxe):e),
     'tl-add':()=>addEvent(e.id),'tl-lay':()=>tlLayout(e.tla?e:byId(e.tl)),'tl-rev':()=>tlReveal(e.tla?e:byId(e.tl)),'tl-frames':()=>tlFrames(e.tla?e:byId(e.tl)),'tl-all':()=>select(e.tl),
     ai:()=>{copyText(AI_PROMPT[LANG]).then(ok=>toast(ok?T('Anleitung kopiert – in ChatGPT oder Claude einfügen, Thema ergänzen, Antwort kopieren und hier mit Strg+V einfügen.'):T('Kopieren nicht möglich. Die Anleitung steht in FORMAT.md im GitHub-Projekt.'),ok?7000:5000))},
     newdoc:()=>{if(dirty&&!confirm(T('Neue Präsentation beginnen? Nicht gespeicherte Änderungen gehen verloren.')))return;load({title:T('Neue Präsentation'),els:[],frames:[]});fileHandle=null;dirty=false}};
