@@ -273,6 +273,9 @@ body.noaside.nopanel:not(.pres){grid-template-columns:0 minmax(0,1fr) 0}
 @media (max-width:600px){#title,header>.sep{display:none}}#asideBtn.on{color:var(--acc);background:var(--hov)}
 @media (max-width:900px){body.nopanel:not(.pres),body.noaside:not(.pres){grid-template-columns:0 minmax(0,1fr) 0}body.noaside aside{display:flex}}
 #panelBtn{width:38px;padding:0}#panelBtn.on{color:var(--acc);background:var(--hov)}
+/* knapp über der Handy-Breite: Datei-Knöpfe nur als Symbol, damit die Kopfzeile nicht breiter als der Bildschirm wird */
+@media (min-width:901px) and (max-width:1340px){header .lbl{display:none}header .ico-n{display:block;position:static;overflow:hidden}#openBtn,#saveBtn,#exportBtn{width:38px;padding:0;display:grid;place-items:center}#title{width:130px}}
+header{min-width:0;overflow:hidden}
 /* Format im Schwebemenü */
 #ctx .sw1 i{display:block;width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
 #ctx [data-act=pop-color]{position:relative}#ctx [data-act=pop-color] .bar{position:absolute;left:9px;right:9px;bottom:5px;height:3px;border-radius:2px}
