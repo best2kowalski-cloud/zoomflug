@@ -605,7 +605,7 @@ function bxBands(ax,x0,L,ay,bh){const B=()=>({xOf,L});const S=ax.bxs,mode=ax.bxm
           if(from.b<to.b||from.b===to.b&&from.c<=to.c){const t=from.b===to.b?BIB[from.b][0]+' '+from.c+(to.c>from.c?'–'+to.c:''):BIB[from.b][0]+' '+from.c+' – '+BIB[to.b][0]+' '+to.c;
             lbl.push(newEl('text',x+w+gw/2-S.cw*.7,ay+bh*.95,S.cw*1.4,S.fs,{fs:S.fs*.62,color:'#8a8f9c',align:'center',text:t,bx:ax.id,bxband:'lbl'}))}}
         x+=w+(nx?gw:0)});
-      L=x-x0;xOf=r=>{const g0=bibG(r),g=segs.find(s=>g0>=s.g0&&g0<=s.g1)||segs[0],pad=g.w*.08;return g.x+pad+(g.w-2*pad)*Math.max(0,Math.min(1,(g0-g.g0)/Math.max(g.g1-g.g0,1e-6)))}}
+      L=x-x0;xOf=r=>{const g0=bibG(r),g=segs.find(s=>g0>=s.g0&&g0<=s.g1)||segs[0],pad=Math.min(g.w*.45,Math.max(g.w*.08,S.cw*.58));return g.x+pad+(g.w-2*pad)*Math.max(0,Math.min(1,(g0-g.g0)/Math.max(g.g1-g.g0,1e-6)))}}
     /* die Achse ist so lang wie ihre Abschnitte */
     const k=ax.p2.x>=ax.p1.x?'p2':'p1',o=k==='p2'?'p1':'p2';ax[k]={x:ax[o].x+L,y:ax[k].y}}
   /* Bänder ersetzen (sie liegen hinter der Achse) */
@@ -616,7 +616,8 @@ function bxLayout(ax,quiet){if(!ax)return;const S=ax.bxs,ay=ax.p1.y,x0=Math.min(
   const cards=bxCards(ax).map(c=>({c,d:bxDotOf(c),x:xOf(c.bref)})).sort((a,b)=>a.x-b.x),lanes=[];
   /* nah beieinander liegende Stellen bekommen etwas Abstand, damit jeder Punkt zu sehen ist */
   const gapD=S.dr*6;for(let i=1;i<cards.length;i++)if(cards[i].x<cards[i-1].x+gapD)cards[i].x=cards[i-1].x+gapD;for(let i=cards.length-1;i>=0;i--){const lim=x0+L-(cards.length-1-i)*gapD;if(cards[i].x>lim)cards[i].x=lim}
-  cards.forEach(o=>{const w=o.c.w,left=Math.max(x0,Math.min(x0+L-w,o.x-w/2));let ln=lanes.findIndex(r=>r<left-S.gy);if(ln<0){ln=lanes.length;lanes.push(0)}lanes[ln]=left+w;
+  /* Karten stehen immer genau unter ihrem Punkt – sonst wird der Strich schief */
+  cards.forEach(o=>{const w=o.c.w,left=o.x-w/2;let ln=lanes.findIndex(r=>r<left-S.gy);if(ln<0){ln=lanes.length;lanes.push(0)}lanes[ln]=left+w;
     o.c.x=left;o.c.y=ay+bh/2+S.stem+ln*(o.c.h+S.gy);if(o.d){o.d.x=o.x-S.dr*1.6;o.d.y=ay-S.dr*1.6;o.d.w=o.d.h=S.dr*3.2}});
   const pos=new Map(cards.map(o=>[o.d&&o.d.id,o.x])),seen=new Map();
   doc.els.filter(a=>a.bxarc&&a.bx===ax.id).forEach(a=>{const xa=pos.get(a.from),xb=pos.get(a.to);if(xa==null||xb==null)return;const k=[a.from,a.to].sort().join(),n=seen.get(k)||0;seen.set(k,n+1);
