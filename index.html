@@ -468,7 +468,7 @@ function ends(e){const A=e.from&&byId(e.from),B=e.to&&byId(e.to);
 function syncLine(e){const [a,b]=ends(e);e.p1=a;e.p2=b;const all=[a,b,...(e.pts||[])],xs=all.map(q=>q.x),ys=all.map(q=>q.y);e.x=Math.min(...xs);e.y=Math.min(...ys);e.w=Math.max(...xs)-e.x;e.h=Math.max(...ys)-e.y}
 function targetAt(cx,cy,skip){for(const n of document.elementsFromPoint(cx,cy)){const el=n.closest?.('#world .el');if(!el)continue;const e=byId(el.dataset.id);if(e&&e.t!=='line'&&e.t!=='frame'&&e.id!==skip)return e}return null}
 function snap45(o,p){const a=Math.round(Math.atan2(p.y-o.y,p.x-o.x)/(Math.PI/4))*(Math.PI/4),l=Math.hypot(p.x-o.x,p.y-o.y);return {x:o.x+Math.cos(a)*l,y:o.y+Math.sin(a)*l}}
-function refreshLines(ids){doc.els.forEach(l=>{if(l.t==='line'&&(ids.has(l.from)||ids.has(l.to)))rerender(l)})}
+function refreshLines(ids){doc.els.forEach(l=>{if(l.t==='line'&&(ids.has(l.from)||ids.has(l.to)||l.bxl&&ids.has(l.bxl))){if(l.bxarc)bxArcSync(l);rerender(l)}})}
 function hl(e){if(!e){ghost.hidden=true;return}ghost.hidden=false;ghost.style.borderRadius=e.t==='ellipse'?'50%':'';
   Object.assign(ghost.style,{left:e.x*view.s+view.x+'px',top:e.y*view.s+view.y+'px',width:e.w*view.s+'px',height:hOf(e)*view.s+'px'})}
 const snapOf=e=>e.t==='line'?{p1:{...e.p1},p2:{...e.p2},pts:e.pts?e.pts.map(q=>({...q})):null}:{x:e.x,y:e.y};
@@ -569,8 +569,9 @@ function bxIds(e){const ax=bxAxisOf(e);if(!ax)return null;if(e.bxa)return [e.id,
   if(e.bxarc||e.bxlbl){const a=e.bxarc?e:byId(e.bxlbl);return [a.id,...(a.bxl?[a.bxl]:[])]}
   const card=e.bxdot?byId(e.bxe):e.bxc?e:null;if(!card)return [e.id];const dot=bxDotOf(card),ids=[card.id];
   doc.els.forEach(x=>{if(x.bxe===card.id)ids.push(x.id);if(x.bxarc&&dot&&(x.from===dot.id||x.to===dot.id)){ids.push(x.id);if(x.bxl)ids.push(x.bxl)}});return ids}
-function bxArcSync(a){const L=a.bxl&&byId(a.bxl);if(!L)return;const c=ctr(L);
-  if(a.bxsq){const A=byId(a.from),B=byId(a.to);if(A&&B){a.pts=[{x:ctr(A).x,y:c.y},{x:ctr(B).x,y:c.y}];a.sharp=true;return}}a.pts=[c];delete a.sharp}
+function bxArcSync(a){const L=a.bxl&&byId(a.bxl),ax=byId(a.bx),A=byId(a.from),B=byId(a.to);let c;
+  if(L)c=ctr(L);else{if(!ax||!A||!B||a.bxh==null)return;c={x:(ctr(A).x+ctr(B).x)/2,y:ax.p1.y-a.bxh}}
+  if(a.bxsq&&A&&B){a.pts=[{x:ctr(A).x,y:c.y},{x:ctr(B).x,y:c.y}];a.sharp=true;return}a.pts=[c];delete a.sharp}
 function makeBx(x,y,w,small,p){const L=small?stage.clientWidth*.8/view.s:Math.max(w,500/view.s),cw=L*.085,S={cw,ch:cw*.42,fs:cw*.13,dr:L*.006,stem:cw*.5,gy:cw*.18};
   const x0=small?p.x-L/2:x,ay=small?p.y:y+S.ch;snap();
   const ax=newEl('line',0,0,0,0,{stroke:'#1b1c20',sw:S.dr*.4,head:'none',p1:{x:x0,y:ay},p2:{x:x0+L,y:ay},from:null,to:null,bxa:true,bxs:S,bxmode:'gap'});
@@ -618,7 +619,7 @@ function bxLayout(ax,quiet){if(!ax)return;const S=ax.bxs,ay=ax.p1.y,x0=Math.min(
   doc.els.filter(a=>a.bxarc&&a.bx===ax.id).forEach(a=>{const xa=pos.get(a.from),xb=pos.get(a.to);if(xa==null||xb==null)return;const k=[a.from,a.to].sort().join(),n=seen.get(k)||0;seen.set(k,n+1);
     const h=Math.min(L*.32,Math.abs(xb-xa)*.42+S.ch*.8)+n*S.ch*.9,mx=(xa+xb)/2,my=ay-bh/2-h,lb=a.bxl&&byId(a.bxl);
     if(lb){const t=(lb.text||'').trim()||'…',w=Math.max(S.cw*.45,t.length*lb.fs*.62+lb.fs*1.4);lb.w=w;lb.h=lb.fs*2;lb.r=lb.h/2;lb.x=mx-w/2;lb.y=my-lb.h/2}
-    if(a.bxsq){a.pts=[{x:xa,y:my},{x:xb,y:my}];a.sharp=true}else{a.pts=[{x:mx,y:my}];delete a.sharp}});
+    a.bxh=ay-my;if(a.bxsq){a.pts=[{x:xa,y:my},{x:xb,y:my}];a.sharp=true}else{a.pts=[{x:mx,y:my}];delete a.sharp}});
   if(!quiet)renderAll()}
 function bxAdd(ax,r){const S=ax.bxs,nt=bibNT(r),col=BX_COL[nt?'nt':'at'];
   const old=bxCards(ax).find(c=>bibSame(c.bref,r));if(old)return old;
@@ -642,6 +643,11 @@ function bxEdited(e){const ax=bxAxisOf(e);if(!ax)return;
     if(BX_COL.at.concat(BX_COL.nt).includes(String(e.fill).toLowerCase())){e.fill=col[0];e.color=col[2]}const d=bxDotOf(e);if(d){d.fill=col[1];d.stroke=col[2]}}}
   bxLayout(ax,true)}
 /* Form der Bögen: rund oder eckig – für einen Bogen oder die ganze Leiste (gilt dann auch für neue) */
+function bxAddLabel(arc){const ax=bxAxisOf(arc);if(!ax||!arc.bxarc)return;if(arc.bxl&&byId(arc.bxl)){sel=arc.bxl;renderAll();renderPanel();startEdit(arc.bxl,true);return}snap();const S=ax.bxs;
+  const lbl=newEl('rect',0,0,S.cw*.5,S.fs*2,{fill:'#ffd666',stroke:'transparent',sw:0,r:S.fs,fs:S.fs*.95,color:'#6e4b00',bold:true,text:'',bx:ax.id,bxlbl:arc.id});arc.bxl=lbl.id;
+  if(arc.ap){lbl.ap=arc.ap;lbl.ao=arc.ao;lbl.apg=arc.apg}doc.els.push(lbl);bxLayout(ax,true);sel=lbl.id;renderAll();renderPanel();setTimeout(()=>startEdit(lbl.id,true),30)}
+/* Doppelklick auf einen Bogen: Brückenwort hinzufügen bzw. bearbeiten */
+addEventListener('dblclick',ev=>{if(!ev.target.closest||!ev.target.closest('#stage'))return;const e=byId(sel);if(e&&e.bxarc&&!editing)bxAddLabel(e)});
 function bxShape(ax,arc,sq){if(!ax)return;snap();if(arc)arc.bxsq=sq;else{ax.bxsq=sq;doc.els.forEach(a=>{if(a.bxarc&&a.bx===ax.id)a.bxsq=sq})}bxLayout(ax,true);renderAll();renderPanel()}
 function bxCut(card){const ax=bxAxisOf(card);if(!ax||!card.bxc)return;snap();
   if(ax.bxgm!=='hand'){/* aktuelle automatische Lücken übernehmen */const items=bxCards(ax).sort((a,b)=>bibG(a.bref)-bibG(b.bref)),th=ax.bxth||3;
@@ -670,7 +676,7 @@ function bxPanelHTML(e,ax){const n=bxCards(ax).length,arcs=doc.els.filter(a=>a.b
   const card=e.bxc?e:e.bxdot?byId(e.bxe):null;
   if(card){h+=`<button class="wide" data-act="bx-link">Mit anderer Stelle verbinden …</button><h3>Passende Stellen</h3><div class="bxsug" data-card="${card.id}"><p class="hint">Querverweise werden geladen …</p></div>`;setTimeout(bxFillSug,0)}
   const arc=e.bxarc?e:e.bxlbl?byId(e.bxlbl):null,seg=(on,a,b)=>`<div class="grp"><button data-act="${a}" class="${on?'':'on'}">rund</button><button data-act="${b}" class="${on?'on':''}">eckig</button></div>`;
-  if(arc)h+=`<div class="row"><span>Dieser Bogen</span>${seg(!!arc.bxsq,'bx-one0','bx-one1')}</div>`;
+  if(arc)h+=`<button class="wide" data-act="bx-name">${arc.bxl&&byId(arc.bxl)?'Brückenwort ändern':'Brückenwort hinzufügen'}</button><div class="row"><span>Dieser Bogen</span>${seg(!!arc.bxsq,'bx-one0','bx-one1')}</div>`;
   h+=`<div class="row"><span>Achse</span><div class="grp"><button data-act="bx-m0" class="${ax.bxmode==='gap'?'':'on'}" title="Maßstabsgetreu von 1. Mose bis Offenbarung">ganze Bibel</button><button data-act="bx-m1" class="${ax.bxmode==='gap'?'on':''}" title="Nur die Abschnitte mit Stellen, dazwischen eine Lücke">mit Lücken ⋯</button></div></div>`;
   if(ax.bxmode==='gap'){const hand=ax.bxgm==='hand',th=ax.bxth||3;
     h+=`<div class="row"><span>Lücken</span><div class="grp"><button data-act="bx-g0" class="${hand?'':'on'}">automatisch</button><button data-act="bx-g1" class="${hand?'on':''}">von Hand</button></div></div>`;
@@ -947,6 +953,8 @@ function updateSel1(){world.querySelectorAll('.msel').forEach(n=>n.classList.rem
     const put=(h,q)=>{h.style.left=q.x*view.s+view.x+'px';h.style.top=q.y*view.s+view.y+'px'};
     lSel.querySelectorAll('.hd').forEach(h=>{const k=h.dataset.h;if(k!=='p1'&&k!=='p2'){h.remove();return}const i=k==='p1'?0:1;put(h,pts[i]);h.classList.toggle('att',!!(i?e.to:e.from))});
     /* Knickpunkte (ziehen verschiebt, Doppelklick entfernt) und Plus-Punkte zwischen ihnen (ziehen fügt einen Knick ein) */
+    /* Bögen der Bibelstellen-Leiste: Form ergibt sich aus Achse und Brückenwort – keine Knickpunkte, keine Endpunkte */
+    if(e.bxarc){lSel.querySelectorAll('.hd').forEach(h=>h.hidden=true);return}lSel.querySelectorAll('.hd').forEach(h=>h.hidden=false);
     (e.pts||[]).forEach((q,i)=>{const h=document.createElement('span');h.className='hd wp';h.dataset.h='w'+i;h.title=T('Knickpunkt – ziehen verschiebt, Doppelklick entfernt');put(h,q);lSel.append(h)});
     const SG=pts[2]==='p'?lineSegs(P,e.sharp):[{a:A,c1:A,c2:B,b:B}];
     SG.forEach((g,i)=>{if(Math.hypot(g.b.x-g.a.x,g.b.y-g.a.y)*view.s<36)return;const h=document.createElement('span');h.className='hd gh';h.dataset.h='g'+i;h.title=T('Ziehen fügt einen Knickpunkt ein');put(h,bz(g,.5));lSel.append(h)});return}
@@ -1096,7 +1104,7 @@ const IC_AR='<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" r
   IC_CHEV='<svg viewBox="0 0 24 24" class="chev"><path d="M7 10l5 5 5-5"/></svg>';
 const IC_FIT='<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M3 8V3h5M21 8V3h-5M3 16v5h5M21 16v5h-5"/></svg>';
 const IC_LINK='<svg viewBox="0 0 24 24"><path d="M4 18c0-8 16-8 16 0"/><circle cx="4" cy="18" r="1.8"/><circle cx="20" cy="18" r="1.8"/></svg>',IC_ADDV='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
-const ctx=$('#ctx');ctx.innerHTML=`<span class="cx-bx"><button data-act="bx-in" class="wl" title="Stelle hinzufügen" aria-label="Stelle hinzufügen">${IC_ADDV}<span class="t">Stelle</span></button><button data-act="bx-ln" class="wl" title="Mit anderer Stelle verbinden" aria-label="Mit anderer Stelle verbinden">${IC_LINK}<span class="t">Verbinden</span></button><button data-act="bx-ct" class="wl" title="Lücke nach dieser Stelle" aria-label="Lücke nach dieser Stelle"><span class="t">|⋯|</span></button><span class="sep"></span></span><span class="cx-fr"><button data-act="fr-ps" class="wl" title="Präsentationsstil" aria-label="Präsentationsstil" aria-haspopup="menu"><svg viewBox="0 0 44 28" class="psi"></svg><span class="t"></span>${IC_CHEV}</button><span class="sep"></span><button data-act="fr-ar" class="wl" title="Format wechseln" aria-label="Format wechseln">${IC_AR}<span class="t"></span></button><button data-act="pop-fv" title="Rahmen in der Präsentation" aria-label="Rahmen in der Präsentation">${IC_FV}</button><button data-act="pop-fit" class="fitb" title="Ansicht an Inhalt anpassen" aria-label="Ansicht an Inhalt anpassen">${IC_FIT}<i class="warn" aria-hidden="true"></i></button><span class="sep"></span><button data-act="fr-fly" title="Hinfliegen" aria-label="Hinfliegen">${IC_GO}</button><button data-act="fr-addpath" title="Nochmal ans Ende des Pfads" aria-label="Nochmal ans Ende des Pfads">${IC_ADDP}</button><span class="sep"></span></span><span class="cx-mm"><button data-act="mm-child" title="Unterpunkt anlegen (Tab)" aria-label="Unterpunkt anlegen">${IC_CHILD}</button><button data-act="mm-sib" title="Nächster Punkt (Enter)" aria-label="Nächster Punkt">${IC_SIB}</button><span class="sep"></span></span><span class="cx-tl"><button data-act="tl-add" title="Ereignis danach einfügen (Tab)" aria-label="Ereignis danach einfügen">${IC_EVT}</button><span class="sep"></span></span>`+zBtns()+'<span class="sep"></span>'+`<button data-act="dup" title="Duplizieren (Strg+D)" aria-label="Duplizieren">${IC_DUP}</button><button data-act="del" class="danger" title="Löschen (Entf)" aria-label="Löschen">${IC_DEL}</button>`;
+const ctx=$('#ctx');ctx.innerHTML=`<span class="cx-bx"><button data-act="bx-in" class="wl" title="Stelle hinzufügen" aria-label="Stelle hinzufügen">${IC_ADDV}<span class="t">Stelle</span></button><button data-act="bx-ln" class="wl" title="Mit anderer Stelle verbinden" aria-label="Mit anderer Stelle verbinden">${IC_LINK}<span class="t">Verbinden</span></button><button data-act="bx-ct" class="wl" title="Lücke nach dieser Stelle" aria-label="Lücke nach dieser Stelle"><span class="t">|⋯|</span></button><button data-act="bx-nm" class="wl" title="Brückenwort" aria-label="Brückenwort"><span class="t">Aa</span><span class="t">Brückenwort</span></button><span class="sep"></span></span><span class="cx-fr"><button data-act="fr-ps" class="wl" title="Präsentationsstil" aria-label="Präsentationsstil" aria-haspopup="menu"><svg viewBox="0 0 44 28" class="psi"></svg><span class="t"></span>${IC_CHEV}</button><span class="sep"></span><button data-act="fr-ar" class="wl" title="Format wechseln" aria-label="Format wechseln">${IC_AR}<span class="t"></span></button><button data-act="pop-fv" title="Rahmen in der Präsentation" aria-label="Rahmen in der Präsentation">${IC_FV}</button><button data-act="pop-fit" class="fitb" title="Ansicht an Inhalt anpassen" aria-label="Ansicht an Inhalt anpassen">${IC_FIT}<i class="warn" aria-hidden="true"></i></button><span class="sep"></span><button data-act="fr-fly" title="Hinfliegen" aria-label="Hinfliegen">${IC_GO}</button><button data-act="fr-addpath" title="Nochmal ans Ende des Pfads" aria-label="Nochmal ans Ende des Pfads">${IC_ADDP}</button><span class="sep"></span></span><span class="cx-mm"><button data-act="mm-child" title="Unterpunkt anlegen (Tab)" aria-label="Unterpunkt anlegen">${IC_CHILD}</button><button data-act="mm-sib" title="Nächster Punkt (Enter)" aria-label="Nächster Punkt">${IC_SIB}</button><span class="sep"></span></span><span class="cx-tl"><button data-act="tl-add" title="Ereignis danach einfügen (Tab)" aria-label="Ereignis danach einfügen">${IC_EVT}</button><span class="sep"></span></span>`+zBtns()+'<span class="sep"></span>'+`<button data-act="dup" title="Duplizieren (Strg+D)" aria-label="Duplizieren">${IC_DUP}</button><button data-act="del" class="danger" title="Löschen (Entf)" aria-label="Löschen">${IC_DEL}</button>`;
 ctx.querySelector('[data-act="z-top"]').insertAdjacentHTML('beforebegin','<button data-act="z-menu" class="zm" title="Anordnen" aria-label="Anordnen" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>');
 ctx.querySelector('[data-act="z-menu"]').insertAdjacentHTML('beforebegin',`<span class="cx-fmt"><button data-act="pop-fill" class="sw1" title="Füllfarbe" aria-label="Füllfarbe"><i></i></button><button data-act="pop-color" title="Textfarbe" aria-label="Textfarbe"><svg viewBox="0 0 24 24"><path d="M6.5 17L12 4l5.5 13M8.6 12h6.8"/></svg><i class="bar"></i></button><button data-act="t-menu" class="tm" title="Schrift" aria-label="Schrift" aria-haspopup="menu"><b style="font-size:14px">Aa</b></button><button data-act="fmt-fs-" title="Kleiner" aria-label="Kleiner">A−</button><button data-act="fmt-fs+" title="Größer" aria-label="Größer">A+</button><button data-act="fmt-bold" title="Fett" aria-label="Fett"><b>F</b></button><span class="sep"></span></span>`);
 /* Format gilt für alle ausgewählten Elemente, soweit es passt */
@@ -1138,6 +1146,7 @@ ctx.addEventListener('click',ev=>{const b=ev.target.closest('button[data-act]');
   if(a==='pop-fit'){openFitPop(b);return}
   if(a==='bx-in'){const ax=bxAxisOf(byId(sel));if(ax)bxInput(ax);return}
   if(a==='bx-ln'){const e=byId(sel);if(e)bxStartLink(e.bxdot?byId(e.bxe):e);return}
+  if(a==='bx-nm'){const e=byId(sel);if(e&&e.bxarc)bxAddLabel(e);return}
   if(a==='bx-ct'){const e=byId(sel);if(e)bxCut(e.bxdot?byId(e.bxe):e);placeCtx();return}
   {const e=byId(sel);if(e&&e.t==='frame'){
     if(a==='fr-ps'){closePop();openPsMenu(e,b);return}
@@ -1170,7 +1179,7 @@ function placeCtx(){const r=!selBox.hidden?{x:selBox.offsetLeft,y:selBox.offsetT
     if(fe){const c=fe.t==='line'?fe.stroke:fe.fill,i=fb.querySelector('i');i.style.background=c==='transparent'?'':c;i.classList.toggle('nofill',c==='transparent')}
     if(te.length)ctx.querySelector('[data-act=pop-color] .bar').style.background=te[0].color;ctx.querySelector('[data-act=fmt-bold]').classList.toggle('on',te.length>0&&te.every(e=>e.bold))}
   const e1=!multi&&sel&&byId(sel),isTl=!!(e1&&(e1.tl||e1.tla)),canMM=!!(e1&&!isTl&&!['frame','line','img'].includes(e1.t)),isFr=!!(e1&&e1.t==='frame');
-  ctx.querySelector('.cx-fr').hidden=!isFr;{const bx=e1&&bxAxisOf(e1);ctx.querySelector('.cx-bx').hidden=!bx;if(bx){const cd=e1.bxc||e1.bxdot,c=e1.bxdot?byId(e1.bxe):e1;ctx.querySelector('[data-act=bx-ln]').hidden=!cd;const ct=ctx.querySelector('[data-act=bx-ct]');ct.hidden=!cd||bx.bxmode!=='gap';ct.classList.toggle('on',!!(cd&&c.bxcut&&bx.bxgm==='hand'))}}['z-top','z-up','z-down','z-bottom'].forEach(k=>{const b=ctx.querySelector(`[data-act="${k}"]`);if(b)b.hidden=isFr});
+  ctx.querySelector('.cx-fr').hidden=!isFr;{const bx=e1&&bxAxisOf(e1);ctx.querySelector('.cx-bx').hidden=!bx;if(bx){const cd=e1.bxc||e1.bxdot,c=e1.bxdot?byId(e1.bxe):e1;ctx.querySelector('[data-act=bx-ln]').hidden=!cd;const ct=ctx.querySelector('[data-act=bx-ct]');ct.hidden=!cd||bx.bxmode!=='gap';ctx.querySelector('[data-act=bx-nm]').hidden=!e1.bxarc;ct.classList.toggle('on',!!(cd&&c.bxcut&&bx.bxgm==='hand'))}}['z-top','z-up','z-down','z-bottom'].forEach(k=>{const b=ctx.querySelector(`[data-act="${k}"]`);if(b)b.hidden=isFr});
   if(isFr){const m=PSTYLES.includes(e1.ps)?e1.ps:'fly',b=ctx.querySelector('[data-act=fr-ps]');b.querySelector('.psi').innerHTML=PS_ICON[m];b.querySelector('.t').textContent=T(PS_INFO[m][0]);b.classList.toggle('on',m!=='fly');
     ctx.querySelector('[data-act=fr-ar] .t').textContent=e1.ar||'16:9';ctx.querySelector('[data-act=pop-fv]').classList.toggle('on',!!e1.fv);ctx.querySelector('[data-act=pop-fit]').classList.toggle('cut',cutOf(e1))}
   ctx.querySelector('.cx-tl').hidden=!isTl;ctx.querySelector('.cx-mm').hidden=!canMM;ctx.querySelector('[data-act=mm-sib]').hidden=!(canMM&&parentOf(sel));
@@ -1255,6 +1264,7 @@ stage.addEventListener('pointerdown',ev=>{
     if(gm&&!grpOn&&sel!==id){selectMany(gm);lastDown={id,t:now};stage.setPointerCapture(ev.pointerId);const kids=multi.map(byId).filter(Boolean).map(x=>({e:x,...snapOf(x)}));drag={m:'move',multi:true,p,kids,ids:new Set(multi),moved:false};return}
     if(multi&&multi.includes(id)){stage.setPointerCapture(ev.pointerId);const kids=multi.map(byId).filter(Boolean).map(x=>({e:x,...snapOf(x)}));drag={m:'move',multi:true,p,kids,ids:new Set(multi),moved:false};
       if(grpOn&&multi.length===gm.length){drag.one=id;drag.dbl=lastDown.id===id&&now-lastDown.t<400;lastDown={id,t:now}}return}
+    if(lastDown.id===id&&now-lastDown.t<400&&e.bxarc){lastDown={id:null,t:0};ev.preventDefault();bxAddLabel(e);return}
     if(lastDown.id===id&&now-lastDown.t<400&&!['frame','img','line','chart'].includes(e.t)){lastDown={id:null,t:0};startEdit(id);ev.preventDefault();return}
     lastDown={id,t:now};select(id);stage.setPointerCapture(ev.pointerId);
     const kl=e.t==='frame'&&ev.altKey?doc.els.filter(x=>x!==e&&x.t!=='frame'&&within(x,e)):[];if(e.t!=='line'&&!ev.altKey)descendants(id).forEach(d=>{if(!kl.includes(d))kl.push(d)});if(!ev.altKey)[...tlKids(e),...bxKids(e)].forEach(d=>{if(!kl.includes(d))kl.push(d)});
@@ -1608,6 +1618,7 @@ panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)re
     'bx-lay':()=>{snap();bxLayout(bxAxisOf(e))},
     'bx-m0':()=>{const a=bxAxisOf(e);snap();a.bxmode='bible';bxLayout(a)},'bx-m1':()=>{const a=bxAxisOf(e);snap();a.bxmode='gap';bxLayout(a)},
     'bx-g0':()=>{const a=bxAxisOf(e);snap();a.bxgm='auto';bxLayout(a);renderPanel()},'bx-g1':()=>{const a=bxAxisOf(e);if(a.bxgm==='hand')return;const c=bxCards(a)[0];snap();a.bxgm='hand';const items=bxCards(a).sort((x,y)=>bibG(x.bref)-bibG(y.bref)),th=a.bxth||3;items.forEach((c,i)=>{const n=items[i+1];c.bxcut=!!n&&(n.bref.b!==c.bref.b||bibG({b:n.bref.b,c:n.bref.c})-(BIB_CUM[c.bref.b]+(c.bref.c2||c.bref.c))>th)});bxLayout(a);renderPanel()},'bx-cut':()=>bxCut(e.bxdot?byId(e.bxe):e),
+    'bx-name':()=>bxAddLabel(e.bxarc?e:byId(e.bxlbl)),
     'bx-sq0':()=>bxShape(bxAxisOf(e),null,false),'bx-sq1':()=>bxShape(bxAxisOf(e),null,true),
     'bx-one0':()=>bxShape(bxAxisOf(e),e.bxarc?e:byId(e.bxlbl),false),'bx-one1':()=>bxShape(bxAxisOf(e),e.bxarc?e:byId(e.bxlbl),true),'bx-rev':()=>bxReveal(bxAxisOf(e)),'bx-all':()=>select(bxAxisOf(e).id),'bx-link':()=>bxStartLink(e.bxdot?byId(e.bxe):e),
     'tl-add':()=>addEvent(e.id),'tl-lay':()=>tlLayout(e.tla?e:byId(e.tl)),'tl-rev':()=>tlReveal(e.tla?e:byId(e.tl)),'tl-frames':()=>tlFrames(e.tla?e:byId(e.tl)),'tl-all':()=>select(e.tl),
