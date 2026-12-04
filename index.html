@@ -1319,6 +1319,7 @@ stage.addEventListener('pointermove',ev=>{
       if(sx!==null){if(h.includes('w'))x1+=sx;else x2+=sx}if(sy!==null){if(h.includes('n'))y1+=sy;else y2+=sy}}
     const min=12/view.s;let w=Math.max(min,x2-x1),hh=Math.max(min,y2-y1);const keep=e.t==='frame'||(e.t==='text'&&side?ev.shiftKey:ev.shiftKey!==isLocked(e));
     if(keep){const r=e.t==='frame'?arOf(e):o.w/o.h;if(side){if(hx)hh=w/r;else w=hh*r}else if(w/hh>r)hh=w/r;else w=hh*r}
+    else if(!side&&SHAPES.includes(e.t)&&!e.rot&&Math.abs(w-hh)<Math.max(w,hh)*.07){/* fast rund/quadratisch: rastet ein */const s=(w+hh)/2;w=hh=s}
     e.w=w;e.h=hh;
     e.x=h.includes('w')?o.x+o.w-w:h.includes('e')?o.x:o.x+(o.w-w)/2;
     e.y=h.includes('n')?o.y+o.h-hh:h.includes('s')?o.y:o.y+(o.h-hh)/2;
@@ -1333,7 +1334,8 @@ function createMove(shift){
   const p=toWorld(drag.cx,drag.cy);if(drag.snap&&!shift){const sx=bestSnap([p.x],drag.tg.xs),sy=drag.t==='frame'||drag.t==='text'?null:bestSnap([p.y],drag.tg.ys);if(sx!==null)p.x+=sx;if(sy!==null)p.y+=sy}
   const dx=p.x-drag.p.x,dy=p.y-drag.p.y;let q={...p};drag.shift=shift;
   if(drag.t==='frame'){const sy=Math.sign(dy)||1;q.y=drag.p.y+sy*Math.abs(dx)*9/16}
-  else if(shift&&SHAPES.includes(drag.t)){const s=Math.max(Math.abs(dx),Math.abs(dy));q.x=drag.p.x+(Math.sign(dx)||1)*s;q.y=drag.p.y+(Math.sign(dy)||1)*s}
+  else if(SHAPES.includes(drag.t)&&(shift||Math.abs(Math.abs(dx)-Math.abs(dy))<Math.max(Math.abs(dx),Math.abs(dy))*.1)){/* Umschalt – oder fast gleich breit wie hoch (Touch): rastet auf Kreis/Quadrat ein */
+    const s=shift?Math.max(Math.abs(dx),Math.abs(dy)):(Math.abs(dx)+Math.abs(dy))/2;q.x=drag.p.x+(Math.sign(dx)||1)*s;q.y=drag.p.y+(Math.sign(dy)||1)*s}
   drag.q=q;if(drag.t!=='select')showTip(drag.cx,drag.cy,drag.t==='text'||drag.t==='frame'?`${T('B')} ${R0(Math.abs(q.x-drag.p.x))}`:`${R0(Math.abs(q.x-drag.p.x))} × ${R0(Math.abs(q.y-drag.p.y))}`);ghost.hidden=false;ghost.style.borderRadius=drag.t==='ellipse'?'50%':'';
   Object.assign(ghost.style,{left:Math.min(drag.p.x,q.x)*view.s+view.x+'px',top:Math.min(drag.p.y,q.y)*view.s+view.y+'px',width:Math.abs(q.x-drag.p.x)*view.s+'px',height:(drag.t==='text'?40:Math.abs(q.y-drag.p.y)*view.s)+'px'});
   drawGuides(drag.snap?{x:Math.min(drag.p.x,q.x),y:Math.min(drag.p.y,q.y),w:Math.abs(q.x-drag.p.x),h:drag.t==='text'?40/view.s:Math.abs(q.y-drag.p.y)}:null,drag.snap&&drag.tg)}
@@ -1350,7 +1352,7 @@ function endDrag(){
     if(d.t==='bx'){makeBx(x,y,w,small,d.p);return}
     if(d.t==='chart'){if(small||h*view.s<40){w=Math.max(w,520/view.s);h=w*.62;if(small){x-=w/2;y-=h/2}}add(newEl('chart',x,y,w,h,{fs:20/view.s,...chartDefaults()}));return}
     if(d.t==='text'){if(small)w=360/view.s;const e=newEl('text',x,y,w,40,{fs:28/view.s});add(e);startEdit(e.id,true);return}
-    if(small||h*view.s<14){w=Math.max(w,200/view.s);h=Math.max(h,small?(d.shift?w:140/view.s):h);if(small){x-=w/2;y-=h/2}}
+    if(small||h*view.s<14){w=Math.max(w,200/view.s);h=Math.max(h,small?(d.shift||d.t==='ellipse'?w:140/view.s):h);if(small){x-=w/2;y-=h/2}}
     add(newEl(d.t,x,y,w,h,{fs:24/view.s}));return}
   if(d.m==='move'&&!d.moved&&d.one){select(d.one);if(d.dbl&&!['frame','img','line','chart'].includes(byId(d.one)?.t))startEdit(d.one);return}
   if((d.m==='move'||d.m==='resize')&&d.moved)renderAll();
