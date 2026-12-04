@@ -1587,14 +1587,16 @@ const pBackOf=f=>f&&f.pb==='click'?'click':'auto';
 function pHome(){view=fit(bbox(),.04);applyView()}
 function pInit(){const fr=P.fr,bb=bbox(),A=bb.w*bb.h;
   /* „Board-Ansichten“: enthalten andere Ansichten oder fast alles – dort wird nichts hochgehoben */
-  P.board=fr.map((f,i)=>!f.id||f.w*f.h>A*.55||fr.some((g,j)=>j!==i&&g.w*g.h<f.w*f.h*.98&&inFrame(g,f)));
+  P.board=fr.map((f,i)=>!f.id||fr.some((g,j)=>j!==i&&g.w*g.h<f.w*f.h*.98&&inFrame(g,f)));
   /* jedes Element gehört zur kleinsten Ansicht im Pfad, in der es liegt (-1: zu keiner) */
   P.own=new Map();doc.els.forEach(e=>{if(e.t==='frame')return;let best=-1,ba=Infinity;fr.forEach((f,i)=>{const a=f.w*f.h;if(inFrame(e,f)&&a<ba){ba=a;best=i}});P.own.set(e.id,best)});
   /* Mindmaps, Zeitleisten und Gruppen bleiben zusammen: sie gehören ganz zu der Ansicht, in der die meisten ihrer Teile liegen */
   const par=new Map(),find=x=>{if(!par.has(x))par.set(x,x);while(par.get(x)!==x){par.set(x,par.get(par.get(x)));x=par.get(x)}return x},uni=(a,b)=>{if(a==null||b==null)return;a=find(a);b=find(b);if(a!==b)par.set(a,b)};
   doc.els.forEach(e=>{if(e.t==='frame')return;find(e.id);if(e.t==='line'&&e.mm){uni(e.id,e.from);uni(e.id,e.to)}if(e.tl)uni(e.id,e.tl);if(e.tle)uni(e.id,e.tle);if(e.grp)uni(e.id,'grp:'+e.grp)});
   const votes=new Map();doc.els.forEach(e=>{if(e.t==='frame')return;const r=find(e.id),o=P.own.get(e.id);if(!votes.has(r))votes.set(r,new Map());const v=votes.get(r);v.set(o,(v.get(o)||0)+(o<0?.001:1))});
-  const pick=new Map();votes.forEach((v,r)=>{if(v.size<2)return;let bi=-1,bc=-1;v.forEach((c,i)=>{if(c>bc||c===bc&&i>=0&&(bi<0||fr[i].w*fr[i].h<fr[bi].w*fr[bi].h)){bc=c;bi=i}});pick.set(r,bi)});
+  /* Übersichten (Totale) zählen nicht mit, sobald ein Teil in einer konkreten Ansicht liegt */
+  const pick=new Map();votes.forEach((v,r)=>{if(v.size<2)return;const real=[...v.keys()].some(i=>i>=0&&!P.board[i]);let bi=-1,bc=-1;
+    v.forEach((c,i)=>{if(real&&(i<0||P.board[i]))return;if(c>bc||c===bc&&i>=0&&(bi<0||fr[i].w*fr[i].h<fr[bi].w*fr[bi].h)){bc=c;bi=i}});pick.set(r,bi)});
   if(pick.size)doc.els.forEach(e=>{if(e.t==='frame')return;const r=find(e.id);if(pick.has(r))P.own.set(e.id,pick.get(r))});
   /* Bereich der Karte: die Ansicht plus alles, was zu ihr gehört und über den Rand ragt */
   P.reg=fr.map((f,i)=>{let x0=f.x,y0=f.y,x1=f.x+f.w,y1=f.y+f.h,grow=false;doc.els.forEach(e=>{if(e.t==='frame'||P.own.get(e.id)!==i)return;const h=hOf(e);
