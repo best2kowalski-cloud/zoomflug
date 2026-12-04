@@ -1205,6 +1205,11 @@ function stopEdit(){const id=editing;editing=null;const e=byId(id),n=world.query
   if(e.bx){bxEdited(e);renderAll();renderPanel();return}
   if((e.t==='text'&&!e.tld||isFresh)&&!t.trim()&&!childrenOf(id).length){const p=parentOf(id);removeEls(new Set([id]));sel=isFresh&&p?p:(sel===id?null:sel);renderAll();renderPanel();return}renderAll()}
 world.addEventListener('focusout',()=>{if(editing)stopEdit()});
+/* Touch: nach dem Antippen schickt der Browser noch ein „mousedown“ hinterher, das den Fokus vom neuen Text nimmt –
+   dann schließt sich die Tastatur und der leere Text verschwindet. Dieses Nachzügler-mousedown wird abgefangen. */
+let lastTouchUp=0;
+stage.addEventListener('pointerup',ev=>{if(ev.pointerType!=='mouse')lastTouchUp=performance.now()},true);
+stage.addEventListener('mousedown',ev=>{if(performance.now()-lastTouchUp<800&&!ev.target.closest('button,input,select,textarea,[contenteditable="true"]'))ev.preventDefault()},true);
 world.addEventListener('input',updateSel);
 
 function addImageFile(file,at){
