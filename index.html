@@ -573,13 +573,33 @@ function bxArcSync(a){const L=a.bxl&&byId(a.bxl);if(!L)return;const c=ctr(L);
   if(a.bxsq){const A=byId(a.from),B=byId(a.to);if(A&&B){a.pts=[{x:ctr(A).x,y:c.y},{x:ctr(B).x,y:c.y}];a.sharp=true;return}}a.pts=[c];delete a.sharp}
 function makeBx(x,y,w,small,p){const L=small?stage.clientWidth*.8/view.s:Math.max(w,500/view.s),cw=L*.085,S={cw,ch:cw*.42,fs:cw*.13,dr:L*.006,stem:cw*.5,gy:cw*.18};
   const x0=small?p.x-L/2:x,ay=small?p.y:y+S.ch;snap();
-  const ax=newEl('line',0,0,0,0,{stroke:'#1b1c20',sw:S.dr*.4,head:'none',p1:{x:x0,y:ay},p2:{x:x0+L,y:ay},from:null,to:null,bxa:true,bxs:S});
-  const band=(k,txt)=>newEl('rect',0,0,10,10,{fill:BX_COL[k][0],stroke:'transparent',sw:0,r:S.dr,fs:S.fs*.8,color:BX_COL[k][2],bold:true,text:txt,bx:ax.id,bxband:k});
-  doc.els.push(band('at',T('Altes Testament')),band('nt',T('Neues Testament')),ax);bxLayout(ax,true);sel=ax.id;setTool('select');renderAll();renderPanel();bxInput(ax)}
+  const ax=newEl('line',0,0,0,0,{stroke:'#1b1c20',sw:S.dr*.4,head:'none',p1:{x:x0,y:ay},p2:{x:x0+L,y:ay},from:null,to:null,bxa:true,bxs:S,bxmode:'gap'});
+  doc.els.push(ax);bxLayout(ax,true);sel=ax.id;setTool('select');renderAll();renderPanel();bxInput(ax)}
 /* alles neu anordnen: Punkte an ihren Platz, Karten in Reihen darunter, Bögen darüber */
+/* Achse: „ganze Bibel“ maßstabsgetreu – oder nur die Abschnitte mit Stellen, dazwischen eine Lücke ⋯ */
+const bibG=r=>BIB_CUM[r.b]+r.c-1+Math.min((r.v||1)-1,49)/50;
+function bxBands(ax,x0,L,ay,bh){const S=ax.bxs,mode=ax.bxmode==='gap'?'gap':'bible',old=doc.els.filter(b=>b.bxband!==undefined&&b.bx===ax.id);
+  /* Band (hinter der Achse) mit Beschriftung darüber; Lücken liegen über der Achse und unterbrechen sie */
+  const lbl=[],mk=(kind,x,w,txt,col)=>{if(kind==='gap')return newEl('rect',x,ay-bh*.9,w,bh*1.8,{fill:doc.bg,stroke:'transparent',sw:0,r:0,fs:S.fs*1.7,color:'#8a8f9c',bold:true,text:'⋯',bx:ax.id,bxband:kind});
+    const b=newEl('rect',x,ay-bh/2,w,bh,{fill:col?col[0]:'transparent',stroke:col?'transparent':'#c5c8d0',sw:col?0:S.dr*.3,r:S.dr,fs:S.fs,text:'',bx:ax.id,bxband:kind});
+    if(txt)lbl.push(newEl('text',x+S.dr*2,ay-bh/2-S.fs*1.55,Math.max(w-S.dr*4,S.cw),S.fs*1.3,{fs:S.fs*.85,color:col?col[2]:'#8a8f9c',bold:true,align:'left',text:txt,bx:ax.id,bxband:'lbl'}));return b};
+  let bands=[],xOf;
+  if(mode==='bible'){bands=[mk('at',x0,L*BX_AT-S.dr,T('Altes Testament'),BX_COL.at),mk('nt',x0+L*BX_AT,L*(1-BX_AT),T('Neues Testament'),BX_COL.nt)];xOf=r=>x0+L*bibPos(r)}
+  else{/* Abschnitte: pro Buch zusammenhängende Kapitel mit Stellen */
+    const refs=bxCards(ax).map(c=>c.bref).sort((a,b)=>bibG(a)-bibG(b)),segs=[];
+    refs.forEach(r=>{const l=segs[segs.length-1],c2=r.c2||r.c;if(l&&l.b===r.b&&r.c<=l.c2+2){l.c2=Math.max(l.c2,c2);l.n++}else segs.push({b:r.b,c1:r.c,c2,n:1})});
+    if(!segs.length){bands=[mk('seg',x0,L,T('Bibelstellen eintippen …'),null)];xOf=()=>x0+L/2}
+    else{const gw=L*.06,tw=L-gw*(segs.length-1),tot=segs.reduce((a,g)=>a+1+g.n,0);let x=x0;
+      segs.forEach((g,i)=>{const w=tw*(1+g.n)/tot,col=BX_COL[g.b>=39?'nt':'at'],nm=BIB[g.b][1]+' '+g.c1+(g.c2>g.c1?'–'+g.c2:'');
+        g.x=x;g.w=w;g.g0=BIB_CUM[g.b]+g.c1-1;g.g1=BIB_CUM[g.b]+g.c2;bands.push(mk('seg',x,w,nm,col));
+        if(i<segs.length-1){bands.push(mk('gap',x+w,gw,'⋯',null))}x+=w+gw});
+      xOf=r=>{const g=segs.find(s=>s.b===r.b&&r.c>=s.c1&&r.c<=s.c2)||segs[0],pad=g.w*.06;return g.x+pad+(g.w-2*pad)*Math.max(0,Math.min(1,(bibG(r)-g.g0)/(g.g1-g.g0)))}}}
+  /* Bänder ersetzen (sie liegen hinter der Achse) */
+  const keep=new Set(old.map(b=>b.id));doc.els=doc.els.filter(e=>!keep.has(e.id));const i=doc.els.indexOf(ax);
+  doc.els.splice(i,0,...bands.filter(b=>b.bxband!=='gap'));doc.els.splice(doc.els.indexOf(ax)+1,0,...bands.filter(b=>b.bxband==='gap'),...lbl);return xOf}
 function bxLayout(ax,quiet){if(!ax)return;const S=ax.bxs,ay=ax.p1.y,x0=Math.min(ax.p1.x,ax.p2.x),L=Math.abs(ax.p2.x-ax.p1.x),bh=S.dr*7;
-  doc.els.forEach(b=>{if(b.bxband!==undefined&&b.bx===ax.id){const at=b.bxband==='at';b.x=at?x0:x0+L*BX_AT;b.w=L*(at?BX_AT:1-BX_AT)-(at?S.dr:0);b.y=ay-bh/2;b.h=bh}});
-  const cards=bxCards(ax).map(c=>({c,d:bxDotOf(c),x:x0+L*bibPos(c.bref)})).sort((a,b)=>a.x-b.x),lanes=[];
+  const xOf=bxBands(ax,x0,L,ay,bh);
+  const cards=bxCards(ax).map(c=>({c,d:bxDotOf(c),x:xOf(c.bref)})).sort((a,b)=>a.x-b.x),lanes=[];
   /* nah beieinander liegende Stellen bekommen etwas Abstand, damit jeder Punkt zu sehen ist */
   const gapD=S.dr*6;for(let i=1;i<cards.length;i++)if(cards[i].x<cards[i-1].x+gapD)cards[i].x=cards[i-1].x+gapD;for(let i=cards.length-1;i>=0;i--){const lim=x0+L-(cards.length-1-i)*gapD;if(cards[i].x>lim)cards[i].x=lim}
   cards.forEach(o=>{const w=o.c.w,left=Math.max(x0,Math.min(x0+L-w,o.x-w/2));let ln=lanes.findIndex(r=>r<left-S.gy);if(ln<0){ln=lanes.length;lanes.push(0)}lanes[ln]=left+w;
@@ -637,6 +657,7 @@ function bxPanelHTML(e,ax){const n=bxCards(ax).length,arcs=doc.els.filter(a=>a.b
   if(card){h+=`<button class="wide" data-act="bx-link">Mit anderer Stelle verbinden …</button><h3>Passende Stellen</h3><div class="bxsug" data-card="${card.id}"><p class="hint">Querverweise werden geladen …</p></div>`;setTimeout(bxFillSug,0)}
   const arc=e.bxarc?e:e.bxlbl?byId(e.bxlbl):null,seg=(on,a,b)=>`<div class="grp"><button data-act="${a}" class="${on?'':'on'}">rund</button><button data-act="${b}" class="${on?'on':''}">eckig</button></div>`;
   if(arc)h+=`<div class="row"><span>Dieser Bogen</span>${seg(!!arc.bxsq,'bx-one0','bx-one1')}</div>`;
+  h+=`<div class="row"><span>Achse</span><div class="grp"><button data-act="bx-m0" class="${ax.bxmode==='gap'?'':'on'}" title="Maßstabsgetreu von 1. Mose bis Offenbarung">ganze Bibel</button><button data-act="bx-m1" class="${ax.bxmode==='gap'?'on':''}" title="Nur die Abschnitte mit Stellen, dazwischen eine Lücke">mit Lücken ⋯</button></div></div>`;
   h+=`<div class="row"><span>${arc?'Alle Bögen':'Bögen'}</span>${seg(!!ax.bxsq,'bx-sq0','bx-sq1')}</div>`;
   h+=`<button class="wide" data-act="bx-lay">Neu anordnen</button>${arcs.length?`<button class="wide" data-act="bx-rev">${rev?'Alle Verbindungen sofort zeigen':'Verbindungen nacheinander zeigen'}</button>`:''}
   ${e.bxa?'':'<button class="wide" data-act="bx-all">Ganze Leiste auswählen</button>'}`;return h}
@@ -1565,6 +1586,7 @@ panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)re
     grp:groupSel,ungrp:ungroupSel,'xa-l':()=>alignSel('l'),'xa-c':()=>alignSel('c'),'xa-r':()=>alignSel('r'),'xa-t':()=>alignSel('t'),'xa-m':()=>alignSel('m'),'xa-b':()=>alignSel('b'),'xd-h':()=>distSel('h'),'xd-v':()=>distSel('v'),
     'g-sel':()=>selectMany(grpIds(e)),'g-out':()=>{snap();const g=e.grp;delete e.grp;const rest=doc.els.filter(x=>x.grp===g);if(rest.length<2)rest.forEach(x=>delete x.grp);renderAll()},
     'bx-lay':()=>{snap();bxLayout(bxAxisOf(e))},
+    'bx-m0':()=>{const a=bxAxisOf(e);snap();a.bxmode='bible';bxLayout(a)},'bx-m1':()=>{const a=bxAxisOf(e);snap();a.bxmode='gap';bxLayout(a)},
     'bx-sq0':()=>bxShape(bxAxisOf(e),null,false),'bx-sq1':()=>bxShape(bxAxisOf(e),null,true),
     'bx-one0':()=>bxShape(bxAxisOf(e),e.bxarc?e:byId(e.bxlbl),false),'bx-one1':()=>bxShape(bxAxisOf(e),e.bxarc?e:byId(e.bxlbl),true),'bx-rev':()=>bxReveal(bxAxisOf(e)),'bx-all':()=>select(bxAxisOf(e).id),'bx-link':()=>bxStartLink(e.bxdot?byId(e.bxe):e),
     'tl-add':()=>addEvent(e.id),'tl-lay':()=>tlLayout(e.tla?e:byId(e.tl)),'tl-rev':()=>tlReveal(e.tla?e:byId(e.tl)),'tl-frames':()=>tlFrames(e.tla?e:byId(e.tl)),'tl-all':()=>select(e.tl),
