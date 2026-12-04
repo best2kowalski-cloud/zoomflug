@@ -577,7 +577,7 @@ function bxArcSync(a){const L=a.bxl&&byId(a.bxl),ax=byId(a.bx),A=byId(a.from),B=
   if(a.bxsq&&A&&B){a.pts=[{x:ctr(A).x,y:c.y},{x:ctr(B).x,y:c.y}];a.sharp=true;return}a.pts=[c];delete a.sharp}
 function makeBx(x,y,w,small,p){const L=small?stage.clientWidth*.8/view.s:Math.max(w,500/view.s),cw=L*.085,S={cw,ch:cw*.42,fs:cw*.13,dr:L*.006,stem:cw*.5,gy:cw*.18};
   const x0=small?p.x-L/2:x,ay=small?p.y:y+S.ch;snap();
-  const ax=newEl('line',0,0,0,0,{stroke:'#1b1c20',sw:S.dr*.4,head:'none',p1:{x:x0,y:ay},p2:{x:x0+L,y:ay},from:null,to:null,bxa:true,bxs:S,bxmode:'gap'});
+  const ax=newEl('line',0,0,0,0,{stroke:'#1b1c20',sw:S.dr*.4,head:'none',p1:{x:x0,y:ay},p2:{x:x0+L,y:ay},from:null,to:null,bxa:true,bxs:S,bxmode:'gap',bxsq:true});
   doc.els.push(ax);bxLayout(ax,true);sel=ax.id;setTool('select');renderAll();renderPanel();bxInput(ax)}
 /* alles neu anordnen: Punkte an ihren Platz, Karten in Reihen darunter, Bögen darüber */
 /* Achse: „ganze Bibel“ maßstabsgetreu – oder nur die Abschnitte mit Stellen, dazwischen eine Lücke ⋯ */
@@ -620,8 +620,11 @@ function bxLayout(ax,quiet){if(!ax)return;const S=ax.bxs,ay=ax.p1.y,x0=Math.min(
   cards.forEach(o=>{const w=o.c.w,left=o.x-w/2;let ln=lanes.findIndex(r=>r<left-S.gy);if(ln<0){ln=lanes.length;lanes.push(0)}lanes[ln]=left+w;
     o.c.x=left;o.c.y=ay+bh/2+S.stem+ln*(o.c.h+S.gy);if(o.d){o.d.x=o.x-S.dr*1.6;o.d.y=ay-S.dr*1.6;o.d.w=o.d.h=S.dr*3.2}});
   const pos=new Map(cards.map(o=>[o.d&&o.d.id,o.x])),seen=new Map();
+  /* eckige Bögen: flach in Stufen – kurze Verbindungen unten, überlappende eine Stufe höher */
+  const lv=new Map(),rows=[];doc.els.filter(a=>a.bxarc&&a.bx===ax.id&&a.bxsq&&pos.get(a.from)!=null&&pos.get(a.to)!=null).map(a=>{const p=pos.get(a.from),q=pos.get(a.to);return {a,l:Math.min(p,q),r:Math.max(p,q)}})
+    .sort((u,v)=>(u.r-u.l)-(v.r-v.l)).forEach(o=>{let k=0;while(rows[k]&&rows[k].some(z=>o.l<z.r+S.dr*4&&o.r>z.l-S.dr*4))k++;(rows[k]=rows[k]||[]).push(o);lv.set(o.a.id,k)});
   doc.els.filter(a=>a.bxarc&&a.bx===ax.id).forEach(a=>{const xa=pos.get(a.from),xb=pos.get(a.to);if(xa==null||xb==null)return;const k=[a.from,a.to].sort().join(),n=seen.get(k)||0;seen.set(k,n+1);
-    const h=Math.min(L*.32,Math.abs(xb-xa)*.42+S.ch*.8)+n*S.ch*.9,mx=(xa+xb)/2,my=ay-bh/2-h,lb=a.bxl&&byId(a.bxl);
+    const h=a.bxsq?S.fs*3.3+lv.get(a.id)*S.fs*2.5:Math.min(L*.32,Math.abs(xb-xa)*.42+S.ch*.8)+n*S.ch*.9,mx=(xa+xb)/2,my=ay-bh/2-h,lb=a.bxl&&byId(a.bxl);
     if(lb){const t=(lb.text||'').trim()||'…',w=Math.max(S.cw*.45,t.length*lb.fs*.62+lb.fs*1.4);lb.w=w;lb.h=lb.fs*2;lb.r=lb.h/2;lb.x=mx-w/2;lb.y=my-lb.h/2}
     a.bxh=ay-my;if(a.bxsq){a.pts=[{x:xa,y:my},{x:xb,y:my}];a.sharp=true}else{a.pts=[{x:mx,y:my}];delete a.sharp}});
   if(!quiet)renderAll()}
@@ -1930,7 +1933,7 @@ function demo(){const Y='#ffd666',B='#7cc4ff',G='#5b5f6b';
   return {title:r.title||T('Willkommen bei Zoomflug'),bg:'#ffffff',els:r.els,frames:r.frames.map(f=>typeof f==='string'?f:f.id),imgs:{},demo:true}}
 /* die Bibelstellen-Leiste der Startseite (Ansicht 3) */
 function demoBx(){const x0=230,L=1340,ay=1800,cw=150,S={cw,ch:cw*.42,fs:cw*.14,dr:L*.006,stem:cw*.4,gy:cw*.15};
-  const ax=newEl('line',0,0,0,0,{stroke:'#1b1c20',sw:S.dr*.4,head:'none',p1:{x:x0,y:ay},p2:{x:x0+L,y:ay},from:null,to:null,bxa:true,bxs:S,bxmode:'gap'});doc.els.push(ax);
+  const ax=newEl('line',0,0,0,0,{stroke:'#1b1c20',sw:S.dr*.4,head:'none',p1:{x:x0,y:ay},p2:{x:x0+L,y:ay},from:null,to:null,bxa:true,bxs:S,bxmode:'gap',bxsq:true});doc.els.push(ax);
   const c=['Jes 7,14','Jes 9,1','Mt 1,23','Mt 4,16'].map(t=>bxAdd(ax,bibParse(t)));bxLayout(ax,true);
   [[0,2,'Kind'],[1,3,'Licht']].forEach(([a,b,w])=>{const arc=bxConnect(c[a],c[b],false);if(arc&&arc.bxl)byId(arc.bxl).text=T(w)});bxLayout(ax,true);
   /* Leiste mittig in die Ansicht setzen */const k=ax.p2.x-ax.p1.x,dx=150+750-(x0+k/2);if(Math.abs(dx)>1)doc.els.filter(e=>e===ax||e.bx===ax.id).forEach(e=>{if(e.t==='line'){e.p1={x:e.p1.x+dx,y:e.p1.y};e.p2={x:e.p2.x+dx,y:e.p2.y}}else e.x+=dx});
